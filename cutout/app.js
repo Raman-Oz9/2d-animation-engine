@@ -113,8 +113,8 @@ function makeLeg(parent, side) {
   return {hip,knee,foot,side};
 }
 function makePuppet() {
-  const root = new PIXI.Container(); root.x=500; root.y=402; world.addChild(root);
-  const shadow = graphic(root,g=>g.ellipse(0,93,48,10).fill({color:"#14251f",alpha:.25}));
+  const root = new PIXI.Container(); root.x=500; root.y=330; world.addChild(root);
+  const shadow = graphic(root,g=>g.ellipse(0,166,48,10).fill({color:"#14251f",alpha:.25}));
   const legs = [makeLeg(root,-1),makeLeg(root,1)];
   const torso = new PIXI.Container(); root.addChild(torso);
   graphic(torso,g=>{
@@ -157,7 +157,7 @@ function updatePuppet(t) {
   const phase=t*5.2;
   const swing=moving?Math.sin(phase):0;
   puppet.root.x=500+(moving?Math.sin(t*.7)*17:0);
-  puppet.root.y=402+(moving?Math.abs(Math.sin(phase*2))*3:Math.sin(t*1.5)*1.5);
+  puppet.root.y=330+(moving?Math.abs(Math.sin(phase*2))*3:Math.sin(t*1.5)*1.5);
   puppet.torso.rotation=moving?Math.sin(phase)*.025:Math.sin(t*.7)*.012;
   puppet.head.rotation=Math.sin(t*1.1)*.035;
   puppet.shadow.scale.x=1+(moving?Math.abs(swing)*.08:0);
