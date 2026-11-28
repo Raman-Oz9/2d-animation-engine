@@ -24,7 +24,11 @@ jobs:
           pip install -q kokoro huggingface_hub soundfile numpy
           for i in 1 2 3 4 5; do pip install -q "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" && break || sleep 5; done
       - name: Generate narration
-        run: python cutout/tts.py cutout/story/flannan.json cutout/audio
+        run: |
+          for story in cutout/story/*.json; do
+            id=$(basename "$story" .json)
+            python cutout/tts.py "$story" "cutout/audio/$id"
+          done
       - name: Commit narration
         run: |
           git config user.name "afterlight-bot"
