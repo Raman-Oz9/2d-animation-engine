@@ -38,6 +38,8 @@ function limbPath(A, B, C, ra, rb, rc, round = 46) {
 const OUTFITS = {
   moore: { coat: ['#2a415e', '#172538'], legs: ['#3a3942', '#232229'], boot: ['#241d1d', '#120e10'], cap: ['#202c44', '#111929'], hair: ['#4a3126', '#2b1c17'], scarf: ['#a4452f', '#6d2a20'], style: 'peacoat', beard: 'short' },
   oilskin: { coat: ['#8d7434', '#55441f'], legs: ['#37342f', '#211f1c'], boot: ['#1e1a18', '#0e0c0b'], cap: ['#7b6530', '#493b1c'], hair: ['#6b6460', '#423d3b'], scarf: ['#4b565e', '#2d353b'], style: 'oilskin', beard: 'full' },
+  sailor: { coat: ['#6a4a34', '#3a2619'], legs: ['#34363c', '#1e2025'], boot: ['#241d1d', '#120e10'], cap: ['#3d4a45', '#222b28'], hair: ['#8a5a32', '#52331b'], scarf: ['#c0a064', '#816739'], style: 'peacoat', beard: 'moustache' },
+  mate: { coat: ['#4a5a54', '#27332f'], legs: ['#3b332c', '#231d18'], boot: ['#1e1a18', '#0e0c0b'], cap: ['#2b2622', '#171412'], hair: ['#2f2620', '#181310'], scarf: ['#8a3b30', '#561f18'], style: 'peacoat', beard: 'full' },
   shirt: { coat: ['#cdd6d6', '#8394a0'], legs: ['#33323a', '#1f1e25'], boot: ['#241d1d', '#120e10'], cap: null, hair: ['#2c1f1a', '#17100d'], scarf: null, style: 'shirt', beard: 'moustache' }
 };
 const SKIN = ['#d39a76', '#a4664f'];
@@ -202,10 +204,10 @@ function torso(c, o, look, sway) {
   }
   c.restore();
 }
-function collar(c, o, look, flap) {
+function collar(c, o, look, flap, calm) {
   if (o.scarf) {
     cel(c, smooth([[-34, -628], [8, -612], [44, -628], [48, -596], [24, -570], [10, -556], [-20, -588]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 11 });
-    cel(c, smooth([[-24, -604], [-62 - flap * 30, -590 + flap * 8], [-112 - flap * 54, -574 - flap * 22], [-104 - flap * 54, -548 - flap * 22], [-58 - flap * 28, -562], [-18, -580]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 10 });
+    if (!calm) cel(c, smooth([[-24, -604], [-62 - flap * 30, -590 + flap * 8], [-112 - flap * 54, -574 - flap * 22], [-104 - flap * 54, -548 - flap * 22], [-58 - flap * 28, -562], [-18, -580]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 10 });
   }
   if (o.style === 'shirt') {
     cel(c, poly([[-30, -622], [6, -594], [-12, -578], [-40, -606]]), { base: '#dfe6e4', shade: '#8394a0', ...look, depth: 6, lw: 3 });
@@ -225,9 +227,13 @@ function puppet(c, x, y, s, pose, outfit = 'moore', look = {}, facing = 1) {
   const lk = Object.assign({}, look);
   if (facing < 0 && lk.light) lk.light = [-lk.light[0], lk.light[1]];
   const dx = p.hip[0], dy = p.hip[1] + 366;
+  // breathing and tiny head life, offset per character so no two move together
+  const breath = Math.sin(FILM_T * 1.9 + x * .013);
+  p.head = Object.assign({}, p.head, { bob: (p.head.bob || 0) + breath * 1.6, rot: (p.head.rot || 0) + (noise(FILM_T * .7 + x * .01) - .5) * .035 });
+  p.handF = [p.handF[0], p.handF[1] + breath * 1.4]; p.handB = [p.handB[0], p.handB[1] + breath * 1.4];
   // rotate an upper-body point around the pelvis
   const up = q => { const rx = q[0], ry = q[1] + 366, cs = Math.cos(p.lean), sn = Math.sin(p.lean); return [dx + rx * cs - ry * sn, -366 + dy + rx * sn + ry * cs]; };
-  const shF = up([22, -552]), shB = up([-40, -560]);
+  const shF = up([22, -552 - breath * 2.2]), shB = up([-40, -560 - breath * 2.2]);
   arm(c, shB, p.handB, p.bendB || 1, o, lk, true, p.handKindB || 'fist', p.handAngleB, p.heldB);
   leg(c, [dx - 22, p.hip[1]], p.footB, p.footB[2] || 0, o, lk, true);
   leg(c, [dx + 24, p.hip[1] + 2], p.footF, p.footF[2] || 0, o, lk, false);
@@ -239,7 +245,7 @@ function puppet(c, x, y, s, pose, outfit = 'moore', look = {}, facing = 1) {
   c.restore();
   c.save(); c.translate(dx, -366 + dy); c.rotate(p.lean); c.translate(0, 366);
   c.save(); c.translate(8, -676 + (p.head.bob || 0)); c.rotate(p.head.rot || 0); c.scale(0.98, 0.98); head(c, o, p.head, lk); c.restore();
-  collar(c, o, lk, p.flap);
+  collar(c, o, lk, p.flap, p.calm); // calm: indoors, no scarf tail in the wind
   c.restore();
   if (!p.closeUp) arm(c, shF, p.handF, p.bendF || 1, o, lk, false, p.handKindF || 'fist', p.handAngleF, p.held);
   c.restore();

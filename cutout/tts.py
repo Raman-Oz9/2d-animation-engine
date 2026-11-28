@@ -3,17 +3,17 @@
 Each sentence is synthesised whole, so intonation stays natural. Pauses are then
 opened at punctuation and at "[seconds]" markers by inserting silence at the
 quietest point between two words. Writes <out>/voice.wav and <out>/timing.json.
+An unchanged script keeps its take: delete <out>/source.sha to record it again.
 
     python cutout/tts.py cutout/story/flannan.json cutout/audio/flannan
 """
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
-from kokoro import KPipeline
 
 SR = 24000
 LEAD, TAIL = 0.5, 2.2
@@ -107,6 +107,15 @@ def main(story_file, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     voice, pace = story["voice"], story["pace"]
+    spoken = json.dumps([voice, pace, story["beats"]], sort_keys=True, ensure_ascii=False)
+    key = hashlib.sha256(spoken.encode()).hexdigest()
+    stamp = out / "source.sha"
+    if (out / "voice.wav").exists() and stamp.exists() and stamp.read_text().strip() == key:
+        print(f"{story['id']}: narration unchanged, keeping the current take")
+        return
+    import soundfile as sf
+    from kokoro import KPipeline
+
     pipe = KPipeline(lang_code="b" if voice.startswith("b") else "a")
     audio, clock, beats = [np.zeros(int(SR * LEAD), np.float32)], LEAD, []
 
@@ -145,6 +154,7 @@ def main(story_file, out_dir):
     silence(TAIL)
     sf.write(out / "voice.wav", np.concatenate(audio), SR, subtype="PCM_16")
     (out / "timing.json").write_text(json.dumps({"duration": round(clock, 3), "beats": beats}, indent=1))
+    stamp.write_text(key + "\n")
     print(f"{story['id']}: narration {clock:.1f}s")
 
 

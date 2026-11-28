@@ -1,7 +1,7 @@
-"""Sound design and final mix for the Short. Everything is synthesised here, so
-there is nothing to license: sea, wind, rain, thunder, footsteps, a low score.
+"""Sound design and final mix. Everything is synthesised here, so there is nothing
+to license: a soft ambient pad, sea, wind, rain and the effects each shot asks for.
 
-    python3 cutout/sound.py cutout/audio shots.json out/mix.wav
+    python3 cutout/sound.py cutout/story/<id>.json cutout/audio/<id> shots.json mix.wav
 """
 import json
 import sys
@@ -9,22 +9,16 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, resample_poly, sosfilt
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 SR = 48000
-audio_dir, shots_file, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-timing = json.loads((audio_dir / "timing.json").read_text())
-info = json.loads(shots_file.read_text())
-shots = {name: (a, b) for name, a, b in info["shots"]}
-DUR = timing["duration"]
+story = json.loads(Path(sys.argv[1]).read_text())
+audio_dir, info = Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text())
+out = Path(sys.argv[4])
+DUR = info["duration"]
 N = int(DUR * SR)
 rng = np.random.default_rng(1900)
 T = np.arange(N) / SR
-
-
-def word(beat, text):
-    b = next(b for b in timing["beats"] if b["id"] == beat)
-    return next(w["s"] for w in b["words"] if w["w"].lower().strip(".,?!") == text.lower())
 
 
 def filt(x, kind, freq, order=2):
@@ -39,8 +33,27 @@ def norm(x, peak=1.0):
     return x / (np.max(np.abs(x)) + 1e-9) * peak
 
 
+def rms_to(x, level):
+    return x * level / (np.sqrt(np.mean(x ** 2)) + 1e-9)
+
+
+def reverb(stereo, seconds=3.0, wet=0.35):
+    """Smooth hall: convolution with decaying noise, a different tail per ear."""
+    t = np.arange(int(seconds * SR)) / SR
+    outp = np.zeros_like(stereo)
+    for ch in range(2):
+        ir = filt(noise(len(t)), "lowpass", 3200) * np.exp(-t * 6.9 / seconds)
+        ir[: int(.02 * SR)] = 0
+        ir /= np.sqrt(np.sum(ir ** 2))
+        tail = fftconvolve(stereo[:, ch], ir)[: len(stereo)]
+        outp[:, ch] = stereo[:, ch] * (1 - wet) + tail * wet
+    return outp
+
+
 def place(buf, x, at, gain=1.0, pan=0.0):
-    i = max(0, int(at * SR))
+    i = int(at * SR)
+    if i < 0:
+        x, i = x[-i:], 0
     j = min(N, i + len(x))
     if j <= i:
         return
@@ -48,185 +61,196 @@ def place(buf, x, at, gain=1.0, pan=0.0):
     buf[i:j, 1] += x[: j - i] * gain * min(1, 1 + pan)
 
 
-def curve(points):
-    t, v = zip(*points)
+def hz(midi):
+    return 440 * 2 ** ((midi - 69) / 12)
+
+
+# --- the soft ambient bed: slow warm chords that melt into one another -------
+def ambient_pad(chords, hold=9.5, overlap=4.0):
+    pad = np.zeros((N, 2))
+    k, at = 0, -1.0
+    while at < DUR:
+        n = int((hold + overlap) * SR)
+        t = np.arange(n) / SR
+        env = np.sin(np.pi / 2 * np.clip(t / overlap, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((hold + overlap - t) / overlap, 0, 1)) ** 2
+        chord = chords[k % len(chords)]
+        for ch in range(2):
+            x = np.zeros(n)
+            for v, m in enumerate([chord[0] - 12] + chord):
+                f = hz(m)
+                breathe = .75 + .25 * np.sin(2 * np.pi * (.07 + .023 * v) * t + v * 1.7 + ch * 2.1)
+                for det in (-.32, 0.0, .37):
+                    ph = 2 * np.pi * (f + det * (1 + .25 * ch)) * t + rng.uniform(0, 6.28)
+                    x += (np.sin(ph) + .13 * np.sin(2 * ph) + .035 * np.sin(3 * ph)) * breathe / (1 + .35 * v)
+            x = filt(x * env, "lowpass", 1700)
+            i = int(max(0, at) * SR)
+            off = int(max(0, -at) * SR)
+            j = min(N, i + n - off)
+            if j > i:
+                pad[i:j, ch] += x[off: off + j - i]
+        k += 1
+        at += hold
+    # airy shimmer high above the chords
+    for ch in range(2):
+        air = filt(noise(N), "bandpass", [2400, 5200])
+        pad[:, ch] += rms_to(air, 1) * .02 * (.5 + .5 * np.sin(2 * np.pi * T / 11.7 + ch * 2.4))
+    return reverb(pad, 3.6, .5)
+
+
+def chime(m, dur=4.0):
+    t = np.arange(int(dur * SR)) / SR
+    f = hz(m)
+    return sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (.9 + k * .8)) / k ** 1.6 for k in (1, 2.0, 3.01)) * np.minimum(1, t / .03)
+
+
+music = rms_to(ambient_pad(story["ambient"]["chords"]), .036)
+notes = np.zeros((N, 2))
+chords = story["ambient"]["chords"]
+for k, at in enumerate(np.arange(1.2, DUR - 3, 6.3)):
+    chord = chords[int((at + 1) / 9.5) % len(chords)]
+    place(notes, chime(chord[(k * 3) % len(chord)] + 12), at, .018, rng.uniform(-.5, .5))
+music += reverb(notes, 3.5, .55)
+
+# --- nature: sea, wind and rain follow the shot on screen --------------------
+def follow(key, soften=.5):
+    pts = []
+    for s in info["shots"]:
+        pts += [(s["start"] + .25, s[key]), (max(s["start"] + .26, s["end"] - .25), s[key])]
+    t, v = zip(*pts)
     return np.interp(T, t, v)
 
 
-bed = np.zeros((N, 2))
-sfx = np.zeros((N, 2))
-
-# --- ambience: level follows the shot on screen ----------------------------
-inside = ["shotBeds", "shotGone", "shotShock", "shotHooks", "shotThirdCoat"]
-sea_level = {"shotSpyglass": .8, "shotStorm": 1.25, "shotArrival": .65, "shotClimb": .6, "shotAlone": .55,
-             "shotDoor": .45, "shotRailings": .75, "shotRock": .7, "shotWave": 1.2, "shotRun": 1.0, "shotEnd": .6}
-rain_level = {"shotGoesDark": .6, "shotSpyglass": .7, "shotStorm": 1.0, "shotClimb": .5, "shotAlone": .6,
-              "shotDoor": .65, "shotWave": 1.0, "shotRun": 1.1, "shotEnd": .2}
-
-
-def level(table, default, muffled):
-    pts = []
-    for name, (a, b) in shots.items():
-        v = muffled if name in inside else table.get(name, default)
-        pts += [(a + .06, v), (b - .06, v)]
-    return curve(sorted(pts))
-
-
+sea_v, rain_v = follow("sea"), follow("rain")
+nature = np.zeros((N, 2))
 for ch in range(2):
-    low = filt(noise(N), "lowpass", 420)
-    mid = filt(noise(N), "bandpass", [350, 1700])
-    swell = .55 + .45 * np.sin(2 * np.pi * T / 5.3 + ch * 1.1) ** 2
-    sea = norm(low) * .8 * swell + norm(mid) * .28 * swell ** 3
-    wind = norm(filt(noise(N), "bandpass", [240, 620])) * (.4 + .35 * np.sin(2 * np.pi * T / 7.1 + ch) + .2 * np.sin(2 * np.pi * T / 2.7))
-    drops = norm(filt(noise(N), "highpass", 2800))
-    sv = level(sea_level, .55, .16)
-    bed[:, ch] = sea * sv * .17 + wind * sv * .07 + drops * level(rain_level, .0, .09) * .045
-
-# --- score: a slow D minor drone that tightens toward the wave ---------------
-score = np.zeros((N, 2))
+    low = rms_to(filt(noise(N), "lowpass", 380), 1)
+    mid = rms_to(filt(noise(N), "bandpass", [320, 1300]), 1)
+    swell = .5 + .5 * np.sin(2 * np.pi * T / 6.4 + ch * 1.1) ** 2
+    wind = rms_to(filt(noise(N), "bandpass", [220, 560]), 1) * (.6 + .4 * np.sin(2 * np.pi * T / 8.3 + ch))
+    drops = rms_to(filt(noise(N), "bandpass", [1800, 6500]), 1)
+    nature[:, ch] = (low * .7 * swell + mid * .22 * swell ** 3) * sea_v * .021 + wind * sea_v * .004 + drops * rain_v * .0065
 
 
-def pad(notes, a, b, gain):
-    n = int((b - a + 1.2) * SR)
-    t = np.arange(n) / SR
-    env = np.minimum(1, t / 1.1) * np.clip((b - a + 1.2 - t) / 1.2, 0, 1)
-    for ch in range(2):
-        x = np.zeros(n)
-        for m in notes:
-            f = 440 * 2 ** ((m - 69) / 12)
-            for det in (-.17, .13):
-                ph = 2 * np.pi * (f + det * (1 + ch * .4)) * t
-                x += np.sin(ph) + .28 * np.sin(2 * ph) + .1 * np.sin(3 * ph)
-        place_one = filt(x * env / (len(notes) * 2.2), "lowpass", 1500)
-        i = int(a * SR)
-        j = min(N, i + n)
-        score[i:j, ch] += place_one[: j - i] * gain
-
-
-climb, empty, coat = shots["shotArrival"][0], shots["shotDoor"][0], shots["shotHooks"][0]
-landing, wave, run, end = (shots[k][0] for k in ("shotRailings", "shotWave", "shotRun", "shotEnd"))
-pad([38, 45, 50, 53], 0.0, climb, .8)
-pad([34, 41, 46, 50], climb, empty, .8)
-pad([36, 43, 48, 51], empty, coat, .85)
-pad([38, 45, 50, 57], coat, landing, .8)
-pad([34, 41, 46, 53], landing, wave, .95)
-pad([33, 40, 45, 49], wave, run, 1.2)
-pad([38, 45, 50, 53], run, end, 1.15)
-pad([38, 45, 50, 57, 62], end, DUR - .4, .9)
-
-
-def bell(m, dur=2.4):
+# --- effects -----------------------------------------------------------------
+def thunder(_=0, dur=3.4):
     t = np.arange(int(dur * SR)) / SR
-    f = 440 * 2 ** ((m - 69) / 12)
-    return sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (1.6 + k)) / k ** 1.3 for k in (1, 2.01, 3.98)) * np.minimum(1, t / .006)
+    crack = filt(noise(len(t)), "bandpass", [400, 2800]) * np.exp(-t * 9)
+    roll = filt(noise(len(t)), "lowpass", 170, 3) * np.exp(-t * 1.1) * (1 + .5 * np.sin(2 * np.pi * 5.5 * t))
+    return norm(norm(crack) * .35 + norm(roll)) * np.minimum(1, t / .02)
 
 
-for at, m in [(.25, 74), (shots["shotSpyglass"][0], 69), (climb, 70), (empty, 72), (coat, 69), (landing, 65), (end, 74), (end + 1.5, 69)]:
-    place(score, bell(m), at, .22, rng.uniform(-.3, .3))
-
-
-def pulse():
-    t = np.arange(int(.5 * SR)) / SR
-    return np.sin(2 * np.pi * np.cumsum(62 * np.exp(-t * 4) + 34) / SR) * np.exp(-t * 9)
-
-
-for a, b, step in [(climb + 1.8, empty, .93), (wave, run - .5, .46), (run, end, .54)]:
-    for at in np.arange(a, b, step):
-        place(score, pulse(), at, .42)
-score *= .15
-
-
-# --- effects ---------------------------------------------------------------
-def thunder(dur=2.8):
+def hit(_=0, freq=64, dur=1.6):
     t = np.arange(int(dur * SR)) / SR
-    crack = filt(noise(len(t)), "bandpass", [500, 4200]) * np.exp(-t * 11)
-    roll = filt(noise(len(t)), "lowpass", 190, 3) * np.exp(-t * 1.3) * (1 + .6 * np.sin(2 * np.pi * 6.5 * t))
-    return norm(norm(crack) * .5 + norm(roll)) * np.minimum(1, t / .004)
+    boom = np.sin(2 * np.pi * np.cumsum(freq * np.exp(-t * 3) + 28) / SR) * np.exp(-t * 2.8)
+    return norm(boom + .15 * filt(noise(len(t)), "lowpass", 450) * np.exp(-t * 14)) * np.minimum(1, t / .008)
 
 
-def hit(freq=70, dur=1.3):
+def thud(_=0):
+    return hit(freq=110, dur=.5)
+
+
+def whoosh(_=0, dur=.7):
     t = np.arange(int(dur * SR)) / SR
-    boom = np.sin(2 * np.pi * np.cumsum(freq * np.exp(-t * 3) + 28) / SR) * np.exp(-t * 3.4)
-    return norm(boom + .3 * filt(noise(len(t)), "lowpass", 600) * np.exp(-t * 16))
+    return norm(filt(noise(len(t)), "bandpass", [260, 1900])) * np.sin(np.pi * t / dur) ** 2.5
 
 
-def whoosh(dur=.55):
+def step(_=0, band=(200, 1300), decay=45):
+    t = np.arange(int(.22 * SR)) / SR
+    return norm(np.sin(2 * np.pi * 90 * t) * np.exp(-t * 38) + norm(filt(noise(len(t)), "bandpass", band)) * np.exp(-t * decay) * .55)
+
+
+def splash(_=0):
+    return step(band=(500, 3200), decay=22)
+
+
+def wood(_=0):
+    t = np.arange(int(.3 * SR)) / SR
+    return norm(sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, d in [(176, 24), (283, 34), (410, 50)]) + .3 * filt(noise(len(t)), "bandpass", [600, 2200]) * np.exp(-t * 60))
+
+
+def creak(_=0, dur=1.1):
     t = np.arange(int(dur * SR)) / SR
-    return norm(filt(noise(len(t)), "bandpass", [300, 2600])) * np.sin(np.pi * t / dur) ** 2.5
+    f = 160 + 80 * t + 22 * np.sin(2 * np.pi * 7 * t)
+    saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    return norm(filt(saw * (noise(len(t)) * .2 + 1), "bandpass", [320, 1400])) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 2
 
 
-def step(wet=False):
-    t = np.arange(int(.2 * SR)) / SR
-    x = np.sin(2 * np.pi * 95 * t) * np.exp(-t * 38) + norm(filt(noise(len(t)), "bandpass", [500, 3500] if wet else [200, 1400])) * np.exp(-t * (22 if wet else 45)) * .6
+def crash(_=0):
+    t = np.arange(int(2.8 * SR)) / SR
+    x = norm(filt(noise(len(t)), "lowpass", 2000)) * np.minimum(1, t / .14) * np.exp(-t * 1.7)
+    return norm(x + hit(freq=52, dur=2.8) * .6)
+
+
+def clunk(_=0):
+    t = np.arange(int(.9 * SR)) / SR
+    return norm(np.sin(2 * np.pi * np.cumsum(220 * np.exp(-t * 5) + 40) / SR) * np.exp(-t * 5) + .5 * filt(noise(len(t)), "bandpass", [900, 2600]) * np.exp(-t * 55))
+
+
+def shimmer(_=0):
+    x = np.zeros(int(4.5 * SR))
+    for k, m in enumerate([74, 81, 86, 88, 93]):
+        c = chime(m, 3.6)
+        i = int(k * .17 * SR)
+        x[i:i + len(c)] += c * (1 - k * .12)
     return norm(x)
 
 
-def knock_creak():
-    t = np.arange(int(.9 * SR)) / SR
-    f = 190 + 90 * t + 25 * np.sin(2 * np.pi * 9 * t)
-    saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
-    creak = filt(saw * (noise(len(t)) * .25 + 1), "bandpass", [380, 1900]) * np.sin(np.pi * np.clip(t / .9, 0, 1)) ** 2
-    return norm(creak)
+def rise(length):
+    t = np.arange(int(length * SR)) / SR
+    return norm(filt(noise(len(t)), "lowpass", 700)) * (t / length) ** 2.4
 
 
-def crash():
-    t = np.arange(int(2.2 * SR)) / SR
-    x = norm(filt(noise(len(t)), "lowpass", 2400)) * np.minimum(1, t / .08) * np.exp(-t * 2.1)
-    return norm(x + hit(55, 2.2) * .8)
+def heart(length):
+    x = np.zeros(int((length + 1) * SR))
+    beat = hit(freq=48, dur=.45)
+    for at in np.arange(0, length, .72):
+        for off, g in ((0, 1), (.19, .6)):
+            i = int((at + off) * SR)
+            x[i:i + len(beat)] += beat[: len(x) - i] * g
+    return norm(x)
 
 
-def clunk():
-    t = np.arange(int(.7 * SR)) / SR
-    return norm(np.sin(2 * np.pi * np.cumsum(240 * np.exp(-t * 5) + 40) / SR) * np.exp(-t * 6) + filt(noise(len(t)), "bandpass", [900, 3000]) * np.exp(-t * 60))
+def wash(length):
+    t = np.arange(int(length * SR)) / SR
+    return norm(filt(noise(len(t)), "bandpass", [200, 1100])) * (.55 + .45 * np.sin(2 * np.pi * t / 1.7)) * np.sin(np.pi * t / length) ** .6
 
 
-dark = word("dark", "goes") + .22
-place(sfx, clunk(), dark, .4)
-place(sfx, thunder(), dark + .55, .42, .35)
-place(sfx, thunder(), shots["shotStorm"][0] + .55, .34, -.3)
-place(sfx, whoosh(), shots["shotArrival"][0] - .2, .2)
-place(sfx, hit(), shots["shotArrival"][0] + .12, .34)
-a, b = shots["shotClimb"]
-for k in range(3, 30):
-    at = a + (k + .5 - 4.2) / 2.15
-    if a <= at < b:
-        place(sfx, step(), at, .2, -.1)
-place(sfx, knock_creak(), shots["shotDoor"][0] + .35, .15)
-place(sfx, hit(60), word("empty", "gone"), .5)
-for i in range(2):
-    place(sfx, hit(110, .5), shots["shotHooks"][0] + .35 + i * .2, .2)
-place(sfx, hit(), shots["shotRock"][0] + .6, .36)
-place(sfx, crash(), shots["shotRailings"][0] + .9, .18, .4)
-w0, w1 = shots["shotWave"]
-place(sfx, thunder(), w0 + .45, .34, -.4)
-rise = np.arange(int((w1 - w0 - .55) * SR)) / SR
-place(sfx, norm(filt(noise(len(rise)), "lowpass", 750)) * (rise / rise[-1]) ** 2.4, w0, .34)
-place(sfx, crash(), w1 - .6, .55)
-r0, r1 = shots["shotRun"]
-place(sfx, thunder(), r0 + .35, .36, .3)
-place(sfx, thunder(), r1 - 1.15, .26, -.3)
-for k in range(1, 20):
-    at = r0 + k / (2 * 1.85) - .02
-    if at < r1 - .1:
-        place(sfx, step(True), at, .17)
-place(sfx, hit(52, 2.0), word("end", "found") + .55, .45)
+def drip(_=0):
+    t = np.arange(int(.35 * SR)) / SR
+    return np.sin(2 * np.pi * np.cumsum(700 + 900 * np.minimum(1, t * 14)) / SR) * np.exp(-t * 22)
 
-# --- mix: voice in front, everything else ducked under it --------------------
+
+def scratch(length):
+    t = np.arange(int(length * SR)) / SR
+    gate = (np.sin(2 * np.pi * 5.3 * t) > -.2) * (.6 + .4 * np.sin(2 * np.pi * 13 * t))
+    return norm(filt(noise(len(t)), "bandpass", [2200, 6000])) * filt(gate.astype(float), "lowpass", 40)
+
+
+EFFECTS = {f.__name__: f for f in (thunder, hit, thud, whoosh, step, splash, wood, creak, crash, clunk, shimmer, rise, heart, wash, drip, scratch)}
+sfx = np.zeros((N, 2))
+for shot in info["shots"]:
+    for name, at, gain, pan, length in shot["cues"]:
+        place(sfx, EFFECTS[name](length) if length else EFFECTS[name](), at, gain * .62, pan)
+sfx = reverb(sfx, 2.2, .22)
+
+# --- mix: the narrator in front, everything else gently ducked ---------------
 rate, voice = wavfile.read(audio_dir / "voice.wav")
-voice = voice.astype(np.float64) / 32768
-voice = resample_poly(voice, SR, rate)
+voice = resample_poly(voice.astype(np.float64) / 32768, SR, rate)
 voice = filt(voice, "highpass", 65)
 voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
 env = filt(np.abs(voice), "lowpass", 5, 1)
-voice *= .13 / (np.sqrt(np.mean(voice[env > .01] ** 2)) + 1e-9)
+speech = env > .01
+voice *= .13 / (np.sqrt(np.mean(voice[speech] ** 2)) + 1e-9)
 voice = np.tanh(voice * 1.5) / 1.5
-duck = 1 - .42 * np.clip(env / (np.percentile(env, 80) + 1e-9), 0, 1)
-mix = (bed + score) * duck[:, None] + sfx * (.55 + .45 * duck[:, None]) + voice[:, None]
-fade = np.clip((DUR - T) / .5, 0, 1) * np.clip(T / .12, 0, 1)
+voice_st = reverb(np.stack([voice, voice], 1), 1.1, .07)
+env = np.clip(filt(np.abs(voice), "lowpass", 2.2, 1), 0, None)
+duck = 1 - .32 * np.clip(env / (np.percentile(env, 75) + 1e-9), 0, 1)
+bed = (music + nature) * duck[:, None]
+mix = bed + sfx * (.65 + .35 * duck[:, None]) + voice_st
+fade = np.clip((DUR - T) / 1.4, 0, 1) * np.clip(T / .3, 0, 1)
 mix *= fade[:, None]
-mix = np.tanh(mix * 1.55 * 1.05) / 1.05
+mix = np.tanh(mix * 1.68) / 1.05
 out.parent.mkdir(parents=True, exist_ok=True)
 wavfile.write(out, SR, (np.clip(mix, -1, 1) * 32767).astype(np.int16))
-speech = env > .01
-rms = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
-print(f"voice {rms(voice[speech]):.1f} dB, background under voice {rms(((bed + score + sfx) * 1)[speech] * duck[speech, None]):.1f} dB")
+db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
+print(f"voice {db(voice_st[speech]):.1f} dB | ambient+nature under voice {db(bed[speech]):.1f} dB | effects {db(sfx):.1f} dB")

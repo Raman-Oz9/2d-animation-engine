@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AFTERLIGHT — The Lighthouse That Went Dark</title>
+<title>AFTERLIGHT</title>
 <style>
 @font-face{font-family:Anton;src:url(./fonts/Anton-Regular.ttf)}
 @font-face{font-family:Crimson;font-weight:700;src:url(./fonts/CrimsonText-Bold.ttf)}
@@ -12,21 +12,24 @@ canvas{width:min(100vw,56.25vh);aspect-ratio:9/16}
 </style>
 </head>
 <body>
-<canvas id="film" aria-label="Animated short about the Flannan Isles lighthouse keepers"></canvas>
+<canvas id="film" aria-label="AFTERLIGHT animated short"></canvas>
 <script src="./engine/core.js"></script>
 <script src="./engine/puppet.js"></script>
 <script src="./engine/world.js"></script>
 <script src="./engine/shots.js"></script>
+<script src="./engine/shots-sea.js"></script>
 <script src="./engine/film.js"></script>
 <script>
 (async () => {
-  const timing = await (await fetch('./audio/timing.json')).json();
-  window.filmInfo = await Film.init(timing, document.getElementById('film'));
+  const id = new URLSearchParams(location.search).get('story') || 'flannan';
+  const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error('missing ' + url); return r.json(); };
+  const story = await json(`./story/${id}.json`), timing = await json(`./audio/${id}/timing.json`);
+  window.filmInfo = await Film.init(story, timing, document.getElementById('film'));
   window.frameJPEG = (t, quality = 0.93) => { Film.render(t); return document.getElementById('film').toDataURL('image/jpeg', quality); };
   window.__FILM_READY__ = true;
   if (!navigator.webdriver) {
     // Browser preview with narration: tap to play.
-    const voice = new Audio('./audio/voice.wav');
+    const voice = new Audio(`./audio/${id}/voice.wav`);
     document.body.addEventListener('click', () => voice.paused ? voice.play() : voice.pause());
     const loop = () => { Film.render(voice.currentTime || 0.6); requestAnimationFrame(loop); };
     loop();

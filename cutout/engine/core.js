@@ -77,13 +77,31 @@ function layer(c, cam, depth, fn) {
   const x = 540 + (cam.x - 540) * depth, y = 960 + (cam.y - 960) * depth;
   c.save(); c.translate(540, 960); c.rotate(cam.r || 0); c.scale(z, z); c.translate(-x, -y); fn(); c.restore();
 }
-// Keyframed camera: keys [[time, x, y, zoom, roll], ...] with eased segments.
-function camKeys(t, keys, e = ease) {
-  let a = keys[0], b = keys[0];
-  for (let i = 0; i < keys.length; i++) { if (t >= keys[i][0]) { a = keys[i]; b = keys[i + 1] || keys[i]; } }
-  const u = a === b ? 0 : e(seg(t, a[0], b[0]));
-  const v = i => lerp(a[i] || 0, b[i] || 0, u);
-  return { x: v(1), y: v(2), z: Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), u)), r: v(4) };
+// Keyframed camera: keys [[time, x, y, zoom, roll], ...]. A monotone spline keeps the
+// camera gliding through intermediate keys, and a faint operator drift keeps it alive.
+let FILM_T = 0;
+function camKeys(t, keys, e) {
+  const n = keys.length;
+  let i = 0; while (i < n - 2 && t >= keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[Math.min(i + 1, n - 1)], h = Math.max(1e-4, b[0] - a[0]), u = seg(t, a[0], b[0]);
+  const val = (k, j) => j === 3 ? Math.log(keys[k][3]) : (keys[k][j] || 0);
+  const slope = (k, j) => (val(k + 1, j) - val(k, j)) / Math.max(1e-4, keys[k + 1][0] - keys[k][0]);
+  const tangent = (k, j) => {
+    if (k <= 0 || k >= n - 1) return n < 2 ? 0 : slope(k <= 0 ? 0 : n - 2, j) * .3;
+    const s0 = slope(k - 1, j), s1 = slope(k, j);
+    return s0 * s1 <= 0 ? 0 : 2 * s0 * s1 / (s0 + s1);
+  };
+  const v = j => {
+    if (n < 2) return val(0, j);
+    if (e) return lerp(val(i, j), val(i + 1, j), e(u));
+    const u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * val(i, j) + (u3 - 2 * u2 + u) * h * tangent(i, j) + (-2 * u3 + 3 * u2) * val(i + 1, j) + (u3 - u2) * h * tangent(i + 1, j);
+  };
+  const z = Math.exp(v(3));
+  return {
+    x: v(1) + (noise(FILM_T * .55 + 3) - .5) * 9 / z, y: v(2) + (noise(FILM_T * .47 + 41) - .5) * 9 / z,
+    z: z * (1 + (noise(FILM_T * .31 + 7) - .5) * .006), r: v(4) + (noise(FILM_T * .4 + 19) - .5) * .004
+  };
 }
 const cache = new Map();
 // Pre-painted static art, drawn once into an offscreen canvas.

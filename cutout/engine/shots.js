@@ -1,7 +1,7 @@
-// The directed shot list for "The Lighthouse That Went Dark".
-// Every shot starts on a narration word, so picture and voice stay locked.
+// Shot library, lighthouse set. A story file names these shots and passes their text
+// and word cues in T.p, so picture and voice stay locked.
 'use strict';
-const WARM = { light: [.85, -.35], rim: '#ffb257', rimW: 7, drop: 10 };
+const SHOT_LIBRARY = {};
 const COLD = { light: [-.8, -.6], rim: '#9fd0e8', rimW: 5, drop: 8 };
 
 // darkness with a soft hole of light
@@ -19,35 +19,41 @@ function seascape(c, cam, t, o) {
   layer(c, cam, .22, () => clouds(c, t, o.clouds || { y: 40, h: 720, n: 14 }));
   if (o.flash) layer(c, cam, .25, () => { bolt(c, o.boltX || 190, -60, 1100, o.seed || 5, o.flash); });
   const sc = o.sea || ['#23495c', '#0d2030'];
+  const land = o.island !== false;
   layer(c, cam, .45, () => { waveBand(c, t, { y: 1135, amp: 12 * (o.rough || 1), len: 240, speed: 1.1, color: sc[0], deep: sc[1], foam: .35, seed: 2 }); });
   layer(c, cam, .75, () => { waveBand(c, t, { y: 1220, amp: 22 * (o.rough || 1), len: 360, speed: 1.35, color: '#1b3b4f', deep: '#091824', foam: .45, seed: 5 }); });
   layer(c, cam, 1, () => {
-    island(c, 540, 962, 1);
-    if (o.beam !== undefined) beam(c, 540, 962 - 486 * .95, o.phase, o.beam);
-    lighthouse(c, 540, 958, .95, o.beam === undefined ? 0 : o.beam, t);
+    if (land) {
+      island(c, 540, 962, 1);
+      if (o.beam !== undefined) beam(c, 540, 962 - 486 * .95, o.phase, o.beam);
+      lighthouse(c, 540, 958, .95, o.beam === undefined ? 0 : o.beam, t);
+    }
+    if (o.subject) o.subject();
     waveBand(c, t, { y: 1385, amp: 30 * (o.rough || 1), len: 430, speed: 1.6, color: '#16364a', deep: '#06131f', foam: .75, seed: 8 });
   });
   layer(c, cam, 1.18, () => waveBand(c, t, { y: 1575, amp: 46 * (o.rough || 1), len: 610, speed: 1.85, color: '#102b3d', deep: '#030b14', foam: .65, seed: 11 }));
   layer(c, cam, 1.35, () => waveBand(c, t, { y: 1840, amp: 60 * (o.rough || 1), len: 780, speed: 2.1, color: '#0a1d2c', deep: '#02070d', foam: .4, seed: 14 }));
 }
 
-function titleCard(c, t) {
-  const a = ease(seg(t, .15, .7));
-  c.save(); c.textAlign = 'center'; c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 24;
-  c.fillStyle = '#f3ede0'; c.font = '148px Anton'; c.fillText('FLANNAN ISLES', 540, 268 - (1 - a) * 40);
+function titleCard(c, t, title, subtitle) {
+  const a = lerp(.82, 1, ease(seg(t, 0, .45)));
+  c.save(); c.textAlign = 'center'; c.globalAlpha = ease(seg(a, .4, 1)); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 24;
+  c.fillStyle = '#f3ede0'; c.font = '148px Anton';
+  const fit = Math.min(1, 980 / c.measureText(title).width);
+  c.save(); c.translate(540, 268 - (1 - a) * 40); c.scale(fit, fit); c.fillText(title, 0, 0); c.restore();
   c.fillStyle = '#ffc04d'; c.fillRect(540 - 250 * a, 300, 500 * a, 6);
-  c.font = '700 48px Crimson'; c.fillStyle = '#cfe0e6'; c.fillText('SCOTLAND  ·  DECEMBER 1900', 540, 368);
+  c.font = '700 48px Crimson'; c.fillStyle = '#cfe0e6'; c.fillText(subtitle, 540, 368);
   c.restore();
 }
 
-function shotEstablish(c, t, d) {
+function shotEstablish(c, t, d, T) {
   const cam = camKeys(t, [[0, 540, 1010, 1.22], [d, 540, 880, 1.0]], easeOut);
   seascape(c, cam, t, { moon: [885, 560, 54], stars: .8, beam: 1, phase: t * 2.1 + .5 });
   rain(c, t, { n: 90, alpha: .16 });
-  titleCard(c, t);
+  titleCard(c, t, T.p.title, T.p.subtitle);
 }
 function shotGoesDark(c, t, d, T) {
-  const off = T.w('dark', 'goes') + .22;
+  const off = T.at(T.p.off);
   let power = 1;
   if (t > off - .45) power = noise(t * 26) > .45 ? 1 : .25;
   if (t > off) power = t < off + .12 ? .5 * (1 - (t - off) / .12) : 0;
@@ -94,15 +100,15 @@ function bigStamp(c, t, big, small, y = 330) {
   c.fillStyle = '#f3ede0'; c.font = '78px Anton'; c.fillText(small, 0, 104);
   c.restore();
 }
-function rowboat(c, x, y, rot, t) {
+function rowboat(c, x, y, rot, t, outfit = 'moore') {
   c.save(); c.translate(x, y); c.rotate(rot);
-  puppet(c, -22, 118, .42, { hip: [0, -300], footF: [80, -170, -.2], footB: [20, -170, 0], handF: [120 + Math.sin(t * 4) * 40, -370], handB: [90 + Math.sin(t * 4) * 40, -380], lean: .12 + Math.sin(t * 4) * .1, head: { worry: .3 } }, 'moore', COLD);
+  puppet(c, -22, 118, .42, { hip: [0, -300], footF: [80, -170, -.2], footB: [20, -170, 0], handF: [120 + Math.sin(t * 4) * 40, -370], handB: [90 + Math.sin(t * 4) * 40, -380], lean: .12 + Math.sin(t * 4) * .1, head: { worry: .3 } }, outfit, COLD);
   cel(c, smooth([[-190, -22, 1], [-60, 4], [80, 2], [210, -38, 1], [160, 46], [60, 66], [-80, 64], [-160, 34]]), { base: '#5a3a28', shade: '#27170f', ...COLD, depth: 22 });
   line(c, [[-170, 4], [0, 24], [180, -10]], '#a8825c', 4, .6);
   const a = Math.sin(t * 4) * .32; line(c, [[-6, -30], [-110 + Math.sin(a) * 130, 82 + Math.cos(t * 4) * 18]], '#2a1b12', 13, 1, false);
   c.restore();
 }
-function shotArrival(c, t, d) {
+function shotArrival(c, t, d, T) {
   const cam = camKeys(t, [[0, 470, 880, 1.4], [d, 550, 760, 1.12]]);
   const dawn = { sky: { top: '#18283c', mid: '#586d7c', low: '#c39a7c', horizon: 1120 }, clouds: { y: 80, h: 640, n: 13, color: '52,62,78', key: 'd' }, sea: ['#546b72', '#1d3442'] };
   seascape(c, cam, t + 4, { ...dawn, rough: 1.1 });
@@ -113,7 +119,7 @@ function shotArrival(c, t, d) {
   });
   rain(c, t, { n: 70, alpha: .14 });
   c.fillStyle = vgrad(c, 0, 620, [[0, 'rgba(4,10,18,.8)'], [1, 'rgba(4,10,18,0)']]); c.fillRect(0, 0, W, 620);
-  bigStamp(c, t, '11 DAYS', 'LATER');
+  bigStamp(c, t, T.p.big, T.p.small);
 }
 const SW = 118, SH = 74, SX = -260, SY = 1810;
 function stairs(c) {
@@ -131,6 +137,7 @@ function stairs(c) {
   }
   c.restore();
 }
+const CLIMB_RATE = 1.75;
 function climbPose(s) {
   const X = SX + (s + .5) * SW, Y = SY - s * SH, sc = .92;
   const foot = off => {
@@ -141,8 +148,8 @@ function climbPose(s) {
   };
   return { X, Y, sc, footF: foot(0), footB: foot(1) };
 }
-function shotClimb(c, t, d) {
-  const s = 4.2 + t * 2.15, k = climbPose(s);
+function shotClimb(c, t, d, T) {
+  const s = 4.2 + t * CLIMB_RATE, k = climbPose(s);
   const cam = { x: k.X + 90, y: k.Y - 350, z: lerp(1.04, 1.2, ease(t / d)), r: 0 };
   layer(c, cam, .06, () => sky(c, t, { top: '#0e1c2e', mid: '#31495c', low: '#8c8788', horizon: 1500 }));
   layer(c, cam, .15, () => clouds(c, t, { y: 0, h: 900, n: 14, color: '28,40,56', key: 'c' }));
@@ -160,7 +167,7 @@ function shotClimb(c, t, d) {
   });
   layer(c, cam, 1.4, () => { rock(c, [[k.X - 900, k.Y + 900], [k.X - 640, k.Y + 140], [k.X - 480, k.Y + 330], [k.X - 300, k.Y + 900]], '#0e1b26', '#050c13', '#355264', 63); });
   rain(c, t, { n: 150, alpha: .24, wind: -.45 });
-  nameTag(c, t - .25, 'JOSEPH MOORE', 'Relief lighthouse keeper', 300);
+  nameTag(c, t - .25, T.p.name, T.p.role, 300);
 }
 function nameTag(c, t, name, role, y) {
   if (t <= 0) return;
@@ -258,33 +265,56 @@ function chair(c, x, y, tilt) {
   for (const dy of [-228, -160]) cel(c, box(-80, dy, 110, 26, 8), { base: '#6d492f', shade: '#331f12', ...L });
   c.restore();
 }
-function ghost(c, x, y, s, a, outfit, pose) {
-  if (a <= .01) return;
-  const g = painted('ghost' + outfit, -260, -840, 520, 880, 1, k => {
-    puppet(k, 0, 0, 1, pose || {}, outfit, { light: [-1, -.3] });
-    k.globalCompositeOperation = 'source-in'; k.fillStyle = '#9fd8ee'; k.fillRect(-300, -900, 600, 1000);
+// A keeper seated at the table, drawn apart so he can break up into drifting motes.
+let ghostLayer = null;
+function seatedKeeper(c, cam, o) {
+  if (o.alpha <= .01) return;
+  if (!ghostLayer) ghostLayer = new OffscreenCanvas(W, H);
+  const g = ghostLayer.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  layer(g, cam, 1, () => {
+    g.save(); g.clip(box(o.x - 300, 300, 600, 1060));
+    const s = .84, y = 1660, hand = (hx, hy) => [hx, (hy - y) / s];
+    const sway = Math.sin(FILM_T * 1.4 + o.x) * 6;
+    puppet(g, o.x, y, s, { calm: true, lean: o.lean, handF: hand(128 + sway, 1338), handB: hand(34, 1344), handKindF: 'fist', head: o.head }, o.outfit, { light: [-.3 * o.facing, -.8], rim: '#ffc57a', rimW: 6 }, o.facing);
+    g.restore();
+    // the figure turns cold and pale, then holes eat upward through it
+    g.globalCompositeOperation = 'source-atop'; fill(g, box(o.x - 320, 300, 640, 1100), '#9fe0f2', .22 + o.gone * .7);
+    g.globalCompositeOperation = 'destination-out';
+    if (o.gone > 0) for (let i = 0; i < 170; i++) {
+      const hx = o.x + (hash(i + o.x) - .5) * 360, hy = 1370 - hash(i * 3 + 1) * 640, at = (1370 - hy) / 640 * .45 + hash(i * 7) * .5;
+      const r = clamp((o.gone * 1.35 - at) * 2.4) * 66; if (r > 0) fill(g, circle(hx, hy, r), '#000000');
+    }
   });
-  c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(s, s); g(c); c.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = o.alpha; c.drawImage(ghostLayer, 0, 0); c.restore();
+}
+function motes(c, x, u) {
+  if (u <= 0) return;
+  for (let i = 0; i < 90; i++) {
+    const life = u * 1.6 - hash(i + x) * .7; if (life <= 0 || life >= 1) continue;
+    const px = x + (hash(i * 5 + x) - .5) * 280 + Math.sin(life * 5 + i) * 40, py = 1330 - hash(i * 9) * 520 - life * 420;
+    fill(c, circle(px, py, (1.5 + hash(i) * 5) * (1 - life)), '#c9f1ff', (1 - life) * .9);
+    if (i % 5 === 0) glow(c, px, py, 34, '150,215,255', .3 * (1 - life));
+  }
 }
 function shotGone(c, t, d, T) {
-  const gone = T.w('empty', 'gone');
-  const cam = camKeys(t, [[0, 540, 1120, 1.16], [d, 540, 1040, 1.0]]);
+  const gone = T.at(T.p.word);
+  const cam = camKeys(t, [[0, 540, 1130, 1.18], [gone, 540, 1060, 1.04], [d, 540, 1030, 1.0]]);
+  const names = T.p.names, xs = [215, 545, 875], outs = ['moore', 'oilskin', 'shirt'];
+  layer(c, cam, 1, () => { room(c, t); windowStorm(c, 110, 420, 290, 350, t); clock(c, 800, 590, 130, t); xs.forEach(x => chair(c, x, 1420, 0)); });
+  const state = xs.map((x, i) => ({ appear: ease(seg(t, .05 + i * .18, .4 + i * .18)), gone: seg(t, gone - .25 + i * .08, gone + .42 + i * .08) }));
+  const heads = [{ ly: .5, lx: .6, open: .85, rot: .05 }, { ly: .35, lx: -.3, open: blink(t + 1.3), rot: -.04 }, { ly: .1, lx: .7, smile: .5, open: blink(t + .6) }];
+  xs.forEach((x, i) => seatedKeeper(c, cam, { x: x + [-34, -20, 40][i], outfit: outs[i], facing: i === 2 ? -1 : 1, lean: [.08, .03, .07][i], head: heads[i], alpha: state[i].appear * (1 - ease(seg(state[i].gone, .75, 1))), gone: state[i].gone }));
   layer(c, cam, 1, () => {
-    room(c, t); windowStorm(c, 110, 470, 290, 370, t); clock(c, 800, 600, 135, t);
-    const names = ['DUCAT', 'MARSHALL', 'McARTHUR'], xs = [215, 545, 875], outs = ['oilskin', 'oilskin', 'shirt'];
-    xs.forEach((x, i) => {
-      const appear = ease(seg(t, .08 + i * .22, .35 + i * .22)), vanish = 1 - ease(seg(t, gone - .1 + i * .08, gone + .55 + i * .08));
-      ghost(c, x - 20, 1600 - (1 - vanish) * 70, .86, .44 * appear * vanish * (0.85 + noise(t * 17 + i) * .15), outs[i]);
-    });
-    xs.forEach((x, i) => chair(c, x, 1420, 0));
     cel(c, box(40, 1360, 1000, 56, 12), { base: '#6b482e', shade: '#2f1c10', rim: '#ffc072', light: [-.2, -1], depth: 16 });
     for (const x of [90, 960]) cel(c, box(x, 1414, 44, 330, 8), { base: '#4f3421', shade: '#22140a', rim: '#d99555', light: [-.8, -.4], depth: 14 });
-    for (const x of [250, 800]) { cel(c, oval(x, 1356, 92, 17), { base: '#c9c6b8', shade: '#77746a', light: [-.4, -.9], depth: 7, lw: 3 }); cel(c, box(x + 106, 1300, 52, 60, 10), { base: '#7a8f96', shade: '#3c4c53', light: [-.7, -.6], depth: 10, lw: 3 }); }
-    oilLamp(c, 540, 1358, t, 0);
+    for (const x of [250, 800]) { cel(c, oval(x, 1356, 92, 17), { base: '#c9c6b8', shade: '#77746a', light: [-.4, -.9], depth: 7, lw: 3 }); cel(c, box(x - 150, 1300, 52, 60, 10), { base: '#7a8f96', shade: '#3c4c53', light: [-.7, -.6], depth: 10, lw: 3 }); }
+    oilLamp(c, 385, 1358, t, 1 - ease(seg(t, gone, gone + .5)) * .85);
+    xs.forEach((x, i) => motes(c, x, seg(t, gone - .15 + i * .08, gone + 1.1 + i * .08)));
     c.save(); c.textAlign = 'center'; c.font = '700 46px Crimson';
-    xs.forEach((x, i) => { const a = ease(seg(t, .15 + i * .22, .4 + i * .22)); c.globalAlpha = a; c.fillStyle = 'rgba(5,8,14,.9)'; c.fillRect(x - 140, 838, 280, 72); c.fillStyle = t > gone + i * .08 ? '#ff8b6b' : '#f3ede0'; c.fillText(names[i], x, 890); });
+    xs.forEach((x, i) => { c.globalAlpha = state[i].appear; c.fillStyle = 'rgba(5,8,14,.9)'; c.fillRect([100, 405, 725][i], 825, 260, 72); c.fillStyle = t > gone + i * .1 ? '#ff8b6b' : '#f3ede0'; c.fillText(names[i], [230, 535, 855][i], 877); });
     c.restore();
-    glow(c, 540, 1200, 1000, '255,140,60', .16);
+    glow(c, 540, 1200, 1000, '255,140,60', .16 * (1 - ease(seg(t, gone, gone + .6)) * .7));
   });
   dim(c, 540, 1150, 470, 1400, .74);
 }
@@ -294,7 +324,7 @@ function shotShock(c, t, d) {
   layer(c, cam, .4, () => { room(c, t); windowStorm(c, 60, 300, 380, 480, t); });
   fill(c, box(0, 0, W, H), '#060a12', .45);
   layer(c, cam, 1, () => puppet(c, 470, 3320, 3.55, {
-    closeUp: true, head: { brow: k, worry: .5 * k, open: 1 + .5 * k, pupil: 1 - .55 * k, mouth: .9 * k, lx: .15 + Math.sin(t * 26) * .06, rot: -.04 * k, bob: -3 * k }
+    closeUp: true, calm: true, head: { brow: k, worry: .5 * k, open: 1 + .5 * k, pupil: 1 - .55 * k, mouth: .9 * k, lx: .15 + Math.sin(t * 26) * .06, rot: -.04 * k, bob: -3 * k }
   }, 'moore', { light: [.85, -.25], rim: '#ffb257', rimW: 4.5, drop: 6 }));
   glow(c, 1000, 1300, 900, '255,150,60', .2 * flicker(t));
   dim(c, 580, 900, 430, 1200, .8);
@@ -358,18 +388,20 @@ function spray(c, t, x, y, t0, scale = 1) {
   for (let i = 0; i < 120; i++) {
     const a = -Math.PI / 2 + (hash(i) - .5) * 1.7, v = (500 + hash(i + 1) * 1000) * scale;
     const px = x + Math.cos(a) * v * u + (hash(i + 5) - .5) * 460 * scale, py = y + Math.sin(a) * v * u + 760 * u * u - hash(i + 9) * 150;
-    fill(c, circle(px, py, (3 + hash(i + 2) * 20) * scale * (1 - u / 1.7)), '#dcf0f2', (1 - u / 1.5) * clamp(u * 5) * .55);
+    // droplets stretched along their flight path
+    const vx = Math.cos(a) * v, vy = Math.sin(a) * v + 1520 * u, k = .016 + hash(i + 3) * .022;
+    line(c, [[px, py], [px - vx * k, py - vy * k]], '#dcf0f2', (2 + hash(i + 2) ** 2 * 13) * scale * (1 - u / 1.7), (1 - u / 1.5) * clamp(u * 5) * .7);
   }
   glow(c, x, y - 200 * u, 360 * scale, '210,240,245', .35 * (1 - u / 1.5));
 }
-function shotRailings(c, t, d) {
+function shotRailings(c, t, d, T) {
   const cam = camKeys(t, [[0, 330, 1150, 1.4], [d * .8, 720, 1170, 1.36], [d, 730, 1170, 1.4]]);
   landingBase(c, cam, t, false);
   layer(c, cam, .9, () => spray(c, t, 1040, 1500, .9));
   layer(c, cam, 1, () => { slab(c, false); railings(c); });
   layer(c, cam, 1.25, () => waveBand(c, t, { y: 1880, amp: 90, len: 700, speed: 2, color: '#1d3f50', deep: '#06121c', foam: .9, seed: 47 }));
   rain(c, t, { n: 120, alpha: .2, wind: -.5 });
-  nameTag(c, t - .15, 'WEST LANDING', 'Eilean Mòr', 330);
+  nameTag(c, t - .15, T.p.name, T.p.role, 330);
 }
 function shotRock(c, t, d, T) {
   const cam = camKeys(t, [[0, 500, 1210, 1.28], [d, 650, 1220, 1.06]]);
@@ -387,7 +419,7 @@ function shotRock(c, t, d, T) {
   });
   const a = easeOut(seg(t, .55, .95));
   c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 24;
-  c.translate(540, 330); c.scale(lerp(1.3, 1, a), lerp(1.3, 1, a)); c.fillStyle = '#ffc04d'; c.font = '176px Anton'; c.fillText('1 TON +', 0, 0); c.fillStyle = '#f3ede0'; c.font = '700 54px Crimson'; c.fillText('A ROCK SHIFTED BY THE SEA', 0, 80); c.restore();
+  c.translate(540, 330); c.scale(lerp(1.3, 1, a), lerp(1.3, 1, a)); c.fillStyle = '#ffc04d'; c.font = '176px Anton'; c.fillText(T.p.big, 0, 0); c.fillStyle = '#f3ede0'; c.font = '700 54px Crimson'; c.fillText(T.p.small, 0, 80); c.restore();
   rain(c, t, { n: 110, alpha: .2, wind: -.5 });
 }
 // ---- the reconstruction ----------------------------------------------------
@@ -409,44 +441,47 @@ function greatWave(c, t, rise) {
   }
   c.restore();
   const crest = [[250, -840], [120, -915], [-60, -1000], [-250, -1068], [-450, -1056], [-640, -1000], [-775, -905], [-868, -790], [-903, -680], [-905, -605]];
-  // resample the crest at uneven spacing, then build a rolling, lumpy foam edge
-  const samples = [];
-  for (let k = 0, pos = 0; pos < crest.length - 1.01; k++) {
-    const i = Math.floor(pos), u = pos - i, ax = lerp(crest[i][0], crest[i + 1][0], u), ay = lerp(crest[i][1], crest[i + 1][1], u);
-    const dx = crest[i + 1][0] - crest[i][0], dy = crest[i + 1][1] - crest[i][1], l = Math.hypot(dx, dy);
-    samples.push({ x: ax, y: ay, nx: dy / l, ny: -dx / l, grow: clamp(k / 5), k });
-    pos += .22 + hash(k + 71) * .42;
+  // walk the crest finely, pushing the edge out in rounded lumps of two sizes
+  const path = [];
+  let travelled = 0;
+  for (let i = 0; i < crest.length - 1; i++) {
+    const [ax, ay] = crest[i], [bx, by] = crest[i + 1], len = Math.hypot(bx - ax, by - ay), n = Math.ceil(len / 9);
+    const dx = (bx - ax) / len, dy = (by - ay) / len;
+    for (let j = 0; j < n; j++) { const u = j / n; path.push({ x: lerp(ax, bx, u), y: lerp(ay, by, u), nx: dy, ny: -dx, s: travelled + u * len }); }
+    travelled += len;
   }
-  const foam = new Path2D();
-  const edge = q => { const o = (6 + hash(q.k) * 26 + noise(t * 6 + q.k) * 14) * q.grow; return [q.x + q.nx * o, q.y + q.ny * o]; };
-  let prev = edge(samples[0]); foam.moveTo(...prev);
-  for (const q of samples.slice(1)) {
-    const at = edge(q), bulge = (14 + hash(q.k + 5) * 44 + noise(t * 5 + q.k * 3) * 16) * q.grow;
-    foam.quadraticCurveTo((prev[0] + at[0]) / 2 + q.nx * bulge * 1.6, (prev[1] + at[1]) / 2 + q.ny * bulge * 1.6, at[0], at[1]); prev = at;
-  }
-  // underside: foam sliding down the face in soft tongues
-  for (const q of samples.slice().reverse()) {
-    const deep = (22 + hash(q.k + 9) * 40) * q.grow, tongue = q.k % 3 === 1 ? (60 + hash(q.k + 13) * 90) * q.grow : 0;
-    const at = [q.x - q.nx * deep, q.y - q.ny * deep];
-    foam.quadraticCurveTo(prev[0] - q.nx * tongue * 1.7 + 12, prev[1] - q.ny * tongue * 1.7 + tongue * .5, at[0], at[1]); prev = at;
-  }
-  foam.closePath();
-  for (const q of samples) glow(c, q.x + q.nx * 60, q.y + q.ny * 60, 130 * q.grow + 30, '205,235,240', .13, 'source-over');
-  c.lineJoin = 'round'; c.strokeStyle = 'rgba(11,42,58,.55)'; c.lineWidth = 5; c.stroke(foam); fill(c, foam, '#cfe8e9');
-  for (const q of samples) for (let j = 0; j < 7; j++) {
-    const h = q.k * 13 + j, out = (hash(h) * 105 - 20 + noise(t * 8 + h) * 24) * q.grow;
-    fill(c, circle(q.x + q.nx * out + (hash(h + 1) - .5) * 70, q.y + q.ny * out + (hash(h + 2) - .5) * 55, (2 + Math.pow(hash(h + 3), 2) * 21) * (.4 + q.grow * .6)), j % 3 ? '#eef9f8' : '#a9d4da', .55 + hash(h + 4) * .35);
-  }
-  c.save(); c.clip(foam);
-  line(c, crest.map(([x, y]) => [x + 30, y + 46]), '#7fb4bf', 40, .8);
-  line(c, crest.map(([x, y]) => [x - 4, y - 14]), '#ffffff', 30, .92);
-  for (let i = 0; i < 60; i++) { const q = samples[i % samples.length]; fill(c, circle(q.x + (hash(i) - .5) * 110, q.y + (hash(i + 3) - .5) * 90, 3 + hash(i + 6) * 13), i % 3 ? '#ffffff' : '#9fcbd2', .75); }
+  const lump = (s, f, ph) => Math.sqrt(Math.abs(Math.sin(s / f + ph)));
+  const layerFoam = (outer, inner, color, shift, phase, line_) => {
+    const top = [], low = [];
+    for (const q of path) {
+      const grow = clamp(q.s / 240) * (.75 + noise(q.s * .012 + phase) * .6), roll = t * 2.4;
+      const o = (lump(q.s + noise(q.s * .02) * 60, 34, phase - roll * .4) * 30 + lump(q.s, 13, phase * 2 + roll) * 13 + 8) * outer * grow;
+      const tongue = Math.pow(Math.max(0, Math.sin(q.s / 41 + phase * 3 - roll * .3)), 6) * (50 + noise(q.s * .05) * 110);
+      const k = (22 + lump(q.s, 27, phase + 1) * 22 + tongue) * inner * grow;
+      top.push([q.x + q.nx * (o + shift), q.y + q.ny * (o + shift)]);
+      low.push([q.x - q.nx * (k - shift) - tongue * .22 * inner, q.y - q.ny * (k - shift) + tongue * .45 * inner]);
+    }
+    const shape = poly(top.concat(low.reverse()));
+    if (line_) { c.lineJoin = 'round'; c.strokeStyle = line_; c.lineWidth = 6; c.stroke(shape); }
+    fill(c, shape, color);
+    return shape;
+  };
+  for (const q of path.filter((_, i) => i % 7 === 0)) glow(c, q.x + q.nx * 60, q.y + q.ny * 60, 120, '200,232,240', .09, 'source-over');
+  layerFoam(1.55, .7, '#6fa9b6', 10, 2.1, 'rgba(8,36,52,.6)');
+  const main = layerFoam(1.1, 1.0, '#c4e3e5', 0, .4);
+  c.save(); c.clip(main); layerFoam(.85, .42, '#f6fdfc', -6, 4.2);
+  for (let i = 0; i < 150; i++) { const q = path[Math.floor(hash(i) * path.length)]; fill(c, circle(q.x + (hash(i + 1) - .5) * 100, q.y + (hash(i + 2) - .5) * 100, 1.5 + hash(i + 3) * 6), i % 2 ? '#ffffff' : '#8fc2cc', .8); }
   c.restore();
+  for (let i = 0; i < 260; i++) {
+    const q = path[Math.floor(hash(i + 11) * path.length)], fly = (hash(i + 12) + t * (.6 + hash(i + 13))) % 1, grow = clamp(q.s / 240);
+    const out = (30 + fly * 150) * grow;
+    fill(c, circle(q.x + q.nx * out - fly * 70, q.y + q.ny * out + fly * fly * 110, (1 + Math.pow(hash(i + 14), 3) * 9) * (1 - fly * .7)), '#e9f8f8', (1 - fly) * .85 * grow);
+  }
   // the falling lip breaks into ropes of water
-  for (let i = 0; i < 9; i++) {
-    const [x, y] = crest[crest.length - 1 - (i % 4)], sx = x + (hash(i + 40) - .5) * 60, drop = 90 + hash(i + 41) * 170 + noise(t * 5 + i) * 40;
-    line(c, [[sx, y + 20], [sx - 34 - hash(i) * 40, y + drop * .55], [sx - 44 - hash(i) * 50, y + drop]], '#cfe8e9', 5 + hash(i + 2) * 13, .85);
-    fill(c, circle(sx - 46 - hash(i) * 52, y + drop + 22 + noise(t * 8 + i) * 26, 4 + hash(i + 8) * 9), '#e8f7f6', .9);
+  for (let i = 0; i < 11; i++) {
+    const [x, y] = crest[crest.length - 1 - (i % 4)], sx = x + (hash(i + 40) - .5) * 70, drop = 90 + hash(i + 41) * 190 + noise(t * 5 + i) * 40;
+    line(c, [[sx, y + 20], [sx - 34 - hash(i) * 40, y + drop * .55], [sx - 44 - hash(i) * 50, y + drop]], '#cfe8e9', 3 + hash(i + 2) * 11, .75);
+    for (let j = 0; j < 4; j++) fill(c, circle(sx - 46 - hash(i * j + 2) * 70, y + drop + 14 + j * 24 + noise(t * 8 + i + j) * 26, 3 + hash(i + 8 + j) * 7), '#e8f7f6', .85 - j * .15);
   }
   for (let i = 0; i < 80; i++) { const u = (t * (.5 + hash(i)) + hash(i + 2)) % 1; fill(c, circle(-150 - hash(i + 4) * 800 - u * 220, -1150 + hash(i + 6) * 520 + u * u * 380, 2 + hash(i + 8) * 7), '#e8f7f6', (1 - u) * .8); }
   c.restore();
@@ -474,7 +509,7 @@ function shotWave(c, t, d, T) {
   rain(c, t, { n: 360, alpha: .4, wind: -.65, len: 1.2 });
   fill(c, box(0, 0, W, H), '#cfe4ff', fl * .25);
   fill(c, box(0, 0, W, H), '#e8f7f6', easeIn(seg(t, hit + .08, d)));
-  c.save(); c.globalAlpha = .9 * (1 - seg(t, hit, d)); c.fillStyle = '#060b13'; c.fillRect(60, 190, 560, 76); c.fillStyle = '#ffc04d'; c.font = '46px Anton'; c.fillText('RECONSTRUCTION · THEORY', 88, 244); c.restore();
+  theoryTag(c, 1 - seg(t, hit, d));
 }
 function runPose(ph) {
   const foot = q => {
@@ -486,7 +521,7 @@ function runPose(ph) {
   const sw = Math.cos(ph * TAU);
   return { footF: foot(ph), footB: foot(ph + .5), hip: [0, -352 + Math.sin(ph * TAU * 2) * 18], lean: .34, handF: [88 - sw * 168, -382 - Math.max(0, -sw) * 128], handB: [52 + sw * 168, -392 - Math.max(0, sw) * 128] };
 }
-function shotRun(c, t, d) {
+function shotRun(c, t, d, T) {
   const x = 140 + t * 190;
   const cam = camKeys(t, [[0, 420, 1130, 1.28], [d * .65, 640, 1100, 1.4], [d, 780, 1040, 1.75]]);
   const fl = Math.max(flashAt(t, .35), flashAt(t, d - 1.15));
@@ -507,32 +542,46 @@ function shotRun(c, t, d) {
   rain(c, t, { n: 430, alpha: .44, wind: -.6, len: 1.25 });
   fill(c, box(0, 0, W, H), '#cfe4ff', fl * .22);
   dim(c, 540, 1050, 520, 1350, .6);
-  nameTag(c, t - .5, 'DONALD McARTHUR', 'His oilskin was left behind', 330);
+  nameTag(c, t - .5, T.p.name, T.p.role, 330);
+}
+function endCard(c, t, d, T) {
+  const q = T.at(T.p.after), a = easeOut(seg(t, q, q + .5));
+  if (a > 0) {
+    c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 28;
+    c.translate(540, 1500); c.scale(lerp(1.15, 1, a), lerp(1.15, 1, a));
+    c.fillStyle = '#f3ede0'; c.font = '104px Anton'; c.fillText(T.p.line1, 0, 0);
+    c.fillStyle = '#ffc04d'; c.font = '150px Anton'; c.fillText(T.p.line2, 0, 160);
+    c.restore();
+  }
+  fill(c, box(0, 0, W, H), '#000000', ease(seg(t, d - .6, d)));
 }
 function shotEnd(c, t, d, T) {
   const cam = camKeys(t, [[0, 540, 760, 1.5], [d, 540, 930, 1.0]], easeOut);
   seascape(c, cam, t + 12, { stars: .55, moon: [860, 590, 46], sky: { top: '#030813', mid: '#132a40', low: '#486270' }, clouds: { y: 100, h: 640, n: 11, color: '8,16,30' } });
   rain(c, t, { n: 90, alpha: .15 });
   fill(c, box(0, 0, W, H), '#01040a', .22);
-  const q = T.w('end', 'found') + .55, a = easeOut(seg(t, q, q + .45));
-  if (a > 0) {
-    c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 28;
-    c.translate(540, 1500); c.scale(lerp(1.15, 1, a), lerp(1.15, 1, a));
-    c.fillStyle = '#f3ede0'; c.font = '104px Anton'; c.fillText('WHAT DO YOU THINK', 0, 0);
-    c.fillStyle = '#ffc04d'; c.font = '150px Anton'; c.fillText('HAPPENED?', 0, 160);
-    c.restore();
-  }
-  fill(c, box(0, 0, W, H), '#000000', ease(seg(t, d - .45, d)));
+  endCard(c, t, d, T);
 }
 
-// [beat, word that starts the shot (null = beat start), shot]
-const SHOTS = [
-  ['dark', null, shotEstablish], ['dark', 'A', shotGoesDark],
-  ['ship', null, shotSpyglass], ['ship', 'But', shotStorm],
-  ['climb', null, shotArrival], ['climb', 'relief', shotClimb], ['climb', 'alone', shotAlone],
-  ['empty', null, shotDoor], ['empty', 'The#2', shotBeds], ['empty', 'All', shotGone], ['empty', 'gone+0.55', shotShock],
-  ['coat', null, shotHooks], ['coat', 'The', shotThirdCoat],
-  ['landing', null, shotRailings], ['landing', 'and', shotRock],
-  ['wave', null, shotWave],
-  ['end', null, shotRun], ['end', 'No', shotEnd]
-];
+// ---- library: what a story file may ask for, with each shot's sound --------
+// sea / rain: ambience level. cues(T, d): effects as [name, seconds into shot, gain, pan, length].
+Object.assign(SHOT_LIBRARY, {
+  establish: { draw: shotEstablish, sea: .55 },
+  goesDark: { draw: shotGoesDark, sea: .55, rain: .5, cues: T => [['clunk', T.at(T.p.off), .34], ['thunder', T.at(T.p.off) + .55, .3, .35]] },
+  spyglass: { draw: shotSpyglass, sea: .75, rain: .6 },
+  storm: { draw: shotStorm, sea: 1.15, rain: .85, cues: () => [['thunder', .55, .26, -.3]] },
+  arrival: { draw: shotArrival, sea: .6, noCaptions: true, cues: () => [['whoosh', -.2, .16], ['hit', .12, .24]] },
+  climb: { draw: shotClimb, sea: .5, rain: .4, cues: (T, d) => Array.from({ length: 24 }, (_, k) => ['step', (k + 3.5 - 4.2) / CLIMB_RATE, .15, -.1]).filter(q => q[1] > 0 && q[1] < d) },
+  alone: { draw: shotAlone, sea: .45, rain: .45 },
+  door: { draw: shotDoor, sea: .4, rain: .5, cues: () => [['creak', .35, .11]] },
+  beds: { draw: shotBeds, sea: .14, rain: .08 },
+  gone: { draw: shotGone, sea: .14, rain: .08, cues: T => [['hit', T.at(T.p.word), .3], ['shimmer', T.at(T.p.word), .2]] },
+  shock: { draw: shotShock, sea: .14, rain: .08 },
+  hooks: { draw: shotHooks, sea: .14, rain: .08, cues: () => [['thud', .35, .15, -.4], ['thud', .55, .15]] },
+  thirdCoat: { draw: shotThirdCoat, sea: .14, rain: .08 },
+  railings: { draw: shotRailings, sea: .7, cues: () => [['crash', .9, .14, .4]] },
+  rock: { draw: shotRock, sea: .65, cues: () => [['hit', .6, .26]] },
+  wave: { draw: shotWave, sea: 1.1, rain: .85, cues: (T, d) => [['thunder', .45, .27, -.4], ['rise', 0, .24, 0, d - .55], ['crash', d - .6, .42], ['heart', .2, .2, 0, d - .7]] },
+  run: { draw: shotRun, sea: .9, rain: .9, cues: (T, d) => [['thunder', .35, .28, .3], ['thunder', d - 1.15, .2, -.3], ['heart', .1, .18, 0, d - .5]].concat(Array.from({ length: 18 }, (_, k) => ['splash', (k + 1) / 3.7 - .02, .12]).filter(q => q[1] < d - .1)) },
+  endLighthouse: { draw: shotEnd, sea: .55, rain: .15, endCard: true, cues: T => [['hit', T.at(T.p.after), .3]] }
+});

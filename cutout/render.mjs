@@ -1,4 +1,5 @@
 // Headless renderer.
+//   STORY=<id> selects cutout/story/<id>.json (default flannan).
 //   node cutout/render.mjs info <shots.json>              shot timeline (used by sound.py)
 //   node cutout/render.mjs stills <outDir> t1 t2 ...     single frames (seconds)
 //   node cutout/render.mjs film <out.mp4> <audio.wav>    full 1080x1920 30fps video
@@ -26,7 +27,8 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/film.html`;
+const story = process.env.STORY || 'flannan';
+const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}`;
 const browser = await playwright.chromium.launch();
 const errors = [];
 async function openPage() {
