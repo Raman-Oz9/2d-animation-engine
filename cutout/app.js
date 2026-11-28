@@ -138,7 +138,7 @@ function makeLeg(parent,side){
   return {hip,knee,foot,side};
 }
 function makeCharacter(){
-  const root=new PIXI.Container();root.x=800;root.y=520;root.scale.set(1.2);layers.subject.addChild(root);
+  const root=new PIXI.Container();root.x=800;root.y=470;root.scale.set(1.2);layers.subject.addChild(root);
   const shadow=G(root,g=>g.ellipse(0,245,76,13).fill({color:"#050b0d",alpha:.52}));
   const legs=[makeLeg(root,-1),makeLeg(root,1)];
   const torso=new PIXI.Container();root.addChild(torso);
