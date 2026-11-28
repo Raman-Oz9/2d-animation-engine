@@ -2,7 +2,7 @@ import * as PIXI from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.
 
 const host = document.querySelector("#stage");
 const app = new PIXI.Application();
-await app.init({ resizeTo:host, antialias:true, background:"#17222d", autoDensity:true, resolution:Math.min(devicePixelRatio||1,2) });
+await app.init({ resizeTo:host, antialias:true, background:"#242326", autoDensity:true, resolution:Math.min(devicePixelRatio||1,2) });
 host.appendChild(app.canvas);
 app.canvas.setAttribute("aria-label","Cinematic cutout animation: a lone traveller crosses an ancient mountain kingdom at dusk");
 
@@ -96,7 +96,7 @@ G(layers.foreground,g=>{
 
 // Subtle grain overlay.
 G(layers.grade,g=>{
-  g.rect(0,0,W,H).fill({color:"#0c1419",alpha:.12});
+  g.rect(0,0,W,H).fill({color:"#171414",alpha:.045});
   for(let i=0;i<1250;i++){
     const x=(i*7919)%W,y=(i*3571)%H;
     g.circle(x,y,(i%3)*.38+.35).fill({color:i%2?"#fff":"#000",alpha:.055});
@@ -107,7 +107,7 @@ G(layers.grade,g=>{
   layers.grade.addChild(vignette);
 });
 
-// Cutout puppet rig: adult traveller in layered field coat, leather harness and scarf.
+// Neutral story-ready cutout puppet: fitted everyday shirt and straight trousers. Story-specific wardrobe is applied later from scene metadata.
 function segment(parent,len,fill,edge,width,highlight){
   const joint=new PIXI.Container();parent.addChild(joint);
   G(joint,g=>{
@@ -121,43 +121,38 @@ function segment(parent,len,fill,edge,width,highlight){
 }
 function makeArm(parent,side){
   const shoulder=new PIXI.Container();shoulder.x=side*43;shoulder.y=-56;parent.addChild(shoulder);
-  segment(shoulder,57,"#343d3b","#171f21",27,"#69736b");
+  segment(shoulder,57,"#77716a","#292725",21,"#b2a79a");
   const elbow=new PIXI.Container();elbow.y=55;shoulder.addChild(elbow);
-  segment(elbow,52,"#a8795d","#513f35",16,"#d1a080");
+  segment(elbow,52,"#b98769","#654b3c",13,"#d6aa89");
   const hand=new PIXI.Container();hand.y=51;elbow.addChild(hand);
-  G(hand,g=>{g.ellipse(0,5,10,14).fill("#b88768");stroke(g,[[-5,11],[-7,20]],"#805d4b",3);stroke(g,[[0,12],[0,21]],"#805d4b",3);stroke(g,[[5,10],[7,18]],"#805d4b",3);});
+  G(hand,g=>{g.ellipse(0,5,8,12).fill("#b88768");stroke(g,[[-5,11],[-7,20]],"#805d4b",3);stroke(g,[[0,12],[0,21]],"#805d4b",3);stroke(g,[[5,10],[7,18]],"#805d4b",3);});
   return {shoulder,elbow,hand,side};
 }
 function makeLeg(parent,side){
   const hip=new PIXI.Container();hip.x=side*19;hip.y=93;parent.addChild(hip);
-  segment(hip,67,"#303b3b","#141e20",30,"#66716a");
+  segment(hip,67,"#45464a","#202125",21,"#89878a");
   const knee=new PIXI.Container();knee.y=66;hip.addChild(knee);
-  segment(knee,59,"#30383a","#151e20",21,"#657069");
+  segment(knee,59,"#4b4b4f","#222327",16,"#8d8983");
   const foot=new PIXI.Container();foot.y=57;knee.addChild(foot);
-  G(foot,g=>{g.roundRect(-11,-3,48,17,7).fill("#161d1e");g.roundRect(-7,-1,42,11,5).fill("#76583f");stroke(g,[[-3,2],[23,2]],"#c29a6d",1.4);});
+  G(foot,g=>{g.roundRect(-9,-3,40,14,6).fill("#242326");g.roundRect(-6,-1,35,9,4).fill("#8a725e");stroke(g,[[-2,2],[22,2]],"#c2aa8d",1.2);});
   return {hip,knee,foot,side};
 }
 function makeCharacter(){
-  const root=new PIXI.Container();root.x=800;root.y=620;root.scale.set(1.16);layers.subject.addChild(root);
+  const root=new PIXI.Container();root.x=800;root.y=620;root.scale.set(1.2);layers.subject.addChild(root);
   const shadow=G(root,g=>g.ellipse(0,245,76,13).fill({color:"#050b0d",alpha:.52}));
   const legs=[makeLeg(root,-1),makeLeg(root,1)];
   const torso=new PIXI.Container();root.addChild(torso);
   G(torso,g=>{
-    // Long coat silhouette, overlapping panels and collar.
-    poly(g,[-43,-70,42,-70,55,30,48,112,24,135,-34,135,-55,95,-57,22],"#202b2d");
-    poly(g,[-35,-65,0,-51,31,-68,44,28,28,115,-26,115,-43,30],"#46504a");
-    poly(g,[-6,-49,15,-59,34,105,5,125,-9,55],"#313b39");
-    poly(g,[-37,-55,-53,-25,-43,25,-25,9],"#596056");
-    poly(g,[27,-57,51,-28,43,24,27,12],"#343e3a");
-    // Scarf, collar, leather cross-body strap and hardware.
-    poly(g,[-24,-74,0,-59,22,-77,15,-43,-4,-30,-20,-46],"#9b6247");
-    poly(g,[24,-48,31,-42,-21,106,-30,98],"#876346");
-    g.circle(5,47,5).fill("#c1a071");
-    stroke(g,[[-24,12],[-12,77],[12,106]],"#899087",2);
-    for(let y=22;y<105;y+=19)g.circle(0,y,2.2).fill("#c5a477");
-    // Shoulder cape draped on camera-facing side.
-    poly(g,[25,-61,57,-44,71,45,50,91,27,43],"#283438");
-    stroke(g,[[43,-38],[59,39],[47,73]],"#69716a",2);
+    // Clean, close-fitting everyday shirt: no assumed era, uniform, cloak or accessories.
+    poly(g,[-31,-66,31,-66,43,-43,36,45,29,121,-25,121,-36,45,-43,-43],"#4d5054");
+    poly(g,[-25,-61,0,-48,25,-61,29,34,20,111,-19,111,-29,34],"#77736d");
+    poly(g,[-31,-58,-48,-42,-42,20,-29,24,-23,-30],"#5d5d60");
+    poly(g,[31,-58,48,-42,42,20,29,24,23,-30],"#5d5d60");
+    // Simple open collar and restrained seam detail.
+    poly(g,[-15,-69,0,-52,15,-69,9,-39,0,-32,-9,-39],"#d0c3b1");
+    stroke(g,[[-23,-20],[-20,82]],"#a39a8e",1.4);
+    stroke(g,[[23,-20],[20,82]],"#a39a8e",1.4);
+    stroke(g,[[0,-28],[0,104]],"#4a4847",1);
   });
   const neck=new PIXI.Container();neck.y=-86;torso.addChild(neck);
   G(neck,g=>{g.roundRect(-13,-8,26,27,7).fill("#a9785b");});
@@ -198,17 +193,22 @@ function animate(t){
   const walking=mode==="walk",phase=t*4.2,swing=walking?Math.sin(phase):0;
   character.root.x=800+(walking?Math.sin(t*.55)*7:0);
   character.root.y=620+(walking?Math.abs(Math.sin(phase*2))*3:Math.sin(t*.8)*1.2);
-  character.torso.rotation=walking?Math.sin(phase)*.018:Math.sin(t*.55)*.008;
+  character.torso.rotation=walking?Math.sin(phase)*.012:Math.sin(t*.55)*.006;
   character.head.rotation=Math.sin(t*.65)*.018;
   character.shadow.scale.x=1+(walking?Math.abs(swing)*.06:0);
   for(const leg of character.legs){
-    leg.hip.rotation=walking?swing*.34*leg.side:0;
-    leg.knee.rotation=walking?Math.max(0,Math.sin(phase+leg.side*1.15))*.55:0;
-    leg.foot.rotation=walking?-Math.max(0,Math.sin(phase+leg.side*1.15))*.15:0;
+    // Opposing stride phases keep the feet on separate tracks instead of scissoring across the body.
+    const legPhase=phase+(leg.side===1?Math.PI:0);
+    const stride=walking?Math.sin(legPhase):0;
+    leg.hip.x=leg.side*24+stride*12;
+    leg.hip.rotation=walking?stride*.24:0;
+    const lift=walking?Math.max(0,-Math.cos(legPhase)):0;
+    leg.knee.rotation=walking?lift*.42:0;
+    leg.foot.rotation=walking?(-lift*.12+Math.max(0,stride)*.08):0;
   }
   for(const arm of character.arms){
     if(mode==="wave"&&arm.side===1){arm.shoulder.rotation=-2.6+Math.sin(t*4)*.08;arm.elbow.rotation=-.45+Math.sin(t*4)*.1;}
-    else {arm.shoulder.rotation=walking?-swing*.3*arm.side:(arm.side===-1?-.04:.04);arm.elbow.rotation=walking?Math.max(0,-Math.sin(phase+arm.side))*.22:0;}
+    else {arm.shoulder.rotation=walking?-swing*.2*arm.side:(arm.side===-1?-.04:.04);arm.elbow.rotation=walking?Math.max(0,-Math.sin(phase+arm.side))*.22:0;}
   }
 }
 function fit(){
