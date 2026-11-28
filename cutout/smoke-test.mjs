@@ -22,6 +22,8 @@ await new Promise(resolveListen => server.listen(4173,"127.0.0.1",resolveListen)
 const browser = await chromium.launch({ headless:true });
 const page = await browser.newPage({ viewport:{width:1280,height:900}, deviceScaleFactor:1 });
 const errors = [], failedRequests = [];
+let environmentAsset = null;
+page.on("response", response => { if (response.url().endsWith("/cutout/art/kingdom-environment.svg")) environmentAsset = { status:response.status(), contentType:response.headers()["content-type"] || "" }; });
 page.on("pageerror", error => errors.push(error.stack || error.message));
 page.on("console", message => { if(message.type()==="error") errors.push(message.text()); });
 page.on("requestfailed", request => failedRequests.push({url:request.url(),failure:request.failure()?.errorText}));
@@ -31,6 +33,7 @@ try {
     throw new Error("Studio initialization timed out. Browser errors: "+errors.join(" | ")+" Failed requests: "+JSON.stringify(failedRequests));
   });
   await page.waitForSelector("#stage canvas");
+  if (!environmentAsset || environmentAsset.status !== 200 || !environmentAsset.contentType.includes("image/svg+xml")) throw new Error("Kingdom environment asset did not load correctly: " + JSON.stringify(environmentAsset));
   await page.waitForTimeout(1200);
   const initial = await page.locator("#stage canvas").evaluate(canvas => ({ width:canvas.width,height:canvas.height }));
   if (initial.width < 300 || initial.height < 180) throw new Error("Canvas did not render at a usable size");
@@ -41,7 +44,7 @@ try {
   if (wavePressed !== "true") throw new Error("Signal control did not activate");
   await page.screenshot({ path:"cutout-wave-proof.png", fullPage:true });
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-  console.log(JSON.stringify({ status:"passed", canvas:initial, signalControl:"passed", browserErrors:errors.length, failedRequests:failedRequests.length }));
+  console.log(JSON.stringify({ status:"passed", canvas:initial, environmentAsset, signalControl:"passed", browserErrors:errors.length, failedRequests:failedRequests.length }));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
