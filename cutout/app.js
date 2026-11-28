@@ -17,8 +17,8 @@ const poly=(g,p,c)=>g.poly(p).fill(c);
 const stroke=(g,p,c,w)=>{g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.stroke({color:c,width:w,cap:"round",join:"round"});};
 const ellipse=(g,x,y,rx,ry,c,a=1)=>g.ellipse(x,y,rx,ry).fill({color:c,alpha:a});
 
-const bg=await PIXI.Assets.load(new URL("./art/sky.svg",import.meta.url).href);
-const bgSprite=new PIXI.Sprite(bg); bgSprite.width=W;bgSprite.height=H;layers.sky.addChild(bgSprite);
+const bg=await PIXI.Assets.load(new URL("./art/kingdom-environment.svg",import.meta.url).href);
+const bgSprite=new PIXI.Sprite(bg); bgSprite.width=W;bgSprite.height=H;layers.sky.addChild(bgSprite);\n// The authored environment plate replaces the procedural placeholder scenery.\nfor (const name of ["far","middle","city","ground","foreground"]) layers[name].visible=false;
 
 // Distant atmospheric haze and ridge silhouettes.
 G(layers.far,g=>{
@@ -178,7 +178,7 @@ function makeCharacter(){
   const arms=[makeArm(torso,-1),makeArm(torso,1)];
   return {root,torso,head,arms,legs,shadow};
 }
-const character=makeCharacter();
+const character=makeCharacter();\n// Floating dust catches the sunset and gives the frame a subtle sense of scale.\nconst atmosphere=new PIXI.Container(); world.addChild(atmosphere);\nconst motes=Array.from({length:46},(_,i)=>{const dot=new PIXI.Graphics().circle(0,0,1+(i%3)*.55).fill({color:i%4===0?0xf3c18e:0xd8c5a7,alpha:.18+(i%4)*.055});dot.x=(i*173)%W;dot.y=250+(i*97)%570;dot._speed=.12+(i%5)*.055;atmosphere.addChild(dot);return dot;});
 
 let mode="walk",playing=true,cameraMode="tracking",elapsed=0;
 const actionLabel=document.querySelector("#action-label"),cameraLabel=document.querySelector("#camera-label"),playButton=document.querySelector("#play");
@@ -215,7 +215,7 @@ function fit(){
 app.renderer.on("resize",fit);fit();
 app.ticker.add(ticker=>{
   if(playing)elapsed+=ticker.deltaMS/1000;
-  const t=elapsed;animate(t);
+  const t=elapsed;animate(t);\n  for(const mote of motes){mote.x+=mote._speed*ticker.deltaTime*0.45;mote.y+=Math.sin(t*.45+mote.x*.01)*.06;if(mote.x>W+10)mote.x=-10;}
   const base=Math.max((app.renderer.width/app.renderer.resolution)/W,(app.renderer.height/app.renderer.resolution)/H);
   const push=cameraMode==="push"?1+Math.min(t/14,1)*.13:cameraMode==="establishing"?.96:1.035;
   const pan=cameraMode==="establishing"?Math.sin(t*.1)*3:cameraMode==="push"?Math.sin(Math.min(t/14,1)*Math.PI/2)*42:Math.sin(t*.18)*28;
