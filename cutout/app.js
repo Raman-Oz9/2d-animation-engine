@@ -204,12 +204,13 @@ function animate(t){
     // Opposing stride phases keep the feet on separate tracks instead of scissoring across the body.
     const legPhase=phase+(leg.side===1?Math.PI:0);
     const stride=walking?Math.sin(legPhase):0;
-    leg.hip.x=leg.side*24+stride*15;
-    leg.hip.rotation=walking?stride*.24:0;
-    const lift=walking?Math.max(0,stride):0;
-    // Flex the knee backward during the forward swing, rather than folding both knees outward.
-    leg.knee.rotation=walking?-lift*.48:0;
-    leg.foot.rotation=walking?lift*.18:0;
+    const lift=walking?Math.max(0,-Math.cos(legPhase)):0;
+    // A forward-facing walk keeps feet on parallel tracks; motion is carried by lift and a restrained knee flex.
+    leg.hip.x=leg.side*24+stride*5;
+    leg.hip.y=93-lift*9;
+    leg.hip.rotation=walking?stride*.09:0;
+    leg.knee.rotation=walking?-lift*.24:0;
+    leg.foot.rotation=walking?lift*.1:0;
   }
   for(const arm of character.arms){
     if(mode==="wave"&&arm.side===1){arm.shoulder.rotation=-2.6+Math.sin(t*4)*.08;arm.elbow.rotation=-.45+Math.sin(t*4)*.1;}
