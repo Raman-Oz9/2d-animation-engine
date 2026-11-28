@@ -1,40 +1,39 @@
-# Free Cutout Puppet Studio
+# AFTERLIGHT — Cinematic Cutout Studio
 
-A standalone, browser-rendered 2D cutout animation prototype. It is deliberately isolated under `/cutout/` so the existing root animation study remains unchanged.
+A standalone cinematic 2D cutout animation proof, isolated under `/cutout/`. The repository's original root animation study and the separate hybrid 3D/2D `stickman-studio` are not modified.
+
+## Art direction
+
+**Cinematic illustrated realism**: mature character proportions, layered field clothing, charcoal and muted earth palette, atmospheric dusk, monumental old-city architecture, fine grain, deep silhouettes and continuous parallax camera motion. The intended feel is an illustrated historical-storytelling film, not a children's cartoon.
 
 ## Open the demo
 
-After GitHub Pages deploys the repository root, visit:
+After GitHub Pages deploys the repository root:
 
 `https://raman-oz9.github.io/2d-animation-engine/cutout/`
 
-## What is implemented
+## Implemented in this proof
 
-- A hierarchical puppet made from independently transformable torso, head, upper/lower arms, hands, thighs, shins and feet.
-- Procedural walk cycle with alternating limbs, knee bends, foot movement and body bounce.
-- Idle and wave actions.
-- A layered highland village environment: sky, clouds, distant mountains, hills, houses, road, trees and foreground grass.
-- Camera modes: tracking, establishing and slow push-in.
-- Depth illusion through different parallax rates for the environment layers.
-- Responsive PixiJS canvas and simple touch-friendly controls.
+- Hierarchical cutout character rig with head, torso, arms, forearms, hands, thighs, shins and feet.
+- Layered adult traveller design with coat, scarf, harness, boots and facial detailing.
+- Procedural walk cycle, idle/hold and raised-arm signal.
+- Original dusk mountain artwork and ancient fortified settlement scene.
+- Depth layers for distant ridges, middle landscape, city, road, subject and foreground.
+- Continuous tracking, establishing and slow push-in camera modes.
+- Restrained grain, atmospheric haze, vignette and cinematic colour grade.
+- Responsive PixiJS renderer and touch-friendly controls.
 
-## Stack and cost
+## Free stack
 
-- PixiJS 8 (open-source MIT library, loaded from jsDelivr CDN).
-- Custom JavaScript rig and procedural animation; no paid assets, APIs or hosted rendering service.
-- GitHub Pages can host the static demo. GitHub Actions is used for browser smoke tests and proof screenshots, subject to the repository's available Actions minutes.
+- PixiJS 8, MIT-licensed and loaded from jsDelivr.
+- Custom JavaScript cutout rig and procedural animation.
+- Original SVG environment art stored in this repository.
+- GitHub Pages hosting and GitHub Actions browser proof; usage remains subject to GitHub's free-tier limits.
 
-## Controls
+## Current limits
 
-- **Walk**: alternating leg and arm cycle.
-- **Idle**: relaxed standing motion.
-- **Wave**: raises and animates the character's right arm.
-- **Camera**: switches between tracking, establishing and slow push-in.
-
-## Scope / honest limitations
-
-This is a first proof of the cutout technique, not a complete production character editor. The puppet currently uses one front-facing design and procedural key motion. It does not yet include a timeline editor, automatic lip-sync, perspective turns, inverse-kinematics authoring UI, or an asset import/rigging interface. The parallax camera creates a 2.5D depth illusion; it is not a true 3D camera.
+This is a visual-direction and technical proof, not a complete production editor. It has one front-facing character and one authored scene. It does not yet include an asset-import UI, timeline editor, inverse kinematics editor, lip-sync, multi-character blocking, 360-degree character turns, or script-to-shot generation. Parallax is a 2.5D illusion, not a true 3D camera.
 
 ## Verification
 
-The GitHub Actions workflow opens the page in Chromium, checks that PixiJS initialized and the canvas rendered, exercises the wave control, and uploads browser screenshots as an artifact.
+The Actions workflow runs the scene in headless Chromium, checks PixiJS canvas initialization, tests the signal control, checks for browser errors, and uploads screenshots. Review the run and artifact before merging.
