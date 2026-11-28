@@ -120,19 +120,19 @@ function segment(parent,len,fill,edge,width,highlight){
   return joint;
 }
 function makeArm(parent,side){
-  const shoulder=new PIXI.Container();shoulder.x=side*43;shoulder.y=-56;parent.addChild(shoulder);
-  segment(shoulder,57,"#77716a","#292725",21,"#b2a79a");
+  const shoulder=new PIXI.Container();shoulder.x=side*36;shoulder.y=-56;parent.addChild(shoulder);
+  segment(shoulder,57,"#77716a","#292725",18,"#b2a79a");
   const elbow=new PIXI.Container();elbow.y=55;shoulder.addChild(elbow);
-  segment(elbow,52,"#b98769","#654b3c",13,"#d6aa89");
+  segment(elbow,52,"#b98769","#654b3c",12,"#d6aa89");
   const hand=new PIXI.Container();hand.y=51;elbow.addChild(hand);
   G(hand,g=>{g.ellipse(0,5,8,12).fill("#b88768");stroke(g,[[-5,11],[-7,20]],"#805d4b",3);stroke(g,[[0,12],[0,21]],"#805d4b",3);stroke(g,[[5,10],[7,18]],"#805d4b",3);});
   return {shoulder,elbow,hand,side};
 }
 function makeLeg(parent,side){
   const hip=new PIXI.Container();hip.x=side*19;hip.y=93;parent.addChild(hip);
-  segment(hip,67,"#45464a","#202125",21,"#89878a");
+  segment(hip,67,"#45464a","#202125",18,"#89878a");
   const knee=new PIXI.Container();knee.y=66;hip.addChild(knee);
-  segment(knee,59,"#4b4b4f","#222327",16,"#8d8983");
+  segment(knee,59,"#4b4b4f","#222327",14,"#8d8983");
   const foot=new PIXI.Container();foot.y=57;knee.addChild(foot);
   G(foot,g=>{g.roundRect(-9,-3,40,14,6).fill("#242326");g.roundRect(-6,-1,35,9,4).fill("#8a725e");stroke(g,[[-2,2],[22,2]],"#c2aa8d",1.2);});
   return {hip,knee,foot,side};
@@ -143,16 +143,17 @@ function makeCharacter(){
   const legs=[makeLeg(root,-1),makeLeg(root,1)];
   const torso=new PIXI.Container();root.addChild(torso);
   G(torso,g=>{
-    // Clean, close-fitting everyday shirt: no assumed era, uniform, cloak or accessories.
-    poly(g,[-31,-66,31,-66,43,-43,36,45,29,121,-25,121,-36,45,-43,-43],"#4d5054");
-    poly(g,[-25,-61,0,-48,25,-61,29,34,20,111,-19,111,-29,34],"#77736d");
-    poly(g,[-31,-58,-48,-42,-42,20,-29,24,-23,-30],"#5d5d60");
-    poly(g,[31,-58,48,-42,42,20,29,24,23,-30],"#5d5d60");
-    // Simple open collar and restrained seam detail.
-    poly(g,[-15,-69,0,-52,15,-69,9,-39,0,-32,-9,-39],"#d0c3b1");
-    stroke(g,[[-23,-20],[-20,82]],"#a39a8e",1.4);
-    stroke(g,[[23,-20],[20,82]],"#a39a8e",1.4);
-    stroke(g,[[0,-28],[0,104]],"#4a4847",1);
+    // Everyday fitted shirt with a clear waistline; no assumed historical costume.
+    poly(g,[-29,-66,29,-66,36,-44,29,18,24,66,-24,66,-29,18,-36,-44],"#4f5053");
+    poly(g,[-22,-61,0,-49,22,-61,25,14,20,57,-20,57,-25,14],"#77716b");
+    poly(g,[-29,-57,-41,-41,-37,13,-25,18,-21,-29],"#5d5b59");
+    poly(g,[29,-57,41,-41,37,13,25,18,21,-29],"#5d5b59");
+    // Simple collar, stitching and a subtle belt at the waist.
+    poly(g,[-14,-68,0,-51,14,-68,8,-39,0,-32,-8,-39],"#d0c3b1");
+    stroke(g,[[-20,-17],[-18,46]],"#aaa094",1.2);
+    stroke(g,[[20,-17],[18,46]],"#aaa094",1.2);
+    g.rect(-24,61,48,7).fill("#28272a");
+    g.rect(-4,62,8,5).fill("#b49a78");
   });
   const neck=new PIXI.Container();neck.y=-86;torso.addChild(neck);
   G(neck,g=>{g.roundRect(-13,-8,26,27,7).fill("#a9785b");});
@@ -163,7 +164,7 @@ function makeCharacter(){
     poly(g,[-28,-8,-25,-31,-8,-43,18,-38,31,-19,24,-4,14,-15,-2,-18,-16,-7],"#211f1e");
     g.ellipse(-25,-1,7,13).fill("#282321");
     poly(g,[16,-3,29,5,18,11],"#9c6d56");
-    ellipse(g,-9,1,2.7,3,"#171b1c");ellipse(g,8,1,2.7,3,"#171b1c");
+    ellipse(g,-9,1,2.1,2.5,"#171b1c");ellipse(g,8,1,2.1,2.5,"#171b1c");
     stroke(g,[[-14,-7],[-7,-9],[0,-7]],"#3c302b",2);
     stroke(g,[[3,-7],[10,-9],[15,-6]],"#3c302b",2);
     stroke(g,[[-2,17],[5,20],[11,17]],"#704d40",1.7);
