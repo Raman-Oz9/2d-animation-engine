@@ -138,11 +138,14 @@ function makeLeg(parent,side){
   return {hip,knee,foot,side};
 }
 function makeCharacter(){
-  const root=new PIXI.Container();root.x=800;root.y=620;root.scale.set(1.2);layers.subject.addChild(root);
+  const root=new PIXI.Container();root.x=800;root.y=560;root.scale.set(1.2);layers.subject.addChild(root);
   const shadow=G(root,g=>g.ellipse(0,245,76,13).fill({color:"#050b0d",alpha:.52}));
   const legs=[makeLeg(root,-1),makeLeg(root,1)];
   const torso=new PIXI.Container();root.addChild(torso);
   G(torso,g=>{
+    // Trouser rise and pelvis connect the shirt cleanly to the articulated legs.
+    poly(g,[-24,58,24,58,28,91,19,112,-19,112,-28,91],"#414247");
+    stroke(g,[[-24,67],[24,67]],"#a18d75",2);
     // Everyday fitted shirt with a clear waistline; no assumed historical costume.
     poly(g,[-29,-66,29,-66,36,-44,29,18,24,66,-24,66,-29,18,-36,-44],"#4f5053");
     poly(g,[-22,-61,0,-49,22,-61,25,14,20,57,-20,57,-25,14],"#77716b");
@@ -201,11 +204,11 @@ function animate(t){
     // Opposing stride phases keep the feet on separate tracks instead of scissoring across the body.
     const legPhase=phase+(leg.side===1?Math.PI:0);
     const stride=walking?Math.sin(legPhase):0;
-    leg.hip.x=leg.side*24+stride*12;
-    leg.hip.rotation=walking?stride*.24:0;
+    leg.hip.x=leg.side*24+stride*15;
+    leg.hip.rotation=walking?stride*.34:0;
     const lift=walking?Math.max(0,-Math.cos(legPhase)):0;
-    leg.knee.rotation=walking?lift*.42:0;
-    leg.foot.rotation=walking?(-lift*.12+Math.max(0,stride)*.08):0;
+    leg.knee.rotation=walking?lift*.68:0;
+    leg.foot.rotation=walking?(-lift*.22+Math.max(0,stride)*.1):0;
   }
   for(const arm of character.arms){
     if(mode==="wave"&&arm.side===1){arm.shoulder.rotation=-2.6+Math.sin(t*4)*.08;arm.elbow.rotation=-.45+Math.sin(t*4)*.1;}
