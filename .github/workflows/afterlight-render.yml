@@ -1,0 +1,43 @@
+name: AFTERLIGHT render Short
+on:
+  push:
+    branches: ["claude/afterlight-**"]
+    paths:
+      - "cutout/engine/**"
+      - "cutout/audio/**"
+      - "cutout/film.html"
+      - "cutout/render.mjs"
+      - "cutout/sound.py"
+      - ".github/workflows/afterlight-render.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install renderer
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy scipy
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Sound design and mix
+        run: |
+          mkdir -p out
+          node cutout/render.mjs info out/shots.json
+          python cutout/sound.py cutout/audio out/shots.json out/mix.wav
+      - name: Render 1080x1920 video
+        run: node cutout/render.mjs film out/afterlight_flannan.mp4 out/mix.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afterlight-short
+          path: out/afterlight_flannan.mp4
+          if-no-files-found: error
+          retention-days: 30
