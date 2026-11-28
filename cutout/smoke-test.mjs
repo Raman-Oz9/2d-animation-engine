@@ -39,12 +39,12 @@ try {
   if (initial.width < 300 || initial.height < 500) throw new Error("Portrait canvas did not render at a usable size");
   const stageRatio = await page.locator(".stage-wrap").evaluate(el => el.getBoundingClientRect().width / el.getBoundingClientRect().height);
   if (Math.abs(stageRatio - 9/16) > 0.015) throw new Error("Stage is not vertical 9:16: " + stageRatio);
-  await page.screenshot({ path:"cutout-proof.png", fullPage:true });
+  await page.locator("#stage").screenshot({ path:"cutout-proof.png" });
   await page.getByRole("button", { name:"Signal" }).click();
   await page.waitForTimeout(700);
   const wavePressed = await page.getByRole("button", { name:"Signal" }).getAttribute("aria-pressed");
   if (wavePressed !== "true") throw new Error("Signal control did not activate");
-  await page.screenshot({ path:"cutout-wave-proof.png", fullPage:true });
+  await page.locator("#stage").screenshot({ path:"cutout-wave-proof.png" });
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
   console.log(JSON.stringify({ status:"passed", format:"9:16 vertical Shorts", stageRatio:stageRatio, canvas:initial, environmentAsset, signalControl:"passed", browserErrors:errors.length, failedRequests:failedRequests.length }));
 } finally {
