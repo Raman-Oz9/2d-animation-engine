@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722">
+<title>Free Cutout Studio — 2D Puppet Proof</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div><p class="eyebrow">2D ANIMATION ENGINE / EXPERIMENT 01</p><h1>Cutout Puppet Studio</h1></div>
+    <span class="status"><i></i> LIVE PREVIEW</span>
+  </header>
+  <section class="stage-wrap" aria-label="Animated cutout puppet preview">
+    <div id="stage"></div>
+    <div class="scene-label"><b>THE HIGHLAND ROAD</b><span>Layered 2D world · Parallax camera</span></div>
+    <div class="hud"><span id="action-label">WALK CYCLE</span><span id="camera-label">CAMERA: TRACKING</span></div>
+  </section>
+  <section class="toolbar" aria-label="Animation controls">
+    <div class="control-group">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="walk" type="button" aria-pressed="true">Walk</button>
+      <button id="idle" type="button" aria-pressed="false">Idle</button>
+      <button id="wave" type="button" aria-pressed="false">Wave</button>
+    </div>
+    <div class="control-group">
+      <label for="camera">Camera</label>
+      <select id="camera"><option value="tracking">Tracking</option><option value="establishing">Establishing</option><option value="push">Slow push-in</option></select>
+    </div>
+  </section>
+  <p class="note">Prototype: SVG-style vector parts rendered with PixiJS, a custom hierarchical joint rig, procedural motion, and multi-layer parallax. No paid assets or APIs.</p>
+  <footer><span>FREE / OPEN WEB STACK</span><span>PIX IJS · CUSTOM RIG · GITHUB PAGES READY</span></footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
