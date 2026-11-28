@@ -2,199 +2,226 @@ import * as PIXI from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.
 
 const host = document.querySelector("#stage");
 const app = new PIXI.Application();
-await app.init({ resizeTo: host, antialias: true, background: "#9fc6dc", autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 2) });
+await app.init({ resizeTo:host, antialias:true, background:"#17222d", autoDensity:true, resolution:Math.min(devicePixelRatio||1,2) });
 host.appendChild(app.canvas);
-app.canvas.setAttribute("aria-label", "Animated cutout character walking through a layered highland landscape");
+app.canvas.setAttribute("aria-label","Cinematic cutout animation: a lone traveller crosses an ancient mountain kingdom at dusk");
 
-const WORLD_W = 1000, WORLD_H = 560;
-const world = new PIXI.Container();
+const W=1600,H=900,world=new PIXI.Container();
 app.stage.addChild(world);
-
-function graphic(parent, draw) {
-  const g = new PIXI.Graphics();
-  draw(g);
-  parent.addChild(g);
-  return g;
+const layers={};
+for(const name of ["sky","far","middle","city","ground","subject","foreground","grade"]) {
+  layers[name]=new PIXI.Container(); world.addChild(layers[name]);
 }
-function polygon(g, points, color) { g.poly(points).fill(color); }
-function line(g, points, color, width) {
-  g.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i++) g.lineTo(points[i][0], points[i][1]);
-  g.stroke({ color, width, cap: "round", join: "round" });
-}
+const G=(parent,draw)=>{const g=new PIXI.Graphics();draw(g);parent.addChild(g);return g;};
+const poly=(g,p,c)=>g.poly(p).fill(c);
+const stroke=(g,p,c,w)=>{g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.stroke({color:c,width:w,cap:"round",join:"round"});};
+const ellipse=(g,x,y,rx,ry,c,a=1)=>g.ellipse(x,y,rx,ry).fill({color:c,alpha:a});
 
-// Sky, distant ridges, middle hills, village and foreground are independent depth layers.
-const sky = new PIXI.Container(); world.addChild(sky);
-graphic(sky, g => { g.rect(0, 0, WORLD_W, WORLD_H).fill("#9fc6dc"); });
-graphic(sky, g => {
-  g.circle(790, 105, 42).fill({ color: "#ffe3a3", alpha: .92 });
-  for (let i = 0; i < 7; i++) {
-    const x = 90 + i * 150, y = 100 + (i % 3) * 28;
-    g.ellipse(x, y, 43, 12).fill({ color: "#f3f5ed", alpha: .35 });
-    g.ellipse(x + 22, y - 5, 35, 13).fill({ color: "#f3f5ed", alpha: .32 });
-  }
+const bg=await PIXI.Assets.load(new URL("./art/sky.svg",import.meta.url).href);
+const bgSprite=new PIXI.Sprite(bg); bgSprite.width=W;bgSprite.height=H;layers.sky.addChild(bgSprite);
+
+// Distant atmospheric haze and ridge silhouettes.
+G(layers.far,g=>{
+  g.rect(0,585,W,315).fill({color:"#b4a18a",alpha:.08});
+  poly(g,[0,600,145,520,270,555,420,465,555,548,735,452,890,550,1055,445,1210,540,1390,460,1600,555,1600,900,0,900],"#465761");
+  poly(g,[0,685,180,585,350,635,520,550,700,645,865,535,1035,630,1220,540,1410,640,1600,565,1600,900,0,900],"#263d46");
+  // Aerial perspective veils.
+  g.rect(0,535,W,185).fill({color:"#d9b294",alpha:.08});
 });
-const far = new PIXI.Container(); world.addChild(far);
-graphic(far, g => {
-  polygon(g, [0,350,105,210,195,315,315,170,435,322,570,195,705,320,835,205,1000,330,1000,560,0,560], "#809ba6");
-  polygon(g, [260,235,315,170,369,238,342,221,319,229,300,213], "#d9e1dc");
-  polygon(g, [520,260,570,195,628,259,600,242,577,250,558,232], "#e0e5dc");
-  polygon(g, [785,258,835,205,885,261,858,246,836,254,820,237], "#d9e2dd");
-});
-const mid = new PIXI.Container(); world.addChild(mid);
-graphic(mid, g => {
-  polygon(g, [0,385,120,300,230,350,355,270,490,370,635,285,790,365,920,290,1000,345,1000,560,0,560], "#638b79");
-  polygon(g, [0,430,145,355,260,405,410,335,560,420,720,345,875,420,1000,360,1000,560,0,560], "#416d61");
-});
-const village = new PIXI.Container(); world.addChild(village);
-graphic(village, g => {
-  // Winding road.
-  g.moveTo(420,560).bezierCurveTo(460,490,560,485,610,420).bezierCurveTo(660,365,740,380,790,330).stroke({color:"#cbbd9e",width:42,cap:"round"});
-  g.moveTo(420,560).bezierCurveTo(460,490,560,485,610,420).bezierCurveTo(660,365,740,380,790,330).stroke({color:"#e2d5b6",width:29,cap:"round"});
-  // Small clustered houses.
-  const houses = [[125,365,78,58],[225,390,67,50],[735,365,85,62],[845,390,68,52]];
-  for (const [x,y,w,h] of houses) {
-    g.rect(x,y,w,h).fill("#d9c7a4");
-    polygon(g,[x-8,y+3,x+w/2,y-31,x+w+8,y+3],"#75594c");
-    g.rect(x+12,y+22,15,18).fill("#516a73");
-    g.rect(x+w-28,y+22,15,18).fill("#516a73");
-    g.rect(x+w/2-8,y+h-22,17,22).fill("#705a49");
-  }
-  // Tree silhouettes.
-  for (const [x,y,s] of [[65,405,.8],[320,420,.65],[680,425,.8],[930,420,.72]]) {
-    g.rect(x-4*s,y,8*s,45*s).fill("#5c5140");
-    g.circle(x,y-12*s,22*s).fill("#345e50");
-    g.circle(x-13*s,y-2*s,15*s).fill("#3e735d");
-    g.circle(x+14*s,y+1*s,16*s).fill("#477d62");
-  }
-});
-const foreground = new PIXI.Container(); world.addChild(foreground);
-graphic(foreground, g => {
-  g.rect(0,490,WORLD_W,70).fill("#345c4c");
-  for (let i=0;i<75;i++) {
-    const x=(i*137)%WORLD_W, y=493+(i%5)*12;
-    g.moveTo(x,y+15).lineTo(x-4,y-2).stroke({color:i%2?"#72936b":"#8ba16d",width:2,alpha:.8});
-    g.moveTo(x+2,y+15).lineTo(x+7,y+1).stroke({color:"#66865f",width:2,alpha:.8});
+
+// Mid-ground ridges, broken cliffs and sparse cypress forms.
+G(layers.middle,g=>{
+  poly(g,[0,690,180,605,325,675,480,590,635,695,790,600,945,688,1110,590,1285,690,1450,610,1600,670,1600,900,0,900],"#293b3d");
+  poly(g,[0,760,205,680,360,735,555,660,725,755,910,665,1090,748,1270,660,1440,735,1600,680,1600,900,0,900],"#1d302f");
+  for(const [x,y,s] of [[115,660,1],[270,675,.7],[900,655,.8],[1325,670,1],[1510,675,.7]]) {
+    g.rect(x-5*s,y,10*s,100*s).fill("#172a2a");
+    poly(g,[x,y-115*s,x-31*s,y-45*s,x-13*s,y-53*s,x-39*s,y-7*s,x+38*s,y-7*s,x+13*s,y-54*s,x+30*s,y-47*s],"#1b302d");
   }
 });
 
-function makeSegment(parent, length, color, width, accent) {
-  const joint = new PIXI.Container();
-  parent.addChild(joint);
-  graphic(joint, g => {
-    line(g, [[0,0],[0,length]], color, width);
-    if (accent) line(g, [[-width*.22,5],[ -width*.22,length-5]], accent, Math.max(2,width*.16));
-    g.circle(0,0,width*.52).fill(color);
-    g.circle(0,length,width*.42).fill(color);
+// Ancient fortified settlement: layered walls, towers, rooflines and tiny lit windows.
+G(layers.city,g=>{
+  const buildings=[
+    [85,552,92,112],[182,525,125,142],[315,572,85,96],[407,492,145,175],
+    [570,548,108,122],[695,515,132,150],[840,562,100,104],[960,500,152,166],
+    [1130,545,105,126],[1240,488,145,180],[1395,550,110,120]
+  ];
+  for(let i=0;i<buildings.length;i++){
+    const [x,y,w,h]=buildings[i],tone=["#263438","#303c3b","#38423e"][i%3];
+    g.rect(x,y,w,h).fill(tone);
+    g.rect(x+8,y+8,w-16,h-12).stroke({color:"#b58d6a",alpha:.17,width:2});
+    poly(g,[x-10,y+4,x+w*.5,y-28,x+w+10,y+4],"#202d31");
+    g.rect(x+w*.5-8,y-18,16,18).fill("#1d292d");
+    for(let wy=y+30;wy<y+h-18;wy+=36) for(let wx=x+22;wx<x+w-12;wx+=35){
+      g.roundRect(wx,wy,9,17,4).fill({color:"#e3ad78",alpha:(i%3===0)?.68:.34});
+    }
+  }
+  // Gatehouse and crenellated wall.
+  g.rect(35,635,1530,84).fill("#1a2b30");
+  for(let x=35;x<1560;x+=38)g.rect(x,621,22,20).fill("#1a2b30");
+  g.rect(690,590,215,135).fill("#1b2b30");
+  poly(g,[675,600,797,515,920,600],"#17262c");
+  g.roundRect(755,628,85,98,40).fill("#101b20");
+  ellipse(g,797,630,42,7,"#b07e5e",.16);
+});
+
+// Foreground road, stone fragments and dust.
+G(layers.ground,g=>{
+  poly(g,[0,735,290,710,530,740,735,700,960,730,1170,695,1390,730,1600,690,1600,900,0,900],"#182727");
+  poly(g,[400,900,590,755,785,735,965,765,1180,900],"#645347");
+  poly(g,[475,900,625,790,800,770,960,795,1110,900],"#8a6d55");
+  for(let i=0;i<38;i++){
+    const x=(i*197)%1600,y=755+(i%7)*22;
+    g.ellipse(x,y,18+(i%4)*5,4+(i%3)*2).fill({color:i%2?"#b18c6b":"#303d38",alpha:.45});
+  }
+  // Ground-level grasses are fine and restrained, not cartoon foliage.
+  for(let i=0;i<95;i++){
+    const x=(i*83)%1600,y=790+(i%8)*13;
+    stroke(g,[[x,y],[x-3,y-12-(i%4)*3]],"#71806a",1.4);
+  }
+});
+
+// Atmospheric light shafts.
+G(layers.foreground,g=>{
+  for(let i=0;i<5;i++){
+    const x=940+i*95;
+    poly(g,[x,500,x+18,500,x+180,900,x+90,900],{color:"#efb889",alpha:.025});
+  }
+  // Near-lens out-of-focus silhouettes.
+  poly(g,[0,900,0,785,45,750,92,775,140,900],"#101d1e");
+  poly(g,[1480,900,1515,790,1550,760,1600,790,1600,900],"#101d1e");
+});
+
+// Subtle grain overlay.
+G(layers.grade,g=>{
+  g.rect(0,0,W,H).fill({color:"#0c1419",alpha:.12});
+  for(let i=0;i<1250;i++){
+    const x=(i*7919)%W,y=(i*3571)%H;
+    g.circle(x,y,(i%3)*.38+.35).fill({color:i%2?"#fff":"#000",alpha:.055});
+  }
+  // Cinematic vignette.
+  const vignette=new PIXI.Graphics();
+  vignette.rect(0,0,W,H).fill({color:"#050b10",alpha:.2});
+  layers.grade.addChild(vignette);
+});
+
+// Cutout puppet rig: adult traveller in layered field coat, leather harness and scarf.
+function segment(parent,len,fill,edge,width,highlight){
+  const joint=new PIXI.Container();parent.addChild(joint);
+  G(joint,g=>{
+    g.roundRect(-width/2,-3,width,len+6,width*.42).fill(edge);
+    g.roundRect(-width*.42,-2,width*.84,len,width*.36).fill(fill);
+    if(highlight)stroke(g,[[-width*.18,7],[-width*.18,len-7]],highlight,Math.max(1,width*.08));
+    ellipse(g,0,0,width*.48,width*.48,edge);
+    ellipse(g,0,len,width*.38,width*.38,edge);
   });
   return joint;
 }
-function makeArm(parent, side) {
-  const shoulder = new PIXI.Container(); shoulder.x = side * 30; shoulder.y = -33; parent.addChild(shoulder);
-  const sleeve = makeSegment(shoulder, 43, "#34485d", 22, "#536b7f");
-  const elbow = new PIXI.Container(); elbow.y = 43; shoulder.addChild(elbow);
-  const forearm = makeSegment(elbow, 39, "#bd896b", 13, "#d7a384");
-  const hand = new PIXI.Container(); hand.y = 39; elbow.addChild(hand);
-  graphic(hand, g => {
-    g.ellipse(0,3,9,11).fill("#c99575");
-    line(g,[[-4,8],[-7,14]],"#c99575",3);
-    line(g,[[0,9],[0,16]],"#c99575",3);
-    line(g,[[4,8],[6,14]],"#c99575",3);
-  });
-  return { shoulder, elbow, sleeve, forearm, hand, side };
+function makeArm(parent,side){
+  const shoulder=new PIXI.Container();shoulder.x=side*43;shoulder.y=-56;parent.addChild(shoulder);
+  segment(shoulder,57,"#343d3b","#171f21",27,"#69736b");
+  const elbow=new PIXI.Container();elbow.y=55;shoulder.addChild(elbow);
+  segment(elbow,52,"#a8795d","#513f35",16,"#d1a080");
+  const hand=new PIXI.Container();hand.y=51;elbow.addChild(hand);
+  G(hand,g=>{g.ellipse(0,5,10,14).fill("#b88768");stroke(g,[[-5,11],[-7,20]],"#805d4b",3);stroke(g,[[0,12],[0,21]],"#805d4b",3);stroke(g,[[5,10],[7,18]],"#805d4b",3);});
+  return {shoulder,elbow,hand,side};
 }
-function makeLeg(parent, side) {
-  const hip = new PIXI.Container(); hip.x = side*14; hip.y = 68; parent.addChild(hip);
-  const thigh = makeSegment(hip, 52, "#344252", 24, "#526174");
-  const knee = new PIXI.Container(); knee.y=52; hip.addChild(knee);
-  makeSegment(knee, 46, "#354353", 17, "#536174");
-  const foot = new PIXI.Container(); foot.y=46; knee.addChild(foot);
-  graphic(foot,g=>{g.roundRect(-7,-2,29,12,5).fill("#b18a61");g.ellipse(18,5,12,6).fill("#b18a61");});
+function makeLeg(parent,side){
+  const hip=new PIXI.Container();hip.x=side*19;hip.y=93;parent.addChild(hip);
+  segment(hip,67,"#303b3b","#141e20",30,"#66716a");
+  const knee=new PIXI.Container();knee.y=66;hip.addChild(knee);
+  segment(knee,59,"#30383a","#151e20",21,"#657069");
+  const foot=new PIXI.Container();foot.y=57;knee.addChild(foot);
+  G(foot,g=>{g.roundRect(-11,-3,48,17,7).fill("#161d1e");g.roundRect(-7,-1,42,11,5).fill("#76583f");stroke(g,[[-3,2],[23,2]],"#c29a6d",1.4);});
   return {hip,knee,foot,side};
 }
-function makePuppet() {
-  const root = new PIXI.Container(); root.x=500; root.y=330; world.addChild(root);
-  const shadow = graphic(root,g=>g.ellipse(0,166,48,10).fill({color:"#14251f",alpha:.25}));
-  const legs = [makeLeg(root,-1),makeLeg(root,1)];
-  const torso = new PIXI.Container(); root.addChild(torso);
-  graphic(torso,g=>{
-    polygon(g,[-29,-48,28,-48,39,32,23,78,-25,78,-40,29],"#35495e");
-    polygon(g,[-20,-43,4,-36,18,70,-19,70],"#465d72");
-    g.roundRect(-13,-58,26,20,6).fill("#bd896b");
-    line(g,[[-24,-33],[0,-22],[23,-34]],"#718397",3);
-    g.circle(0,4,3).fill("#c6a06f");
+function makeCharacter(){
+  const root=new PIXI.Container();root.x=800;root.y=620;root.scale.set(1.16);layers.subject.addChild(root);
+  const shadow=G(root,g=>g.ellipse(0,245,76,13).fill({color:"#050b0d",alpha:.52}));
+  const legs=[makeLeg(root,-1),makeLeg(root,1)];
+  const torso=new PIXI.Container();root.addChild(torso);
+  G(torso,g=>{
+    // Long coat silhouette, overlapping panels and collar.
+    poly(g,[-43,-70,42,-70,55,30,48,112,24,135,-34,135,-55,95,-57,22],"#202b2d");
+    poly(g,[-35,-65,0,-51,31,-68,44,28,28,115,-26,115,-43,30],"#46504a");
+    poly(g,[-6,-49,15,-59,34,105,5,125,-9,55],"#313b39");
+    poly(g,[-37,-55,-53,-25,-43,25,-25,9],"#596056");
+    poly(g,[27,-57,51,-28,43,24,27,12],"#343e3a");
+    // Scarf, collar, leather cross-body strap and hardware.
+    poly(g,[-24,-74,0,-59,22,-77,15,-43,-4,-30,-20,-46],"#9b6247");
+    poly(g,[24,-48,31,-42,-21,106,-30,98],"#876346");
+    g.circle(5,47,5).fill("#c1a071");
+    stroke(g,[[-24,12],[-12,77],[12,106]],"#899087",2);
+    for(let y=22;y<105;y+=19)g.circle(0,y,2.2).fill("#c5a477");
+    // Shoulder cape draped on camera-facing side.
+    poly(g,[25,-61,57,-44,71,45,50,91,27,43],"#283438");
+    stroke(g,[[43,-38],[59,39],[47,73]],"#69716a",2);
   });
-  const head = new PIXI.Container(); head.y=-76; torso.addChild(head);
-  graphic(head,g=>{
-    g.ellipse(0,0,26,31).fill("#c99575");
-    g.arc(0,-8,27,Math.PI,Math.PI*2).fill("#302c2b");
-    g.ellipse(-24,-1,7,13).fill("#302c2b");
-    g.ellipse(24,-1,7,13).fill("#302c2b");
-    g.ellipse(-9,3,2.5,3).fill("#292b30");g.ellipse(9,3,2.5,3).fill("#292b30");
-    line(g,[[-4,17],[0,19],[5,17]],"#855b4c",1.5);
+  const neck=new PIXI.Container();neck.y=-86;torso.addChild(neck);
+  G(neck,g=>{g.roundRect(-13,-8,26,27,7).fill("#a9785b");});
+  const head=new PIXI.Container();head.y=-119;torso.addChild(head);
+  G(head,g=>{
+    // Mature face, three-quarter profile and textured hair silhouette.
+    g.ellipse(0,0,27,34).fill("#b98666");
+    poly(g,[-28,-8,-25,-31,-8,-43,18,-38,31,-19,24,-4,14,-15,-2,-18,-16,-7],"#211f1e");
+    g.ellipse(-25,-1,7,13).fill("#282321");
+    poly(g,[16,-3,29,5,18,11],"#9c6d56");
+    ellipse(g,-9,1,2.7,3,"#171b1c");ellipse(g,8,1,2.7,3,"#171b1c");
+    stroke(g,[[-14,-7],[-7,-9],[0,-7]],"#3c302b",2);
+    stroke(g,[[3,-7],[10,-9],[15,-6]],"#3c302b",2);
+    stroke(g,[[-2,17],[5,20],[11,17]],"#704d40",1.7);
+    stroke(g,[[-10,23],[0,26],[10,22]],"#6a4b3f",1.2);
+    // Ear and hairline highlights.
+    ellipse(g,22,5,5,8,"#a8765a");
+    stroke(g,[[-18,-25],[-8,-33],[8,-32],[21,-20]],"#675044",2);
   });
   const arms=[makeArm(torso,-1),makeArm(torso,1)];
   return {root,torso,head,arms,legs,shadow};
 }
-const puppet=makePuppet();
+const character=makeCharacter();
 
-let mode="walk", playing=true, cameraMode="tracking", elapsed=0;
-const actionLabel=document.querySelector("#action-label");
-const cameraLabel=document.querySelector("#camera-label");
-const playButton=document.querySelector("#play");
-function setMode(next) {
-  mode=next; actionLabel.textContent=next.toUpperCase()+" CYCLE";
-  for (const id of ["walk","idle","wave"]) document.querySelector("#"+id).setAttribute("aria-pressed",String(id===next));
-}
+let mode="walk",playing=true,cameraMode="tracking",elapsed=0;
+const actionLabel=document.querySelector("#action-label"),cameraLabel=document.querySelector("#camera-label"),playButton=document.querySelector("#play");
+function setMode(next){mode=next;actionLabel.textContent=next.toUpperCase()+" / PERFORMANCE";for(const id of ["walk","idle","wave"])document.querySelector("#"+id).setAttribute("aria-pressed",String(id===next));}
 document.querySelector("#walk").addEventListener("click",()=>setMode("walk"));
 document.querySelector("#idle").addEventListener("click",()=>setMode("idle"));
 document.querySelector("#wave").addEventListener("click",()=>setMode("wave"));
 playButton.addEventListener("click",()=>{playing=!playing;playButton.textContent=playing?"Pause":"Play";});
-document.querySelector("#camera").addEventListener("change",e=>{cameraMode=e.target.value;cameraLabel.textContent="CAMERA: "+cameraMode.toUpperCase();});
+document.querySelector("#camera").addEventListener("change",e=>{cameraMode=e.target.value;cameraLabel.textContent="CAMERA / "+cameraMode.toUpperCase();});
 
-function updatePuppet(t) {
-  const moving=mode==="walk";
-  const phase=t*5.2;
-  const swing=moving?Math.sin(phase):0;
-  puppet.root.x=500+(moving?Math.sin(t*.7)*17:0);
-  puppet.root.y=330+(moving?Math.abs(Math.sin(phase*2))*3:Math.sin(t*1.5)*1.5);
-  puppet.torso.rotation=moving?Math.sin(phase)*.025:Math.sin(t*.7)*.012;
-  puppet.head.rotation=Math.sin(t*1.1)*.035;
-  puppet.shadow.scale.x=1+(moving?Math.abs(swing)*.08:0);
-  for(const leg of puppet.legs) {
-    leg.hip.rotation=moving?swing*.48*leg.side:0;
-    leg.knee.rotation=moving?Math.max(0,Math.sin(phase+leg.side*1.2))*.72:0;
-    leg.foot.rotation=moving?-Math.max(0,Math.sin(phase+leg.side*1.2))*.24:0;
+function animate(t){
+  const walking=mode==="walk",phase=t*4.2,swing=walking?Math.sin(phase):0;
+  character.root.x=800+(walking?Math.sin(t*.55)*7:0);
+  character.root.y=620+(walking?Math.abs(Math.sin(phase*2))*3:Math.sin(t*.8)*1.2);
+  character.torso.rotation=walking?Math.sin(phase)*.018:Math.sin(t*.55)*.008;
+  character.head.rotation=Math.sin(t*.65)*.018;
+  character.shadow.scale.x=1+(walking?Math.abs(swing)*.06:0);
+  for(const leg of character.legs){
+    leg.hip.rotation=walking?swing*.34*leg.side:0;
+    leg.knee.rotation=walking?Math.max(0,Math.sin(phase+leg.side*1.15))*.55:0;
+    leg.foot.rotation=walking?-Math.max(0,Math.sin(phase+leg.side*1.15))*.15:0;
   }
-  for(const arm of puppet.arms) {
-    if(mode==="wave"&&arm.side===1) {
-      arm.shoulder.rotation=-2.55+Math.sin(t*5)*.12;
-      arm.elbow.rotation=-.45+Math.sin(t*5)*.18;
-    } else {
-      arm.shoulder.rotation=moving?-swing*.42*arm.side:(arm.side===-1?-.08:.08);
-      arm.elbow.rotation=moving?Math.max(0,-Math.sin(phase+arm.side))*.35:0;
-    }
+  for(const arm of character.arms){
+    if(mode==="wave"&&arm.side===1){arm.shoulder.rotation=-2.6+Math.sin(t*4)*.08;arm.elbow.rotation=-.45+Math.sin(t*4)*.1;}
+    else {arm.shoulder.rotation=walking?-swing*.3*arm.side:(arm.side===-1?-.04:.04);arm.elbow.rotation=walking?Math.max(0,-Math.sin(phase+arm.side))*.22:0;}
   }
 }
-function resizeWorld() {
-  const w=app.renderer.width/app.renderer.resolution, h=app.renderer.height/app.renderer.resolution;
-  const scale=Math.min(w/WORLD_W,h/WORLD_H);
-  world.scale.set(scale);
-  world.x=(w-WORLD_W*scale)/2;
-  world.y=(h-WORLD_H*scale)/2;
+function fit(){
+  const vw=app.renderer.width/app.renderer.resolution,vh=app.renderer.height/app.renderer.resolution;
+  const base=Math.max(vw/W,vh/H);
+  world.scale.set(base);
+  world.x=(vw-W*base)/2;world.y=(vh-H*base)/2;
 }
-app.renderer.on("resize",resizeWorld);
-resizeWorld();
+app.renderer.on("resize",fit);fit();
 app.ticker.add(ticker=>{
-  if(playing) elapsed+=ticker.deltaMS/1000;
-  const t=elapsed;
-  updatePuppet(t);
-  const pan=cameraMode==="establishing"?Math.sin(t*.12)*5:cameraMode==="push"?Math.sin(Math.min(t/12,1)*Math.PI/2)*24:Math.sin(t*.22)*18;
-  const zoom=cameraMode==="push"?1+Math.min(t/12,1)*.055:cameraMode==="establishing"?1:1.025;
-  world.scale.set(Math.min(app.renderer.width/app.renderer.resolution/WORLD_W,app.renderer.height/app.renderer.resolution/WORLD_H)*zoom);
-  const scale=world.scale.x;
-  const viewW=app.renderer.width/app.renderer.resolution;
-  world.x=(viewW-WORLD_W*scale)/2-pan;
-  far.x=pan*.18; mid.x=pan*.38; village.x=pan*.68; foreground.x=pan*.92;
+  if(playing)elapsed+=ticker.deltaMS/1000;
+  const t=elapsed;animate(t);
+  const base=Math.max((app.renderer.width/app.renderer.resolution)/W,(app.renderer.height/app.renderer.resolution)/H);
+  const push=cameraMode==="push"?1+Math.min(t/14,1)*.13:cameraMode==="establishing"?.96:1.035;
+  const pan=cameraMode==="establishing"?Math.sin(t*.1)*3:cameraMode==="push"?Math.sin(Math.min(t/14,1)*Math.PI/2)*42:Math.sin(t*.18)*28;
+  world.scale.set(base*push);
+  world.x=(app.renderer.width/app.renderer.resolution-W*base*push)/2-pan;
+  world.y=(app.renderer.height/app.renderer.resolution-H*base*push)/2;
+  layers.far.x=pan*.12;layers.middle.x=pan*.25;layers.city.x=pan*.43;layers.ground.x=pan*.62;layers.foreground.x=pan*.86;
 });
 window.__CUTOUT_STUDIO_READY__=true;
