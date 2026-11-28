@@ -1,21 +1,62 @@
 name: AFTERLIGHT render Short
 on:
   push:
-    branches: ["claude/afterlight-**"]
+    branches: [main, "claude/afterlight-**"]
     paths:
       - "cutout/engine/**"
       - "cutout/audio/**"
+      - "cutout/story/**"
       - "cutout/film.html"
       - "cutout/render.mjs"
       - "cutout/sound.py"
       - ".github/workflows/afterlight-render.yml"
   workflow_dispatch:
+    inputs:
+      story:
+        description: "Story id (file name in cutout/story, without .json) or 'all'"
+        required: true
+        default: all
+      publish:
+        description: "Create a GitHub release, which sends the video to YouTube through Zapier. Single story only."
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      stories: ${{ steps.pick.outputs.stories }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env:
+          STORY: ${{ inputs.story }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          have = sorted(os.path.basename(p)[:-5] for p in glob.glob('cutout/story/*.json'))
+          ready = [s for s in have if os.path.exists(f'cutout/audio/{s}/timing.json')]
+          want = os.environ.get('STORY') or 'all'
+          if want != 'all' and want not in ready:
+              raise SystemExit(f'unknown story or no narration yet: {want!r}; ready: {ready}')
+          if os.environ.get('PUBLISH') == 'true' and want == 'all':
+              raise SystemExit('publish one story at a time: set story to its id')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('stories=' + json.dumps(ready if want == 'all' else [want]) + '\n')
+          PY
   render:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        story: ${{ fromJSON(needs.plan.outputs.stories) }}
+    env:
+      STORY: ${{ matrix.story }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,12 +73,42 @@ jobs:
         run: |
           mkdir -p out
           node cutout/render.mjs info out/shots.json
-          python cutout/sound.py cutout/audio out/shots.json out/mix.wav
+          python cutout/sound.py "cutout/story/$STORY.json" "cutout/audio/$STORY" out/shots.json out/mix.wav
       - name: Render 1080x1920 video
-        run: node cutout/render.mjs film out/afterlight_flannan.mp4 out/mix.wav
+        run: node cutout/render.mjs film "out/afterlight_$STORY.mp4" out/mix.wav
+      - name: Check the file
+        run: |
+          video="out/afterlight_$STORY.mp4"
+          ffmpeg -v error -i "$video" -f null -
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of compact "$video"
+          ffmpeg -hide_banner -i "$video" -vn -af loudnorm=print_format=summary -f null - 2>&1 | grep -E "Input (Integrated|True Peak)"
       - uses: actions/upload-artifact@v4
         with:
-          name: afterlight-short
-          path: out/afterlight_flannan.mp4
+          name: afterlight-${{ matrix.story }}
+          path: out/afterlight_${{ matrix.story }}.mp4
           if-no-files-found: error
           retention-days: 30
+  # Runs only when a person starts the workflow by hand and ticks "publish".
+  publish:
+    needs: render
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish == true && inputs.story != 'all' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      STORY: ${{ inputs.story }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: afterlight-${{ inputs.story }}
+          path: out
+      - name: Create the release Zapier listens for
+        run: |
+          file="cutout/story/$STORY.json"
+          title="$(jq -r .youtube.title "$file")"
+          jq -r .youtube.description "$file" > notes.md
+          if [ "${#title}" -gt 100 ]; then echo "YouTube titles stop at 100 characters"; exit 1; fi
+          gh release create "afterlight-$STORY-$GITHUB_RUN_ID" "out/afterlight_$STORY.mp4" \
+            --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
