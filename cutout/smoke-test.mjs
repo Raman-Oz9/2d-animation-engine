@@ -20,7 +20,7 @@ const server = createServer(async (req,res) => {
 });
 await new Promise(resolveListen => server.listen(4173,"127.0.0.1",resolveListen));
 const browser = await chromium.launch({ headless:true });
-const page = await browser.newPage({ viewport:{width:1280,height:900}, deviceScaleFactor:1 });
+const page = await browser.newPage({ viewport:{width:1080,height:1920}, deviceScaleFactor:1 });
 const errors = [], failedRequests = [];
 let environmentAsset = null;
 page.on("response", response => { if (response.url().endsWith("/cutout/art/kingdom-environment.svg")) environmentAsset = { status:response.status(), contentType:response.headers()["content-type"] || "" }; });
@@ -36,7 +36,9 @@ try {
   if (!environmentAsset || environmentAsset.status !== 200 || !environmentAsset.contentType.includes("image/svg+xml")) throw new Error("Kingdom environment asset did not load correctly: " + JSON.stringify(environmentAsset));
   await page.waitForTimeout(1200);
   const initial = await page.locator("#stage canvas").evaluate(canvas => ({ width:canvas.width,height:canvas.height }));
-  if (initial.width < 300 || initial.height < 180) throw new Error("Canvas did not render at a usable size");
+  if (initial.width < 300 || initial.height < 500) throw new Error("Portrait canvas did not render at a usable size");
+  const stageRatio = await page.locator(".stage-wrap").evaluate(el => el.getBoundingClientRect().width / el.getBoundingClientRect().height);
+  if (Math.abs(stageRatio - 9/16) > 0.015) throw new Error("Stage is not vertical 9:16: " + stageRatio);
   await page.screenshot({ path:"cutout-proof.png", fullPage:true });
   await page.getByRole("button", { name:"Signal" }).click();
   await page.waitForTimeout(700);
@@ -44,7 +46,7 @@ try {
   if (wavePressed !== "true") throw new Error("Signal control did not activate");
   await page.screenshot({ path:"cutout-wave-proof.png", fullPage:true });
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
-  console.log(JSON.stringify({ status:"passed", canvas:initial, environmentAsset, signalControl:"passed", browserErrors:errors.length, failedRequests:failedRequests.length }));
+  console.log(JSON.stringify({ status:"passed", format:"9:16 vertical Shorts", stageRatio:stageRatio, canvas:initial, environmentAsset, signalControl:"passed", browserErrors:errors.length, failedRequests:failedRequests.length }));
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
