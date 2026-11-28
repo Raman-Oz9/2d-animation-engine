@@ -1,0 +1,16 @@
+{
+  "id": "flannan",
+  "title": "The Lighthouse That Went Dark",
+  "voice": "am_michael",
+  "speed": 1.04,
+  "beats": [
+    {"id": "dark",    "text": "December, nineteen hundred. A lighthouse off the coast of Scotland suddenly goes dark."},
+    {"id": "ship",    "text": "A passing ship notices. But storms keep help away."},
+    {"id": "climb",   "text": "Eleven days later, relief keeper Joseph Moore climbs the steps alone."},
+    {"id": "empty",   "text": "The door is shut. The beds are unmade. All three keepers are gone."},
+    {"id": "coat",    "text": "Two men's storm gear is missing. The third coat is still inside."},
+    {"id": "landing", "text": "On the west landing, iron railings are bent, and a rock heavier than a ton has moved."},
+    {"id": "wave",    "text": "The official report blamed a giant wave."},
+    {"id": "end",     "text": "But why would one man run into that storm without his coat? No bodies were ever found."}
+  ]
+}
