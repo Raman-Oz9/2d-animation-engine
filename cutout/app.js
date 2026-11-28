@@ -217,7 +217,7 @@ function animate(t){
   }
 }
 function fit(){
-  const vw=app.renderer.width/app.renderer.resolution,vh=app.renderer.height/app.renderer.resolution;
+  const vw=app.renderer.screen.width,vh=app.renderer.screen.height;
   const base=Math.max(vw/W,vh/H);
   world.scale.set(base);
   world.x=(vw-W*base)/2;world.y=(vh-H*base)/2;
@@ -227,12 +227,12 @@ app.ticker.add(ticker=>{
   if(playing)elapsed+=ticker.deltaMS/1000;
   const t=elapsed;animate(t);
   for(const mote of motes){mote.x+=mote._speed*ticker.deltaTime*0.45;mote.y+=Math.sin(t*.45+mote.x*.01)*.06;if(mote.x>W+10)mote.x=-10;}
-  const base=Math.max((app.renderer.width/app.renderer.resolution)/W,(app.renderer.height/app.renderer.resolution)/H);
+  const base=Math.max(app.renderer.screen.width/W,app.renderer.screen.height/H);
   const push=cameraMode==="push"?1+Math.min(t/14,1)*.13:cameraMode==="establishing"?.96:1.035;
   const pan=cameraMode==="establishing"?Math.sin(t*.1)*3:cameraMode==="push"?Math.sin(Math.min(t/14,1)*Math.PI/2)*42:Math.sin(t*.18)*28;
   world.scale.set(base*push);
-  world.x=(app.renderer.width/app.renderer.resolution-W*base*push)/2-pan;
-  world.y=(app.renderer.height/app.renderer.resolution-H*base*push)/2;
+  world.x=(app.renderer.screen.width-W*base*push)/2-pan;
+  world.y=(app.renderer.screen.height-H*base*push)/2;
   layers.far.x=pan*.12;layers.middle.x=pan*.25;layers.city.x=pan*.43;layers.ground.x=pan*.62;layers.foreground.x=pan*.86;
 });
 window.__CUTOUT_STUDIO_READY__=true;
