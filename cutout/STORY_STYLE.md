@@ -13,14 +13,16 @@ Taken from the owner's reference Short (252 words, 73 s) on 29 Nov 2026.
 3. Setup: one simple object or rule that everyone receives.
 4. Contrast: three paths from the same start, each told in two or three sentences.
 5. The turn: the clever move, spoken as a line someone says.
-6. Time jumps ("Three weeks later", "Meanwhile") that show the paths pulling apart.
-7. Landing: "And just like that," and the answer to the hook. Stop there.
+6. Time jumps that show the paths pulling apart.
+7. Landing: call back to the shared start, then answer the hook. Stop there.
 
 ## Sentences
 - Present tense. Plain words. Mostly 4 to 14 words.
-- A short punch after a longer line ("Best dinner in days. Last one, too.").
+- A short punch after a longer line ("Soon it buys a boat. Then five.").
 - One new idea per sentence, each something that can be drawn.
 - Write numbers as words so they are spoken and timed correctly.
+
+Borrow the rhythm, never the sentences: a script must not reuse lines from a reference video.
 
 For true stories keep the same rhythm, and every claim must be checked: the shape never
 justifies an invented detail.
