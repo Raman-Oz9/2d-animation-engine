@@ -102,7 +102,7 @@ function bigStamp(c, t, big, small, y = 330) {
 }
 function rowboat(c, x, y, rot, t, outfit = 'moore') {
   c.save(); c.translate(x, y); c.rotate(rot);
-  puppet(c, -22, 118, .42, { hip: [0, -300], footF: [80, -170, -.2], footB: [20, -170, 0], handF: [120 + Math.sin(t * 4) * 40, -370], handB: [90 + Math.sin(t * 4) * 40, -380], lean: .12 + Math.sin(t * 4) * .1, head: { worry: .3 } }, outfit, COLD);
+  puppet(c, -22, 118, .42, { hip: [0, -300], footF: [80, -170, -.2], footB: [20, -170, 0], handF: [120 + Math.sin(t * 4) * 40, -370], handB: [90 + Math.sin(t * 4) * 40, -380], lean: .12 + Math.sin(t * 4) * .1, head: { worry: .3 }, calm: outfit === 'sailor' }, outfit, COLD);
   cel(c, smooth([[-190, -22, 1], [-60, 4], [80, 2], [210, -38, 1], [160, 46], [60, 66], [-80, 64], [-160, 34]]), { base: '#5a3a28', shade: '#27170f', ...COLD, depth: 22 });
   line(c, [[-170, 4], [0, 24], [180, -10]], '#a8825c', 4, .6);
   const a = Math.sin(t * 4) * .32; line(c, [[-6, -30], [-110 + Math.sin(a) * 130, 82 + Math.cos(t * 4) * 18]], '#2a1b12', 13, 1, false);

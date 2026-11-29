@@ -164,7 +164,7 @@ function shotDeckBoard(c, t, d) {
     const turn = Math.sin(seg(t, 1.0, d) * Math.PI * 2);
     puppet(c, x, 1600, .92, {
       hip: mix(w.hip, still.hip), footF: mix(w.footF, still.footF), footB: mix(w.footB, still.footB), handF: mix(w.handF, still.handF), handB: mix(w.handB, still.handB),
-      lean: lerp(w.lean, still.lean, stop), flap: .25 + noise(t * 5) * .3,
+      lean: lerp(w.lean, still.lean, stop), calm: true,
       head: { worry: .5, lx: turn, open: blink(t), rot: turn * .07, mouth: seg(t, 1.2, 1.5) * .2 }
     }, 'sailor', DAY);
   });
@@ -259,7 +259,7 @@ function shotMap(c, t, d, T) {
   // the rest of the planned passage, dotted
   if (out > .02) { c.save(); c.globalAlpha = out; dashed([here, ...SAILED.map(p => geo(...p)).filter(p => p[0] > here[0] + 20), ...PLANNED.slice(1).map(p => geo(...p))], '#f3ede0', 6 / Math.sqrt(z), [4, 26]); c.restore(); }
   if (at.length > 1) { dashed(at, '#0a141c', 18 / Math.sqrt(z), []); dashed(at, '#ffc04d', 9 / Math.sqrt(z), []); }
-  pin(c, -74, 40.5, 'NEW YORK', ease(seg(t, .15, .5)), 70, 96, z);
+  pin(c, -74, 40.5, 'NEW YORK', Math.max(ease(seg(t, .15, .5)) * (1 - ease(seg(t, 1.2, 1.55))), ease(seg(out, .6, .9))), 70, 96, z);
   pin(c, 8.9, 44.4, 'GENOA', ease(seg(out, .5, .9)), -30, -42, z);
   shipMark(c, here[0], here[1] - 8, .95 / Math.pow(z, .62), t);
   c.restore();
