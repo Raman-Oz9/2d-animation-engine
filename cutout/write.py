@@ -71,7 +71,7 @@ def read_request(path):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        m = re.match(r"(idea|type|words|facts)\s*:\s*(.*)$", line, re.I)
+        m = re.match(r"(idea|type|words|model|facts)\s*:\s*(.*)$", line, re.I)
         if m and m.group(1).lower() == "facts":
             in_facts = True
             if m.group(2):
@@ -81,7 +81,7 @@ def read_request(path):
         elif in_facts:
             facts.append(line.lstrip("-* ").strip())
         else:
-            raise SystemExit(f"{path.name}: cannot read the line '{line}'. Use idea:, type:, words: or facts:")
+            raise SystemExit(f"{path.name}: cannot read the line '{line}'. Use idea:, type:, words:, model: or facts:")
     if not req.get("idea"):
         raise SystemExit(f"{path.name}: add a line starting with 'idea:'")
     req["type"] = req["type"].lower()
@@ -191,6 +191,9 @@ def ask(messages, key, models):
                                     "json_schema": {"name": "script", "strict": True, "schema": SCHEMA}}}
         if "gpt-oss" in model:
             body["reasoning_effort"] = "medium"
+        elif "qwen" in model:
+            # thinking must not be mixed into the JSON reply
+            body["reasoning_effort"], body["reasoning_format"] = "low", "hidden"
         for wait in (20, 45, 65, None):
             try:
                 reply = post(body, key)
@@ -268,7 +271,8 @@ def main(request_file):
     key = os.environ.get("GROQ_API_KEY", "").strip()
     if not key:
         raise SystemExit("GROQ_API_KEY is not set. Add it as a repository secret named GROQ_API_KEY.")
-    chosen = os.environ.get("GROQ_MODEL", "").strip()
+    # a request may name its model, to compare writers; no fallback then, so the comparison stays honest
+    chosen = req.get("model") or os.environ.get("GROQ_MODEL", "").strip()
     draft, model = write(req, key, [chosen] if chosen else MODELS)
     beats, seen = [], set()
     for i, b in enumerate(draft["beats"], 1):

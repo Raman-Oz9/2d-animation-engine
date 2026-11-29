@@ -16,6 +16,8 @@ True story (about 120 words). The writer may only use the facts you list:
     facts:
     - one checked fact per line
 
+To try another writer, add a line such as `model: qwen/qwen3.8-27b`.
+
 The draft appears in `cutout/samples/<id>.json`, with Liam's narration in
 `cutout/audio/samples/<id>/voice.wav`. Edit the request to get a new draft.
 A draft has no scenes yet, so it is not turned into a video or published.
