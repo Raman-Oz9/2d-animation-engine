@@ -27,6 +27,11 @@ BORROWED = ["chicken explains", "and just like that", "everyone is poor. everyon
             "the third group has a different idea", "every coin, every house", "you see, the"]
 MAX_SENTENCE = 24
 ATTEMPTS = 4
+EXAMPLE = ROOT / "samples" / "fishing-net.json"
+EXAMPLE_PLAN = ("Object: a fishing net. Same start: a storm leaves everyone with nothing but one net. Sellers get a week of food. "
+                "Waders get a daily meal. The third group sees that nets lie idle at night and rents them for fish, which costs "
+                "owners nothing they notice. Idle nets double the catch, the catch buys more nets and boats, boats empty the "
+                "shallows, so both other groups must work on the boats. Ending: the same net, but only some own boats.")
 
 PARABLE = """
 Make the parable hold up:
@@ -47,8 +52,10 @@ EDITOR = ("Now act as a hard-to-please script editor. Look for gaps in logic, an
           "picture, flowery or vague lines, a weak turn, and an ending that does not answer the opening question. "
           "Rewrite the whole script to fix them, keeping the same length and every rule above.")
 SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["title", "beats"],
+    "type": "object", "additionalProperties": False, "required": ["plan", "title", "beats"],
     "properties": {
+        # written first, so the story is worked out before it is worded
+        "plan": {"type": "string"},
         "title": {"type": "string"},
         "beats": {"type": "array", "items": {
             "type": "object", "additionalProperties": False, "required": ["id", "text"],
@@ -110,6 +117,35 @@ def prompts(req):
     return system, user
 
 
+def opening(req):
+    """System rules, one worked example with its plan, then the real request."""
+    system, user = prompts(req)
+    messages = [{"role": "system", "content": system}]
+    if req["type"] == "story" and EXAMPLE.exists():
+        beats = json.loads(EXAMPLE.read_text(encoding="utf-8"))["beats"]
+        words = sum(len(b["text"].split()) for b in beats)
+        shown = {"plan": EXAMPLE_PLAN, "title": "One Fishing Net", "beats": beats}
+        messages += [
+            {"role": "user", "content": "Idea: why some people work all day and stay broke, told with one fishing net\n"
+                                        f"Total length: about {words} words.\nThis is an example of the quality wanted."},
+            {"role": "assistant", "content": json.dumps(shown, ensure_ascii=False)}]
+        user += ("\nMatch the example's clarity and cause-and-effect, but invent a different setting, a different deal "
+                 "and your own sentences. In 'plan', first work out why each step causes the next, why the others accept "
+                 "the deal, and how the ending answers the opening question.")
+    return messages + [{"role": "user", "content": user}]
+
+
+def copied(text):
+    """Five-word runs lifted from the worked example."""
+    if not EXAMPLE.exists():
+        return []
+    def runs(t):
+        w = re.findall(r"[a-z']+", t.lower().replace("’", "'"))
+        return {" ".join(w[i:i + 5]) for i in range(len(w) - 4)}
+    source = " ".join(b["text"] for b in json.loads(EXAMPLE.read_text(encoding="utf-8"))["beats"])
+    return sorted(runs(text) & runs(source))
+
+
 def problems(draft, req):
     """Every rule the draft breaks, worded so the writer can fix it."""
     found = []
@@ -130,6 +166,9 @@ def problems(draft, req):
             found.append(f"split this long sentence: '{s}'")
     plain = text.lower().replace("’", "'")
     found += [f"do not use the phrase '{p}'" for p in BORROWED if p in plain]
+    lifted = copied(text)
+    if lifted:
+        found.append("use your own sentences, not the example's: " + "; ".join(lifted[:3]))
     if beats and "?" not in str(beats[0].get("text", "")):
         found.append("the first beat must open with a question")
     if any(not str(b.get("text", "")).strip() for b in beats):
@@ -147,7 +186,7 @@ def post(body, key):
 def ask(messages, key, models):
     """One draft from the first available model, waiting out the free-plan rate limit."""
     for model in models:
-        body = {"model": model, "messages": messages, "temperature": .85, "max_completion_tokens": 5000,
+        body = {"model": model, "messages": messages, "temperature": .85, "max_completion_tokens": 4500,
                 "response_format": {"type": "json_schema",
                                     "json_schema": {"name": "script", "strict": True, "schema": SCHEMA}}}
         if "gpt-oss" in model:
@@ -178,24 +217,24 @@ def ask(messages, key, models):
 
 
 def write(req, key, models):
-    system, user = prompts(req)
-    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    start = opening(req)
+    messages = start
     for attempt in range(1, ATTEMPTS + 1):
         draft, model = ask(messages, key, models)
         faults = problems(draft, req)
         if not faults:
-            return polish(messages[:2], draft, model, req, key, models)
+            return polish(start, draft, model, req, key, models)
         print(f"attempt {attempt} rejected: " + " | ".join(faults))
         # keep the conversation short: the free plan counts every token
-        messages = messages[:2] + [
+        messages = start + [
             {"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
             {"role": "user", "content": "Rewrite the whole script and fix these problems:\n- " + "\n- ".join(faults)}]
     raise SystemExit(f"no draft passed the checks after {ATTEMPTS} attempts")
 
 
-def polish(opening, draft, model, req, key, models):
+def polish(start, draft, model, req, key, models):
     """One editor pass over a passing draft; the draft survives if the edit fails or breaks a rule."""
-    messages = opening + [{"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
+    messages = start + [{"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
                           {"role": "user", "content": EDITOR}]
     try:
         better, editor = ask(messages, key, models)
