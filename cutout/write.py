@@ -28,6 +28,24 @@ BORROWED = ["chicken explains", "and just like that", "everyone is poor. everyon
 MAX_SENTENCE = 24
 ATTEMPTS = 4
 
+PARABLE = """
+Make the parable hold up:
+- The hook asks about something real (money, work, time, skill) and names the one everyday object that will explain it.
+- Start from one event that leaves everyone equal. Then each person receives that same object.
+- Follow three GROUPS of ordinary people. The first uses it up. The second uses it sensibly and just gets by.
+  The third spots something the others overlook and offers them a deal that costs the third group little.
+- The turn is that deal, said out loud, then one short line contrasting what each side wanted.
+- Show how the deal compounds over weeks and months with concrete things that can be counted, and what it
+  slowly does to the other two groups. Every step must follow from the one before it.
+- Nobody and nothing appears once and vanishes. The ending says plainly where all three groups ended up.
+"""
+VOICE = """
+Write the way a sharp friend tells it: concrete actions and objects a camera could show, plain verbs.
+No poetry, no talking weather, animals or objects, no wise sayings, no filler adjectives, no moral speech.
+"""
+EDITOR = ("Now act as a hard-to-please script editor. Look for gaps in logic, anything the viewer could not "
+          "picture, flowery or vague lines, a weak turn, and an ending that does not answer the opening question. "
+          "Rewrite the whole script to fix them, keeping the same length and every rule above.")
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["title", "beats"],
     "properties": {
@@ -78,7 +96,7 @@ def prompts(req):
         "\nOutput JSON only: a title, and 6 to 14 beats. A beat is one scene of one to five sentences, "
         "with a short one-word lowercase id. The text is only what the narrator says: no stage directions, "
         "no headings, no emoji, no digits, no square brackets. Never use these phrases: "
-        + "; ".join(f'"{p}"' for p in BORROWED) + "."
+        + "; ".join(f'"{p}"' for p in BORROWED) + ".\n" + VOICE
     )
     low, high = round(req["words"] * .88), round(req["words"] * 1.12)
     user = f"Idea: {req['idea']}\nTotal length: between {low} and {high} words."
@@ -88,7 +106,7 @@ def prompts(req):
                  "or say it is unknown. The seven-part shape may be loosened to fit the facts.\nFacts:\n"
                  + "\n".join(f"- {f}" for f in req["facts"]))
     else:
-        user += "\nThis is an invented parable. Use no real people, brands or events."
+        user += "\nThis is an invented parable. Use no real people, brands or events.\n" + PARABLE
     return system, user
 
 
@@ -129,11 +147,11 @@ def post(body, key):
 def ask(messages, key, models):
     """One draft from the first available model, waiting out the free-plan rate limit."""
     for model in models:
-        body = {"model": model, "messages": messages, "temperature": .85, "max_completion_tokens": 3500,
+        body = {"model": model, "messages": messages, "temperature": .85, "max_completion_tokens": 5000,
                 "response_format": {"type": "json_schema",
                                     "json_schema": {"name": "script", "strict": True, "schema": SCHEMA}}}
         if "gpt-oss" in model:
-            body["reasoning_effort"] = "low"
+            body["reasoning_effort"] = "medium"
         for wait in (20, 45, 65, None):
             try:
                 reply = post(body, key)
@@ -166,13 +184,29 @@ def write(req, key, models):
         draft, model = ask(messages, key, models)
         faults = problems(draft, req)
         if not faults:
-            return draft, model
+            return polish(messages[:2], draft, model, req, key, models)
         print(f"attempt {attempt} rejected: " + " | ".join(faults))
         # keep the conversation short: the free plan counts every token
         messages = messages[:2] + [
             {"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
             {"role": "user", "content": "Rewrite the whole script and fix these problems:\n- " + "\n- ".join(faults)}]
     raise SystemExit(f"no draft passed the checks after {ATTEMPTS} attempts")
+
+
+def polish(opening, draft, model, req, key, models):
+    """One editor pass over a passing draft; the draft survives if the edit fails or breaks a rule."""
+    messages = opening + [{"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
+                          {"role": "user", "content": EDITOR}]
+    try:
+        better, editor = ask(messages, key, models)
+    except SystemExit as e:
+        print(f"editor pass skipped: {e}")
+        return draft, model
+    faults = problems(better, req)
+    if faults:
+        print("editor pass discarded: " + " | ".join(faults))
+        return draft, model
+    return better, editor
 
 
 def main(request_file):
