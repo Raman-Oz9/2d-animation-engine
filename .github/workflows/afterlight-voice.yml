@@ -4,6 +4,7 @@ on:
     branches: ["claude/afterlight-**"]
     paths:
       - "cutout/story/**"
+      - "cutout/samples/**"
       - "cutout/tts.py"
       - ".github/workflows/afterlight-voice.yml"
   workflow_dispatch:
@@ -28,6 +29,11 @@ jobs:
           for story in cutout/story/*.json; do
             id=$(basename "$story" .json)
             python cutout/tts.py "$story" "cutout/audio/$id"
+          done
+          # script-only drafts: narrated for listening, never rendered or published
+          for story in cutout/samples/*.json; do
+            id=$(basename "$story" .json)
+            python cutout/tts.py "$story" "cutout/audio/samples/$id"
           done
       - name: Commit narration
         run: |

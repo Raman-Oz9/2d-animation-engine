@@ -11,13 +11,8 @@
    "Atlantic Ocean"
   ]
  },
- "voice": "am_michael",
- "pace": {
-  "speed": 0.9,
-  "comma": 0.22,
-  "sentence": 0.6,
-  "beat": 0.7
- },
+ "voice": "am_liam",
+ "pace": {"speed": 1.2, "rate": 4.35, "comma": 0.03, "sentence": 0.12, "beat": 0.2, "lead": 0.12, "tail": 1.9},
  "ambient": {
   "chords": [
    [
@@ -49,23 +44,23 @@
  "beats": [
   {
    "id": "drift",
-   "text": "December, [0.15] eighteen seventy-two. [0.25] Out in the Atlantic, a ship drifts [0.15] all by herself."
+   "text": "December, eighteen seventy-two. Out in the Atlantic, a ship drifts all by herself."
   },
   {
    "id": "board",
-   "text": "Sailors from a passing vessel row across, and climb aboard. [0.3] There is nobody there."
+   "text": "Sailors from a passing vessel row across, and climb aboard. [0.15] There is nobody there."
   },
   {
    "id": "voyage",
-   "text": "Weeks earlier, the Mary Celeste had left New York with ten people. [0.2] The captain, his wife, their little daughter, and seven crew."
+   "text": "Weeks earlier, the Mary Celeste had left New York with ten people. The captain, his wife, their little daughter, and seven crew."
   },
   {
    "id": "below",
-   "text": "Their belongings are still below. So is almost all of her cargo, [0.2] barrels of alcohol."
+   "text": "Their belongings are still below. So is almost all of her cargo, barrels of alcohol."
   },
   {
    "id": "clues",
-   "text": "But there is water in the hold. One pump has been taken apart. [0.25] And the only boat [0.25] is gone."
+   "text": "But there is water in the hold. One pump has been taken apart. And the only boat [0.15] is gone."
   },
   {
    "id": "log",
@@ -77,7 +72,7 @@
   },
   {
    "id": "end",
-   "text": "The ship stayed afloat. [0.4] The ten people were never found."
+   "text": "The ship stayed afloat. [0.2] The ten people were never found."
   }
  ],
  "shots": [

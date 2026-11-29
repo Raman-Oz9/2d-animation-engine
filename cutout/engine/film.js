@@ -93,15 +93,15 @@ const Film = (() => {
     let i = shots.findIndex(s => t >= s.start && t < s.end); if (i < 0) i = shots.length - 1;
     const shot = shots[i], next = shots[i + 1], local = t - shot.start;
     paint(c, shot, local);
-    if (shot.enter === 'dissolve' && local < .5 && i > 0) {
+    if (shot.enter === 'dissolve' && local < .35 && i > 0) {
       const prev = shots[i - 1];
       paint(back.getContext('2d'), prev, t - prev.start);
-      c.save(); c.globalAlpha = 1 - ease(local / .5); c.drawImage(back, 0, 0); c.restore();
+      c.save(); c.globalAlpha = 1 - ease(local / .35); c.drawImage(back, 0, 0); c.restore();
     }
     grade(Math.round(t * fps));
     const dark = a => { if (a > 0) { c.fillStyle = `rgba(2,3,8,${a})`; c.fillRect(0, 0, W, H); } };
-    if (shot.enter === 'dip') dark(1 - ease(local / .4));
-    if (next && next.enter === 'dip') dark(ease(seg(t, next.start - .28, next.start)));
+    if (shot.enter === 'dip') dark(1 - ease(local / .28));
+    if (next && next.enter === 'dip') dark(ease(seg(t, next.start - .18, next.start)));
     // the wave's white-out dissolves into the next shot
     if (shot.name === 'run') { c.fillStyle = `rgba(232,247,246,${1 - easeOut(seg(local, 0, .45))})`; c.fillRect(0, 0, W, H); }
     captions(t, shot);

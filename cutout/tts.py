@@ -3,7 +3,8 @@
 Each sentence is synthesised whole, so intonation stays natural. Pauses are then
 opened at punctuation and at "[seconds]" markers by inserting silence at the
 quietest point between two words. Writes <out>/voice.wav and <out>/timing.json.
-An unchanged script keeps its take: delete <out>/source.sha to record it again.
+pace.rate is the target delivery in syllables per second, pauses included; the
+speaking speed is adjusted until the take lands on it. An unchanged script keeps its take: delete <out>/source.sha to record it again.
 
     python cutout/tts.py cutout/story/flannan.json cutout/audio/flannan
 """
@@ -16,7 +17,6 @@ from pathlib import Path
 import numpy as np
 
 SR = 24000
-LEAD, TAIL = 0.5, 2.2
 MARK = re.compile(r"\[([0-9.]+)\]")
 
 
@@ -102,6 +102,62 @@ def open_pauses(audio, words, pauses):
     return np.concatenate(parts), words
 
 
+def syllables(word):
+    """Rough English syllable count, enough to steady the delivery rate."""
+    w = re.sub(r"[^a-z]", "", word.lower())
+    if not w:
+        return 0
+    n = len(re.findall(r"[aeiouy]+", w))
+    if w.endswith("e") and not w.endswith(("le", "ee")) and n > 1:
+        n -= 1
+    return max(1, n)
+
+
+def perform(pipe, story, speed):
+    """One full take. Returns audio, beats, narration end and inserted silence."""
+    voice, pace = story["voice"], story["pace"]
+    lead = pace.get("lead", 0.5)
+    audio, clock, beats = [np.zeros(int(SR * lead), np.float32)], lead, []
+    inserted = 0.0
+
+    def silence(seconds):
+        nonlocal clock, inserted
+        n = int(SR * seconds)
+        audio.append(np.zeros(n, np.float32))
+        clock += n / SR
+        inserted += n / SR
+
+    for b, beat in enumerate(story["beats"]):
+        if b:
+            silence(pace["beat"])
+        words, start = [], clock
+        for k, (text, marks, before) in enumerate(sentences(beat["text"])):
+            if k:
+                silence(pace["sentence"])
+            silence(before)
+            wav, local = synth(pipe, text, voice, speed * beat.get("tempo", 1.0))
+            pauses = {i: pace["comma"] for i, w in enumerate(local) if w["w"].endswith((",", ";", ":"))}
+            for i, extra in marks.items():
+                # marker indices count script words; match them to spoken words
+                target = text.split()[i].strip(".,?!;:").lower()
+                found = [j for j, w in enumerate(local) if w["w"].strip(".,?!;:").lower() == target]
+                if found:
+                    j = min(found, key=lambda q: abs(q - i))
+                    pauses[j] = pauses.get(j, 0) + extra
+                else:
+                    print(f"warning: pause marker after '{target}' not matched")
+            before_len = len(wav)
+            wav, local = open_pauses(wav, local, pauses)
+            inserted += (len(wav) - before_len) / SR
+            words += [{"w": w["w"], "s": round(clock + w["s"], 3), "e": round(clock + w["e"], 3)} for w in local]
+            audio.append(wav)
+            clock += len(wav) / SR
+        if not words:
+            raise SystemExit(f"no word timings for beat {beat['id']}")
+        beats.append({"id": beat["id"], "start": round(start, 3), "end": round(clock, 3), "words": words})
+    return audio, beats, clock, inserted
+
+
 def main(story_file, out_dir):
     story = json.loads(Path(story_file).read_text())
     out = Path(out_dir)
@@ -117,45 +173,34 @@ def main(story_file, out_dir):
     from kokoro import KPipeline
 
     pipe = KPipeline(lang_code="b" if voice.startswith("b") else "a")
-    audio, clock, beats = [np.zeros(int(SR * LEAD), np.float32)], LEAD, []
-
-    def silence(seconds):
-        nonlocal clock
-        n = int(SR * seconds)
-        audio.append(np.zeros(n, np.float32))
-        clock += n / SR
-
-    for b, beat in enumerate(story["beats"]):
-        if b:
-            silence(pace["beat"])
-        words, start = [], clock
-        for k, (text, marks, before) in enumerate(sentences(beat["text"])):
-            if k:
-                silence(pace["sentence"])
-            silence(before)
-            wav, local = synth(pipe, text, voice, beat.get("speed", pace["speed"]))
-            pauses = {i: pace["comma"] for i, w in enumerate(local) if w["w"].endswith((",", ";", ":"))}
-            for i, extra in marks.items():
-                # marker indices count script words; match them to spoken words
-                target = text.split()[i].strip(".,?!;:").lower()
-                found = [j for j, w in enumerate(local) if w["w"].strip(".,?!;:").lower() == target]
-                if found:
-                    j = min(found, key=lambda q: abs(q - i))
-                    pauses[j] = pauses.get(j, 0) + extra
-                else:
-                    print(f"warning: pause marker after '{target}' not matched")
-            wav, local = open_pauses(wav, local, pauses)
-            words += [{"w": w["w"], "s": round(clock + w["s"], 3), "e": round(clock + w["e"], 3)} for w in local]
-            audio.append(wav)
-            clock += len(wav) / SR
-        if not words:
-            raise SystemExit(f"no word timings for beat {beat['id']}")
-        beats.append({"id": beat["id"], "start": round(start, 3), "end": round(clock, 3), "words": words})
-    silence(TAIL)
+    speed, target = pace["speed"], pace.get("rate")
+    count = sum(syllables(w) for beat in story["beats"] for w in MARK.sub("", beat["text"]).replace("-", " ").split())
+    best = None
+    for _ in range(5 if target else 1):
+        audio, beats, clock, inserted = perform(pipe, story, speed)
+        span = clock - pace.get("lead", 0.5)
+        rate = count / span
+        print(f"speed {speed:.3f}: {rate:.2f} syllables/s over {span:.1f}s")
+        off = abs(rate - target) if target else 0
+        if best is None or off < best[0]:
+            best = (off, speed, rate, audio, beats, clock)
+        if not target or off / target < 0.025:
+            break
+        # only the spoken part stretches with speed; the inserted silence does not
+        speech, wanted = span - inserted, max(1.0, count / target - inserted)
+        nudged = min(1.5, max(0.8, speed * speech / wanted))
+        if abs(nudged - speed) < 0.005:
+            break
+        speed = nudged
+    _, speed, rate, audio, beats, clock = best
+    tail = pace.get("tail", 2.2)
+    audio.append(np.zeros(int(SR * tail), np.float32))
+    clock += tail
     sf.write(out / "voice.wav", np.concatenate(audio), SR, subtype="PCM_16")
-    (out / "timing.json").write_text(json.dumps({"duration": round(clock, 3), "beats": beats}, indent=1))
+    timing = {"duration": round(clock, 3), "voice": voice, "speed": round(speed, 3), "rate": round(rate, 2), "beats": beats}
+    (out / "timing.json").write_text(json.dumps(timing, indent=1))
     stamp.write_text(key + "\n")
-    print(f"{story['id']}: narration {clock:.1f}s")
+    print(f"{story['id']}: {clock:.1f}s, voice {voice}, speed {speed:.3f}, {rate:.2f} syllables/s")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,63 @@
+{
+ "id": "fishing-net",
+ "voice": "am_liam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.35,
+  "comma": 0.03,
+  "sentence": 0.12,
+  "beat": 0.2,
+  "lead": 0.12,
+  "tail": 1.9
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Why do some people work all day, and still stay broke? One fishing net explains."
+  },
+  {
+   "id": "storm",
+   "text": "One night, a storm hits a small island. Every boat, every house, every coin: gone. Everyone is poor. Everyone is hungry."
+  },
+  {
+   "id": "gift",
+   "text": "The next morning, the sea gives each person one thing. A fishing net."
+  },
+  {
+   "id": "sellers",
+   "text": "The first group needs money now, so they sell their nets that same day. They eat like kings all week. Then the week ends."
+  },
+  {
+   "id": "fishers",
+   "text": "The second group keeps their nets. Every morning, they wade in, catch a few fish, and eat them by night. It's honest work. It's just enough."
+  },
+  {
+   "id": "idea",
+   "text": "The third group has a different idea. They go to the second group and say: you only fish by day. Lend us your net at night, and we'll pay you in fish."
+  },
+  {
+   "id": "wants",
+   "text": "You see, the second group wanted dinner. The third group wanted nets."
+  },
+  {
+   "id": "grow",
+   "text": "A month later, the third group is fishing day and night. With the extra catch, they buy up the nets the first group sold. A few months after that, they build a boat. Then they build five."
+  },
+  {
+   "id": "squeeze",
+   "text": "Meanwhile, the first group has nothing left to sell, so they offer the only thing they still have. Their time."
+  },
+  {
+   "id": "tide",
+   "text": "The second group still has their nets, but the big boats now catch most of the fish before they reach the shore. Some days, they go home with nothing."
+  },
+  {
+   "id": "hire",
+   "text": "So they take a job on the boats too. Paid in fish."
+  },
+  {
+   "id": "split",
+   "text": "And just like that, an island where everyone started with the exact same net has split in two: the people who own the boats, and the people who row them."
+  }
+ ]
+}

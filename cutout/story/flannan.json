@@ -11,13 +11,8 @@
    "Scotland history"
   ]
  },
- "voice": "am_michael",
- "pace": {
-  "speed": 0.9,
-  "comma": 0.22,
-  "sentence": 0.62,
-  "beat": 0.72
- },
+ "voice": "am_liam",
+ "pace": {"speed": 1.2, "rate": 4.35, "comma": 0.03, "sentence": 0.12, "beat": 0.2, "lead": 0.12, "tail": 1.9},
  "ambient": {
   "chords": [
    [
@@ -49,7 +44,7 @@
  "beats": [
   {
    "id": "dark",
-   "text": "December, [0.15] nineteen hundred. [0.25] A lighthouse off the coast of Scotland suddenly goes dark."
+   "text": "December, nineteen hundred. A lighthouse off the coast of Scotland suddenly goes dark."
   },
   {
    "id": "ship",
@@ -57,15 +52,15 @@
   },
   {
    "id": "climb",
-   "text": "Eleven days later, relief keeper Joseph Moore climbs the steps [0.2] alone."
+   "text": "Eleven days later, relief keeper Joseph Moore climbs the steps alone."
   },
   {
    "id": "empty",
-   "text": "The door is shut. The beds are unmade. [0.25] All three keepers [0.3] are gone."
+   "text": "The door is shut. The beds are unmade. All three keepers [0.15] are gone."
   },
   {
    "id": "coat",
-   "text": "Two men's storm gear is missing. The third coat [0.25] is still inside."
+   "text": "Two men's storm gear is missing. The third coat is still inside."
   },
   {
    "id": "landing",
@@ -73,11 +68,11 @@
   },
   {
    "id": "wave",
-   "text": "The official report blamed [0.2] a giant wave."
+   "text": "The official report blamed a giant wave."
   },
   {
    "id": "end",
-   "text": "But why would one man run into that storm [0.2] without his coat? [0.45] No bodies were ever found."
+   "text": "But why would one man run into that storm without his coat? [0.2] No bodies were ever found."
   }
  ],
  "shots": [
