@@ -6,6 +6,7 @@ The earlier PixiJS proof (`index.html`, `app.js`) is left as it was. These films
 ## Pipeline
 | step | file |
 |---|---|
+| script drafts from a short request (Groq) | `write.py` -> `samples/` |
 | one story: script, pacing, ambient chords, YouTube text, shot list | `story/<id>.json` |
 | narration (Liam) + word timings (GitHub Actions, Kokoro) | `tts.py` -> `audio/<id>/` |
 | puppet rig (IK legs/arms, seamless limbs, expressions) | `engine/puppet.js` |
@@ -23,8 +24,11 @@ The earlier PixiJS proof (`index.html`, `app.js`) is left as it was. These films
     STORY=$id node cutout/render.mjs stills out/frames 1.6 14.4 22.1   # inspect before shipping
 
 ## A new story
-Script shape, sentence style and delivery: `STORY_STYLE.md`. Scripts are written by hand or
-by an assistant in a session; no step generates them automatically.
+Script shape, sentence style and delivery: `STORY_STYLE.md`.
+A first draft can be written automatically: add a request file (`requests/README.md`) and the
+script writer (`write.py`, Groq, secret `GROQ_API_KEY`) saves and narrates a draft in
+`samples/`. To film a draft, move it to `story/<id>.json` and add its ambient chords,
+YouTube text and shot list.
 1. Copy a story file. Write `beats`; `[0.3]` inside text adds a pause of that many seconds.
 2. Push. The narration workflow records any story whose script, voice or pace changed.
 3. List shots as `[beat, word or null, shot, {params}?, "dissolve" or "dip"?]`.

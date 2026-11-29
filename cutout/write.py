@@ -1,0 +1,216 @@
+"""Automatic script writer: turns a short request into a narration-ready story.
+
+A request is a text file in cutout/requests/. The script follows STORY_STYLE.md,
+is checked by rules here (and sent back for another try if it breaks them), and
+is saved as a draft in cutout/samples/<id>.json. Drafts are narrated, never
+rendered or published: read it first.
+
+    GROQ_API_KEY=... python cutout/write.py cutout/requests/seed.txt
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+URL = "https://api.groq.com/openai/v1/chat/completions"
+# first that answers wins; override with GROQ_MODEL when Groq renames or retires one
+MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+PACE = {"speed": 1.2, "rate": 4.35, "comma": 0.03, "sentence": 0.12, "beat": 0.2, "lead": 0.12, "tail": 1.9}
+# signature lines of the owner's reference video: borrow the rhythm, never the sentences
+BORROWED = ["chicken explains", "and just like that", "everyone is poor. everyone is hungry",
+            "the third group has a different idea", "every coin, every house", "you see, the"]
+MAX_SENTENCE = 24
+ATTEMPTS = 4
+
+SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["title", "beats"],
+    "properties": {
+        "title": {"type": "string"},
+        "beats": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["id", "text"],
+            "properties": {"id": {"type": "string"}, "text": {"type": "string"}}}},
+    },
+}
+
+
+def read_request(path):
+    """`key: value` lines, then optional `facts:` followed by one fact per line."""
+    req, facts, in_facts = {"type": "story", "words": ""}, [], False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = re.match(r"(idea|type|words|facts)\s*:\s*(.*)$", line, re.I)
+        if m and m.group(1).lower() == "facts":
+            in_facts = True
+            if m.group(2):
+                facts.append(m.group(2))
+        elif m and not in_facts:
+            req[m.group(1).lower()] = m.group(2).strip()
+        elif in_facts:
+            facts.append(line.lstrip("-* ").strip())
+        else:
+            raise SystemExit(f"{path.name}: cannot read the line '{line}'. Use idea:, type:, words: or facts:")
+    if not req.get("idea"):
+        raise SystemExit(f"{path.name}: add a line starting with 'idea:'")
+    req["type"] = req["type"].lower()
+    if req["type"] not in ("story", "true"):
+        raise SystemExit(f"{path.name}: type must be 'story' (made up) or 'true'")
+    if req["type"] == "true" and not facts:
+        raise SystemExit(f"{path.name}: a true story needs a 'facts:' list. The writer may not invent facts.")
+    words = req["words"] or ("120" if req["type"] == "true" else "200")
+    if not words.isdigit() or not 60 <= int(words) <= 400:
+        raise SystemExit(f"{path.name}: words must be a number from 60 to 400")
+    req["words"], req["facts"] = int(words), facts
+    return req
+
+
+def prompts(req):
+    system = (
+        "You write narration scripts for vertical short videos, read aloud by one narrator.\n"
+        "Follow this style guide.\n\n" + (ROOT / "STORY_STYLE.md").read_text(encoding="utf-8") +
+        "\nOutput JSON only: a title, and 6 to 14 beats. A beat is one scene of one to five sentences, "
+        "with a short one-word lowercase id. The text is only what the narrator says: no stage directions, "
+        "no headings, no emoji, no digits, no square brackets. Never use these phrases: "
+        + "; ".join(f'"{p}"' for p in BORROWED) + "."
+    )
+    low, high = round(req["words"] * .88), round(req["words"] * 1.12)
+    user = f"Idea: {req['idea']}\nTotal length: between {low} and {high} words."
+    if req["type"] == "true":
+        user += ("\nThis is a TRUE story. Use only the facts below. Do not add any name, number, date, "
+                 "quote, motive or event that is not in them. If something is unknown, leave it out "
+                 "or say it is unknown. The seven-part shape may be loosened to fit the facts.\nFacts:\n"
+                 + "\n".join(f"- {f}" for f in req["facts"]))
+    else:
+        user += "\nThis is an invented parable. Use no real people, brands or events."
+    return system, user
+
+
+def problems(draft, req):
+    """Every rule the draft breaks, worded so the writer can fix it."""
+    found = []
+    beats = draft.get("beats") or []
+    if not 6 <= len(beats) <= 14:
+        found.append(f"use 6 to 14 beats, not {len(beats)}")
+    text = " ".join(str(b.get("text", "")) for b in beats)
+    count = len(text.split())
+    low, high = round(req["words"] * .85), round(req["words"] * 1.15)
+    if not low <= count <= high:
+        found.append(f"the script has {count} words; it needs {low} to {high}")
+    if re.search(r"\d", text):
+        found.append("write every number as words, with no digits")
+    if re.search(r"[\[\]{}<>*#_]", text):
+        found.append("remove brackets, markup and symbols")
+    for s in re.split(r"(?<=[.?!])[\"'”’]?\s+", text):
+        if len(s.split()) > MAX_SENTENCE:
+            found.append(f"split this long sentence: '{s}'")
+    plain = text.lower().replace("’", "'")
+    found += [f"do not use the phrase '{p}'" for p in BORROWED if p in plain]
+    if beats and "?" not in str(beats[0].get("text", "")):
+        found.append("the first beat must open with a question")
+    if any(not str(b.get("text", "")).strip() for b in beats):
+        found.append("no beat may be empty")
+    return found
+
+
+def post(body, key):
+    request = urllib.request.Request(URL, json.dumps(body).encode(), {
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "afterlight-writer/1"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return json.load(response)
+
+
+def ask(messages, key, models):
+    """One draft from the first available model, waiting out the free-plan rate limit."""
+    for model in models:
+        body = {"model": model, "messages": messages, "temperature": .85, "max_completion_tokens": 3500,
+                "response_format": {"type": "json_schema",
+                                    "json_schema": {"name": "script", "strict": True, "schema": SCHEMA}}}
+        if "gpt-oss" in model:
+            body["reasoning_effort"] = "low"
+        for wait in (20, 45, 65, None):
+            try:
+                reply = post(body, key)
+                return json.loads(reply["choices"][0]["message"]["content"]), model
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:400]
+                if e.code in (401, 403):
+                    raise SystemExit(f"Groq refused the key (HTTP {e.code}). Check the GROQ_API_KEY secret. {detail}")
+                if e.code == 429 or e.code >= 500:
+                    if wait is None:
+                        print(f"{model}: still unavailable (HTTP {e.code})")
+                        break
+                    after = e.headers.get("retry-after", "") if e.headers else ""
+                    pause = min(90.0, float(after)) if re.fullmatch(r"[\d.]+", after) else wait
+                    print(f"{model}: HTTP {e.code}, waiting {pause:.0f}s")
+                    time.sleep(pause)
+                    continue
+                print(f"{model}: HTTP {e.code} {detail}")
+                break
+            except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
+                print(f"{model}: {e}")
+                break
+    raise SystemExit("no Groq model returned a script; see the messages above")
+
+
+def write(req, key, models):
+    system, user = prompts(req)
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    for attempt in range(1, ATTEMPTS + 1):
+        draft, model = ask(messages, key, models)
+        faults = problems(draft, req)
+        if not faults:
+            return draft, model
+        print(f"attempt {attempt} rejected: " + " | ".join(faults))
+        # keep the conversation short: the free plan counts every token
+        messages = messages[:2] + [
+            {"role": "assistant", "content": json.dumps(draft, ensure_ascii=False)},
+            {"role": "user", "content": "Rewrite the whole script and fix these problems:\n- " + "\n- ".join(faults)}]
+    raise SystemExit(f"no draft passed the checks after {ATTEMPTS} attempts")
+
+
+def main(request_file):
+    path = Path(request_file)
+    story_id = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-")
+    if not story_id:
+        raise SystemExit("give the request file a name made of letters or numbers")
+    if (ROOT / "story" / f"{story_id}.json").exists():
+        raise SystemExit(f"'{story_id}' is already a finished story; rename the request file")
+    out = ROOT / "samples" / f"{story_id}.json"
+    req = read_request(path)
+    stamp = hashlib.sha256(json.dumps(req, sort_keys=True).encode()).hexdigest()[:16]
+    if out.exists():
+        old = json.loads(out.read_text(encoding="utf-8"))
+        if "request" not in old:
+            raise SystemExit(f"{out.name} was written by hand; rename the request file")
+        if old["request"] == stamp:
+            print(f"{story_id}: request unchanged, keeping the current script")
+            return
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("GROQ_API_KEY is not set. Add it as a repository secret named GROQ_API_KEY.")
+    chosen = os.environ.get("GROQ_MODEL", "").strip()
+    draft, model = write(req, key, [chosen] if chosen else MODELS)
+    beats, seen = [], set()
+    for i, b in enumerate(draft["beats"], 1):
+        beat_id = re.sub(r"[^a-z0-9]+", "", b["id"].lower()) or f"beat{i}"
+        beat_id = f"{beat_id}{i}" if beat_id in seen else beat_id
+        seen.add(beat_id)
+        beats.append({"id": beat_id, "text": " ".join(b["text"].split())})
+    story = {"id": story_id, "title": draft["title"].strip(), "kind": req["type"], "request": stamp,
+             "writer": model, "voice": "am_liam", "pace": PACE, "beats": beats}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(story, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    note = "  CHECK EVERY FACT before using it." if req["type"] == "true" else ""
+    print(f"\n{story['title']}  ({model}){note}\n")
+    print("\n".join(b["text"] for b in beats))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
