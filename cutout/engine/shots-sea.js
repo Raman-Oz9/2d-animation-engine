@@ -236,12 +236,12 @@ function pin(c, lon, lat, label, a, dx, dy, z) {
   c.restore();
 }
 function shotMap(c, t, d, T) {
-  const sail = ease(seg(t, .55, d - .2)), at = route(SAILED, sail * .62), here = at[at.length - 1];
-  const out = ease2(seg(t, T.at('ten') - .5, d - .35));
-  // follow the ship, then pull out to show where she was bound
+  const sail = ease(seg(t, .35, d - .2)), at = route(SAILED, sail * .62), here = at[at.length - 1];
+  // one steady pull-back from New York until the whole passage shows; the port never leaves the frame
+  const out = ease(seg(t, .5, d - .45));
   const start = geo(-73.2, 40.2), wide = geo(-32.5, 40);
-  const z = Math.exp(lerp(Math.log(1.55), Math.log(.425), out));
-  const fx = lerp(lerp(start[0] + 60, here[0] + 40, ease(seg(t, .5, 2))), wide[0], out), fy = lerp(start[1] - 40, wide[1], out);
+  const z = Math.exp(lerp(Math.log(1.35), Math.log(.425), out));
+  const fx = lerp(start[0] + 60, wide[0], out), fy = lerp(start[1] - 40, wide[1], out);
   c.fillStyle = vgrad(c, 0, H, [[0, '#0c2334'], [.5, '#18405a'], [1, '#08192a']]); c.fillRect(0, 0, W, H);
   c.save(); c.translate(540, 960); c.scale(z, z); c.translate(-fx, -fy);
   c.save(); c.strokeStyle = 'rgba(150,200,214,.16)'; c.lineWidth = 2 / z;
@@ -257,9 +257,9 @@ function shotMap(c, t, d, T) {
   for (const [lon, lat, r] of [[-31.2, 39.5, 9], [-28.7, 38.55, 11], [-28.1, 38.68, 9], [-27.2, 38.72, 12], [-25.5, 37.78, 14], [-25.1, 36.97, 9]]) cel(c, circle(...geo(lon, lat), r), { base: '#cbb487', shade: '#8f7750', depth: 4, lw: 3 });
   const dashed = (pts, color, w, dash) => { c.save(); c.setLineDash(dash); c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.stroke(smooth(pts, false)); c.restore(); };
   // the rest of the planned passage, dotted
-  if (out > .02) { c.save(); c.globalAlpha = out; dashed([here, ...SAILED.map(p => geo(...p)).filter(p => p[0] > here[0] + 20), ...PLANNED.slice(1).map(p => geo(...p))], '#f3ede0', 6 / Math.sqrt(z), [4, 26]); c.restore(); }
+  if (out > .2) { c.save(); c.globalAlpha = ease(seg(out, .2, .75)); dashed([here, ...SAILED.map(p => geo(...p)).filter(p => p[0] > here[0] + 20), ...PLANNED.slice(1).map(p => geo(...p))], '#f3ede0', 6 / Math.sqrt(z), [4, 26]); c.restore(); }
   if (at.length > 1) { dashed(at, '#0a141c', 18 / Math.sqrt(z), []); dashed(at, '#ffc04d', 9 / Math.sqrt(z), []); }
-  pin(c, -74, 40.5, 'NEW YORK', Math.max(ease(seg(t, .15, .5)) * (1 - ease(seg(t, 1.2, 1.55))), ease(seg(out, .6, .9))), 70, 96, z);
+  pin(c, -74, 40.5, 'NEW YORK', ease(seg(t, .15, .45)), 70, 96, z);
   pin(c, 8.9, 44.4, 'GENOA', ease(seg(out, .5, .9)), -30, -42, z);
   shipMark(c, here[0], here[1] - 8, .95 / Math.pow(z, .62), t);
   c.restore();
@@ -308,9 +308,9 @@ function shotPeople(c, t, d, T) {
     cameo(c, 780, 580, 1.3, 'woman', pop(wife), hot(wife));
     cameo(c, 540, 850, .94, 'child', pop(girl), hot(girl));
     plate(c, 252, 808, 'Capt. Benjamin Briggs', pop(cap), 34); plate(c, 822, 808, 'Sarah Briggs', pop(wife), 34); plate(c, 540, 1016, 'Sophia, age 2', pop(girl));
-    for (let i = 0; i < 7; i++) { const x = i < 4 ? 165 + i * 250 : 290 + (i - 4) * 250, y = i < 4 ? 1178 : 1344; cameo(c, x, y, .53, 'crew', pop(crew + i * .07), hot(crew + i * .07) * .5, i); }
+    for (let i = 0; i < 7; i++) { const x = i < 4 ? 165 + i * 250 : 290 + (i - 4) * 250, y = i < 4 ? 1178 : 1344; cameo(c, x, y, .53, 'crew', pop(crew + i * .045), hot(crew + i * .045) * .5, i); }
   });
-  const n = [cap, wife, girl].filter(q => t >= q).length + Math.min(7, Math.max(0, Math.floor((t - crew) / .07 + 1)));
+  const n = [cap, wife, girl].filter(q => t >= q).length + Math.min(7, Math.max(0, Math.floor((t - crew) / .045 + 1)));
   caption2(c, seg(t, cap - .2, cap + .1), `${n} ABOARD`, '', 270, 130);
   dim(c, 540, 960, 700, 1450, .6);
 }

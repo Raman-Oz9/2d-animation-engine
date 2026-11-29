@@ -167,7 +167,7 @@ function shotClimb(c, t, d, T) {
   });
   layer(c, cam, 1.4, () => { rock(c, [[k.X - 900, k.Y + 900], [k.X - 640, k.Y + 140], [k.X - 480, k.Y + 330], [k.X - 300, k.Y + 900]], '#0e1b26', '#050c13', '#355264', 63); });
   rain(c, t, { n: 150, alpha: .24, wind: -.45 });
-  nameTag(c, t - .25, T.p.name, T.p.role, 300);
+  nameTag(c, t - .08, T.p.name, T.p.role, 300);
 }
 function nameTag(c, t, name, role, y) {
   if (t <= 0) return;
@@ -302,7 +302,7 @@ function shotGone(c, t, d, T) {
   const cam = camKeys(t, [[0, 540, 1130, 1.18], [gone, 540, 1060, 1.04], [d, 540, 1030, 1.0]]);
   const names = T.p.names, xs = [215, 545, 875], outs = ['moore', 'oilskin', 'shirt'];
   layer(c, cam, 1, () => { room(c, t); windowStorm(c, 110, 420, 290, 350, t); clock(c, 800, 590, 130, t); xs.forEach(x => chair(c, x, 1420, 0)); });
-  const state = xs.map((x, i) => ({ appear: ease(seg(t, .05 + i * .18, .4 + i * .18)), gone: seg(t, gone - .25 + i * .08, gone + .42 + i * .08) }));
+  const state = xs.map((x, i) => ({ appear: ease(seg(t, .05 + i * .18, .4 + i * .18)), gone: seg(t, gone - .3 + i * .07, gone + .3 + i * .07) }));
   const heads = [{ ly: .5, lx: .6, open: .85, rot: .05 }, { ly: .35, lx: -.3, open: blink(t + 1.3), rot: -.04 }, { ly: .1, lx: .7, smile: .5, open: blink(t + .6) }];
   xs.forEach((x, i) => seatedKeeper(c, cam, { x: x + [-34, -20, 40][i], outfit: outs[i], facing: i === 2 ? -1 : 1, lean: [.08, .03, .07][i], head: heads[i], alpha: state[i].appear * (1 - ease(seg(state[i].gone, .75, 1))), gone: state[i].gone }));
   layer(c, cam, 1, () => {
@@ -310,7 +310,7 @@ function shotGone(c, t, d, T) {
     for (const x of [90, 960]) cel(c, box(x, 1414, 44, 330, 8), { base: '#4f3421', shade: '#22140a', rim: '#d99555', light: [-.8, -.4], depth: 14 });
     for (const x of [250, 800]) { cel(c, oval(x, 1356, 92, 17), { base: '#c9c6b8', shade: '#77746a', light: [-.4, -.9], depth: 7, lw: 3 }); cel(c, box(x - 150, 1300, 52, 60, 10), { base: '#7a8f96', shade: '#3c4c53', light: [-.7, -.6], depth: 10, lw: 3 }); }
     oilLamp(c, 385, 1358, t, 1 - ease(seg(t, gone, gone + .5)) * .85);
-    xs.forEach((x, i) => motes(c, x, seg(t, gone - .15 + i * .08, gone + 1.1 + i * .08)));
+    xs.forEach((x, i) => motes(c, x, seg(t, gone - .2 + i * .07, gone + .8 + i * .07)));
     c.save(); c.textAlign = 'center'; c.font = '700 46px Crimson';
     xs.forEach((x, i) => { c.globalAlpha = state[i].appear; c.fillStyle = 'rgba(5,8,14,.9)'; c.fillRect([100, 405, 725][i], 825, 260, 72); c.fillStyle = t > gone + i * .1 ? '#ff8b6b' : '#f3ede0'; c.fillText(names[i], [230, 535, 855][i], 877); });
     c.restore();

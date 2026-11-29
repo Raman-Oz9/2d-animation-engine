@@ -4,6 +4,8 @@ to license: a soft ambient pad, sea, wind, rain and the effects each shot asks f
     python3 cutout/sound.py cutout/story/<id>.json cutout/audio/<id> shots.json mix.wav
 """
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 SR = 48000
+TARGET_LUFS = -14.2
 story = json.loads(Path(sys.argv[1]).read_text())
 audio_dir, info = Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text())
 out = Path(sys.argv[4])
@@ -251,6 +254,14 @@ fade = np.clip((DUR - T) / 1.4, 0, 1) * np.clip(T / .3, 0, 1)
 mix *= fade[:, None]
 mix = np.tanh(mix * 1.68) / 1.05
 out.parent.mkdir(parents=True, exist_ok=True)
-wavfile.write(out, SR, (np.clip(mix, -1, 1) * 32767).astype(np.int16))
+save = lambda x: wavfile.write(out, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+save(mix)
+# same loudness for every narrator and pace: measure the mix, then trim it to the target
+report = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out), "-af", "ebur128", "-f", "null", "-"],
+                        capture_output=True, text=True, check=True).stderr
+loudness = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report)[-1])
+gain = min(10 ** ((TARGET_LUFS - loudness) / 20), .75 / (np.max(np.abs(mix)) + 1e-9))
+mix *= gain
+save(mix)
 db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
-print(f"voice {db(voice_st[speech]):.1f} dB | ambient+nature under voice {db(bed[speech]):.1f} dB | effects {db(sfx):.1f} dB")
+print(f"loudness trim {20 * np.log10(gain):.1f} dB | voice {db(voice_st[speech]):.1f} dB | ambient+nature under voice {db(bed[speech]):.1f} dB | effects {db(sfx):.1f} dB")

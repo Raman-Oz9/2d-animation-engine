@@ -116,7 +116,7 @@
   ],
   [
    "climb",
-   "relief",
+   "Joseph-0.3",
    "climb",
    {
     "name": "JOSEPH MOORE",
@@ -125,7 +125,7 @@
   ],
   [
    "climb",
-   "alone-0.15",
+   "steps",
    "alone"
   ],
   [
@@ -155,12 +155,12 @@
   ],
   [
    "empty",
-   "gone+0.6",
+   "gone+0.55",
    "shock"
   ],
   [
    "coat",
-   null,
+   "Two+0.3",
    "hooks",
    "dip"
   ],

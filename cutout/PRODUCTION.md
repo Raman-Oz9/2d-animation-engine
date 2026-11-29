@@ -13,7 +13,7 @@ The earlier PixiJS proof (`index.html`, `app.js`) is left as it was. These films
 | shot library, lighthouse set | `engine/shots.js` |
 | shot library, ship set | `engine/shots-sea.js` |
 | timeline, transitions, captions, grade | `engine/film.js` |
-| soft ambient pad, sea/wind/rain, effects, mix | `sound.py` |
+| soft ambient pad, sea/wind/rain, effects, mix (every film trimmed to -14.2 LUFS) | `sound.py` |
 | 1080x1920 30 fps render (headless Chromium + ffmpeg) | `render.mjs` |
 
     id=flannan
