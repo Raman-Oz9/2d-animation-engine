@@ -42,7 +42,8 @@ const OUTFITS = {
   mate: { coat: ['#4a5a54', '#27332f'], legs: ['#3b332c', '#231d18'], boot: ['#1e1a18', '#0e0c0b'], cap: ['#2b2622', '#171412'], hair: ['#2f2620', '#181310'], scarf: ['#8a3b30', '#561f18'], style: 'peacoat', beard: 'full' },
   shirt: { coat: ['#cdd6d6', '#8394a0'], legs: ['#33323a', '#1f1e25'], boot: ['#241d1d', '#120e10'], cap: null, hair: ['#2c1f1a', '#17100d'], scarf: null, style: 'shirt', beard: 'moustache' }
 };
-const SKIN = ['#d39a76', '#a4664f'];
+const PALE = ['#d39a76', '#a4664f'];
+let SKIN = PALE; // set per figure from its outfit
 
 function boot(c, ankle, rot, o, look) {
   c.save(); c.translate(ankle[0], ankle[1]); c.rotate(rot);
@@ -78,7 +79,7 @@ function arm(c, sh, tgt, bend, o, look, dim, handKind, handAngle, held) {
   if (held) held(c, [k.end[0] + Math.cos(fa) * 20, k.end[1] + Math.sin(fa) * 20]);
   hand(c, wrist, ha, handKind, look);
   const cuffEnd = [wrist[0] - Math.cos(fa) * 6, wrist[1] - Math.sin(fa) * 6];
-  if (o.style === 'shirt') {
+  if (o.style === 'shirt' || o.style === 'tunic') {
     cel(c, limbPath(sh, k.mid, cuffEnd, 31, 20, 14), { base: SKIN[0], shade: SKIN[1], ...look, depth: 10 });
     const m = [lerp(k.mid[0], cuffEnd[0], .2), lerp(k.mid[1], cuffEnd[1], .2)];
     cel(c, limbPath(sh, [lerp(sh[0], k.mid[0], .75), lerp(sh[1], k.mid[1], .75)], m, 34, 25, 22), { base: dim ? o.coat[1] : o.coat[0], shade: o.coat[1], ...look, depth: 14 });
@@ -104,7 +105,7 @@ function head(c, o, e, look) {
   glow(c, 28, 20, 34, '190,70,50', 0.22, 'source-over');
   c.restore();
   // ear
-  cel(c, oval(-37, 4, 12, 19, -0.12), { base: '#c88a69', shade: SKIN[1], ...look, depth: 6, lw: 3.5 });
+  cel(c, oval(-37, 4, 12, 19, -0.12), { base: o.skin ? SKIN[0] : '#c88a69', shade: SKIN[1], ...look, depth: 6, lw: 3.5 });
   line(c, [[-37, -6], [-32, 2], [-39, 9], [-35, 14]], '#7d4636', 2.5);
   line(c, [[-29, -38], [-27, -14], [-30, -4]], o.hair[0], 10);
 
@@ -137,7 +138,7 @@ function head(c, o, e, look) {
     if (open > 0.12) {
       fill(c, p, '#efe6d8'); c.save(); c.clip(p);
       const ix = x + lx * w * 0.45 + 1, iy = y + ly * 4;
-      fill(c, circle(ix, iy, h * 0.82), '#3d5f6b'); fill(c, circle(ix, iy, h * 0.43 * pupil), '#0b0c10');
+      fill(c, circle(ix, iy, h * 0.82), o.eye || '#3d5f6b'); fill(c, circle(ix, iy, h * 0.43 * pupil), '#0b0c10');
       fill(c, circle(ix - 3, iy - 3, 2.4), '#ffffff', .95);
       fill(c, box(x - w, y - h * 2.4, w * 2, h * 1.7 + (1 - open) * 6), '#5a2a22', .18);
       c.restore();
@@ -149,6 +150,10 @@ function head(c, o, e, look) {
   };
   eye(0, -9, 14.5, 8.6);
   eye(37, -10, 9.5, 8.0);
+  if (o.woman) { // lashes at the outer corners and a fuller lip
+    for (const [x, y, k] of [[-15, -9, -1], [47, -11, 1]]) { line(c, [[x, y + 1], [x + k * 8, y - 5 * open]], '#1b0f0e', 3.4, 1, false); line(c, [[x + k, y - 3 * open], [x + k * 6, y - 11 * open]], '#1b0f0e', 2.6, 1, false); }
+    if (mouth <= .08) fill(c, smooth([[14, my + 3 - (e.smile || 0) * 3], [25, my + 2], [36, my + 2 - (e.smile || 0) * 3], [28, my + 10], [20, my + 10]]), '#8e3b34', .85);
+  }
   // nose
   const nose = smooth([[20, -14], [27, 2], [41, 17], [39, 26], [26, 27], [18, 21]], false);
   c.save(); c.strokeStyle = '#6e3a2c'; c.lineWidth = 3.4; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(nose); c.restore();
@@ -156,8 +161,8 @@ function head(c, o, e, look) {
   line(c, [[27, -2], [38, 15]], '#f0c09c', 3, .5, false);
   // brows: brow raises both, worry lifts the inner ends
   const by = -27 - brow * 9;
-  line(c, [[-19, by + 2 + worry * 5 - Math.min(0, brow) * -2], [-2, by - 4], [15, by - 1 - worry * 11 - Math.min(0, brow) * -9]], o.hair[1], 8.5);
-  line(c, [[28, by - 2 - worry * 11 - Math.min(0, brow) * -9], [40, by - 4], [51, by + 1 + worry * 3]], o.hair[1], 7);
+  line(c, [[-19, by + 2 + worry * 5 - Math.min(0, brow) * -2], [-2, by - 4], [15, by - 1 - worry * 11 - Math.min(0, brow) * -9]], o.hair[1], o.woman ? 5.5 : 8.5);
+  line(c, [[28, by - 2 - worry * 11 - Math.min(0, brow) * -9], [40, by - 4], [51, by + 1 + worry * 3]], o.hair[1], o.woman ? 4.5 : 7);
   if (worry > .3 || brow < -.3) { line(c, [[18, -40], [21, -31]], '#8a4b3b', 2.4, .75, false); line(c, [[25, -41], [24, -32]], '#8a4b3b', 2.4, .6, false); }
   if (brow > .3) { line(c, [[-14, -52], [8, -57], [30, -53]], '#8a4b3b', 2.2, .55); }
 
@@ -166,6 +171,14 @@ function head(c, o, e, look) {
   if (o.style === 'oilskin') {
     cel(c, smooth([[-52, -28], [-48, -62], [-14, -88], [26, -86], [48, -66], [52, -42], [8, -50], [-26, -38]]), { base: o.cap[0], shade: o.cap[1], ...look, depth: 15 });
     cel(c, smooth([[-80, -4], [-56, -34], [-12, -50], [34, -52], [72, -40], [74, -31], [30, -38], [-20, -34], [-50, -10], [-66, 20]]), { base: o.cap[0], shade: o.cap[1], ...look, depth: 8 });
+  } else if (o.wrap) {
+    cel(c, smooth([[-54, -14], [-64, -52], [-46, -90], [-6, -108], [36, -98], [58, -68], [52, -42, 1], [18, -54], [-18, -50], [-38, -26], [-40, 4]]), { base: o.wrap[0], shade: o.wrap[1], ...look, depth: 16 });
+    cel(c, smooth([[-44, -82], [-76, -104], [-74, -74], [-60, -52]]), { base: o.wrap[0], shade: o.wrap[1], ...look, depth: 8, lw: 3.5 });
+    line(c, [[-46, -60], [-4, -80], [48, -62]], o.wrap[1], 6, .9); line(c, [[-30, -88], [8, -96], [38, -84]], o.wrap[1], 4, .7);
+  } else if (o.straw) {
+    cel(c, smooth([[-46, -44], [-40, -82], [0, -96], [40, -84], [50, -48]]), { base: '#d6ae5c', shade: '#8f6c2c', ...look, depth: 14 });
+    cel(c, smooth([[-92, -34], [-52, -56], [0, -62], [56, -56], [94, -36], [50, -40], [0, -44], [-48, -38]]), { base: '#e2bd6c', shade: '#97742f', ...look, depth: 8 });
+    line(c, [[-44, -54], [0, -62], [47, -56]], '#7a3d24', 9);
   } else if (o.cap) {
     cel(c, smooth([[-52, -30], [-60, -58], [-34, -84], [12, -92], [50, -76], [58, -54], [44, -44, 1], [-4, -48], [-42, -32, 1]]), { base: o.cap[0], shade: o.cap[1], ...look, depth: 15 });
     cel(c, smooth([[2, -50, 1], [44, -52], [76, -40], [74, -33, 1], [40, -40], [4, -40, 1]]), { base: '#0e131f', ...look, lw: 4 });
@@ -178,16 +191,29 @@ function head(c, o, e, look) {
   c.restore();
 }
 
-function torsoPath(o, sway) {
+function torsoPath(o, sway, lean = 0) {
+  if (o.style === 'tunic') {
+    const hang = ([x, y, k]) => { const a = -lean * .85, cs = Math.cos(a), sn = Math.sin(a), ry = y + 366; return k === undefined ? [x * cs - ry * sn, -366 + x * sn + ry * cs] : [x * cs - ry * sn, -366 + x * sn + ry * cs, k]; };
+    return smooth([[-30, -612], [32, -612], [72, -578], [66, -490], [52, -412], ...[[70 + sway, -300], [86 + sway * 1.4, -176, 1], [4 + sway, -160], [-80 + sway * 1.4, -178, 1], [-64, -300]].map(hang), [-50, -412], [-66, -520], [-68, -578]]);
+  }
   if (o.style === 'shirt') return smooth([[-30, -612], [32, -612], [74, -580], [70, -500], [52, -420], [56, -352, 1], [-52, -352, 1], [-50, -430], [-70, -520], [-70, -578]]);
   const len = o.style === 'oilskin' ? 56 : 0;
   return smooth([[-32, -616], [34, -616], [80, -584], [76, -500], [62, -420], [76 + sway, -330], [88 + sway * 1.4, -268 + len, 1], [8 + sway, -254 + len], [-78 + sway * 1.4, -270 + len, 1], [-62, -350], [-58, -420], [-76, -515], [-76, -576]]);
 }
-function torso(c, o, look, sway) {
-  const p = torsoPath(o, sway);
+function torso(c, o, look, sway, lean) {
+  const p = torsoPath(o, sway, lean);
   cel(c, p, { base: o.coat[0], shade: o.coat[1], ...look, depth: 34 });
   c.save(); c.clip(p);
-  if (o.style === 'shirt') {
+  if (o.style === 'tunic') {
+    line(c, [[-56, -404], [58, -410]], '#140c0a', 34, 1, false); line(c, [[-56, -404], [58, -410]], o.sash, 24, 1, false);
+    line(c, [[28, -402], [44 + sway, -300], [36 + sway, -252]], o.sash, 15);
+    line(c, [[-22, -380], [-38 + sway, -186]], o.coat[1], 6, .85, false); line(c, [[34, -250], [48 + sway, -178]], o.coat[1], 6, .85, false);
+    line(c, [[-76 + sway, -196], [84 + sway, -194]], o.sash, 7, .8, false);
+  } else if (o.style === 'shirt' && o.skin) {
+    line(c, [[8, -600], [12, -350]], o.coat[1], 5);
+    line(c, [[-56, -356], [60, -356]], '#241610', 22, 1, false);
+    line(c, [[-46, -470], [-20, -452], [-4, -458]], o.coat[1], 4); line(c, [[34, -430], [50, -444], [60, -438]], o.coat[1], 4);
+  } else if (o.style === 'shirt') {
     line(c, [[8, -600], [12, -350]], '#6f808c', 4);
     for (let y = -560; y < -360; y += 48) fill(c, circle(18, y, 4.5), '#54616b');
     line(c, [[-38, -606], [-30, -480], [-20, -356]], '#3a2a22', 13);
@@ -209,9 +235,12 @@ function collar(c, o, look, flap, calm) {
     cel(c, smooth([[-34, -628], [8, -612], [44, -628], [48, -596], [24, -570], [10, -556], [-20, -588]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 11 });
     if (!calm) cel(c, smooth([[-24, -604], [-62 - flap * 30, -590 + flap * 8], [-112 - flap * 54, -574 - flap * 22], [-104 - flap * 54, -548 - flap * 22], [-58 - flap * 28, -562], [-18, -580]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 10 });
   }
-  if (o.style === 'shirt') {
-    cel(c, poly([[-30, -622], [6, -594], [-12, -578], [-40, -606]]), { base: '#dfe6e4', shade: '#8394a0', ...look, depth: 6, lw: 3 });
-    cel(c, poly([[36, -622], [6, -594], [26, -576], [48, -606]]), { base: '#dfe6e4', shade: '#8394a0', ...look, depth: 6, lw: 3 });
+  if (o.style === 'tunic') {
+    line(c, [[-34, -618], [6, -576], [42, -618]], '#140c0a', 19, 1, false); line(c, [[-34, -618], [6, -576], [42, -618]], o.sash, 11, 1, false);
+  } else if (o.style === 'shirt') {
+    const col = { base: o.skin ? o.coat[0] : '#dfe6e4', shade: o.skin ? o.coat[1] : '#8394a0' };
+    cel(c, poly([[-30, -622], [6, -594], [-12, -578], [-40, -606]]), { ...col, ...look, depth: 6, lw: 3 });
+    cel(c, poly([[36, -622], [6, -594], [26, -576], [48, -606]]), { ...col, ...look, depth: 6, lw: 3 });
   } else {
     cel(c, smooth([[-36, -632, 1], [-8, -604], [10, -560, 1], [-30, -552], [-68, -590, 1]]), { base: o.coat[0], shade: o.coat[1], ...look, depth: 10 });
     cel(c, smooth([[42, -632, 1], [24, -602], [18, -558, 1], [50, -566], [72, -594, 1]]), { base: o.coat[0], shade: o.coat[1], ...look, depth: 10 });
@@ -222,7 +251,10 @@ function collar(c, o, look, flap, calm) {
 //        bendF, bendB, head:{rot, ...expression}, handKindF, held, heldB}
 function puppet(c, x, y, s, pose, outfit = 'moore', look = {}, facing = 1) {
   const o = OUTFITS[outfit];
-  const p = Object.assign({ hip: [0, -389], lean: 0, footF: [34, -36, 0], footB: [-42, -40, 0], handF: [58, -306], handB: [-62, -312], head: {}, sway: 0, flap: 0 }, pose);
+  SKIN = o.skin || PALE;
+  // open: true three-quarter shoulders (near arm behind the chest, far arm ahead of it)
+  const turned = !!o.skin;
+  const p = Object.assign({ hip: [0, -389], lean: 0, footF: [34, -36, 0], footB: [-42, -40, 0], handF: turned ? [-50, -306] : [58, -306], handB: turned ? [70, -314] : [-62, -312], head: {}, sway: 0, flap: 0 }, pose);
   c.save(); c.translate(x, y); c.scale(s * facing, s);
   const lk = Object.assign({}, look);
   if (facing < 0 && lk.light) lk.light = [-lk.light[0], lk.light[1]];
@@ -233,7 +265,7 @@ function puppet(c, x, y, s, pose, outfit = 'moore', look = {}, facing = 1) {
   p.handF = [p.handF[0], p.handF[1] + breath * 1.4]; p.handB = [p.handB[0], p.handB[1] + breath * 1.4];
   // rotate an upper-body point around the pelvis
   const up = q => { const rx = q[0], ry = q[1] + 366, cs = Math.cos(p.lean), sn = Math.sin(p.lean); return [dx + rx * cs - ry * sn, -366 + dy + rx * sn + ry * cs]; };
-  const shF = up([22, -552 - breath * 2.2]), shB = up([-40, -560 - breath * 2.2]);
+  const shF = up([turned ? -34 : 22, -552 - breath * 2.2]), shB = up([turned ? 36 : -40, -560 - breath * 2.2]);
   arm(c, shB, p.handB, p.bendB || 1, o, lk, true, p.handKindB || 'fist', p.handAngleB, p.heldB);
   leg(c, [dx - 22, p.hip[1]], p.footB, p.footB[2] || 0, o, lk, true);
   leg(c, [dx + 24, p.hip[1] + 2], p.footF, p.footF[2] || 0, o, lk, false);
@@ -241,13 +273,13 @@ function puppet(c, x, y, s, pose, outfit = 'moore', look = {}, facing = 1) {
   cel(c, smooth([[dx - 48, hy - 36], [dx + 50, hy - 36], [dx + 56, hy + 2], [dx + 40, hy + 22], [dx + 2, hy + 18], [dx - 38, hy + 22], [dx - 52, hy]]), { base: o.legs[0], shade: o.legs[1], ...lk, depth: 16 });
   c.save(); c.translate(dx, -366 + dy); c.rotate(p.lean); c.translate(0, 366);
   cel(c, limbPath([4, -640], [6, -622], [8, -592], 27, 29, 33, 12), { base: SKIN[1], ...lk, lw: 4 });
-  torso(c, o, lk, p.sway);
+  torso(c, o, lk, p.sway, p.lean);
   c.restore();
   c.save(); c.translate(dx, -366 + dy); c.rotate(p.lean); c.translate(0, 366);
   c.save(); c.translate(8, -676 + (p.head.bob || 0)); c.rotate(p.head.rot || 0); c.scale(0.98, 0.98); head(c, o, p.head, lk); c.restore();
   collar(c, o, lk, p.flap, p.calm); // calm: indoors, no scarf tail in the wind
   c.restore();
-  if (!p.closeUp) arm(c, shF, p.handF, p.bendF || 1, o, lk, false, p.handKindF || 'fist', p.handAngleF, p.held);
+  if (!p.closeUp || turned) arm(c, shF, p.handF, p.bendF || 1, o, lk, false, p.handKindF || 'fist', p.handAngleF, p.held);
   c.restore();
 }
 // Level-ground walk cycle. Stance feet travel backwards at exactly body speed.

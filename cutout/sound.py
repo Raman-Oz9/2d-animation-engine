@@ -229,7 +229,38 @@ def scratch(length):
     return norm(filt(noise(len(t)), "bandpass", [2200, 6000])) * filt(gate.astype(float), "lowpass", 40)
 
 
-EFFECTS = {f.__name__: f for f in (thunder, hit, thud, whoosh, step, splash, wood, creak, crash, clunk, shimmer, rise, heart, wash, drip, scratch)}
+def pour(length):
+    """Seed running from a bag: a dense patter of tiny hard grains."""
+    n = int(length * SR)
+    x = np.zeros(n + 600)
+    tick = filt(noise(480), "highpass", 2600) * np.exp(-np.arange(480) / 70)
+    for i in rng.integers(0, max(1, n), int(length * 420)):
+        x[i:i + 480] += tick * rng.uniform(.2, 1)
+    return norm(x[:n]) * np.sin(np.pi * np.arange(n) / n) ** .5
+
+
+def crackle(length):
+    n = int(length * SR)
+    x = rms_to(filt(noise(n), "lowpass", 600), .03)
+    snap = filt(noise(900), "bandpass", [900, 4200]) * np.exp(-np.arange(900) / 90)
+    for i in rng.integers(0, max(1, n - 900), int(length * 14)):
+        x[i:i + 900] += snap * rng.uniform(.05, .6) ** 2 * 1.6
+    return norm(x) * np.sin(np.pi * np.arange(n) / n) ** .4
+
+
+def birds(length):
+    n = int(length * SR)
+    x = np.zeros(n)
+    for at in np.arange(.05, length - .3, .47):
+        t = np.arange(int(rng.uniform(.07, .13) * SR)) / SR
+        f = rng.uniform(2600, 3900) + rng.uniform(-9000, 9000) * t
+        chirp = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]) ** 2
+        i = int((at + rng.uniform(0, .15)) * SR)
+        x[i:i + len(chirp)] += chirp[: max(0, n - i)]
+    return norm(x)
+
+
+EFFECTS = {f.__name__: f for f in (pour, crackle, birds, thunder, hit, thud, whoosh, step, splash, wood, creak, crash, clunk, shimmer, rise, heart, wash, drip, scratch)}
 sfx = np.zeros((N, 2))
 for shot in info["shots"]:
     for name, at, gain, pan, length in shot["cues"]:

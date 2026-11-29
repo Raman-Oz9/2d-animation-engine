@@ -13,6 +13,7 @@ The earlier PixiJS proof (`index.html`, `app.js`) is left as it was. These films
 | environments | `engine/world.js` |
 | shot library, lighthouse set | `engine/shots.js` |
 | shot library, ship set | `engine/shots-sea.js` |
+| shot library, valley set (parables: villagers, crops, caravan, flood) | `engine/shots-valley.js` |
 | timeline, transitions, captions, grade | `engine/film.js` |
 | soft ambient pad, sea/wind/rain, effects, mix (every film trimmed to -14.2 LUFS) | `sound.py` |
 | 1080x1920 30 fps render (headless Chromium + ffmpeg) | `render.mjs` |
@@ -59,7 +60,12 @@ Never publish a test render.
   inventions, no invented log text. The portraits are generic period silhouettes, not
   likenesses. The people leaving in the boat = theory.
 
+## Valley set
+`story/seed.json` (One Bag of Seed) is an invented parable. Each family keeps one colour:
+first = rust, second = blue, third = gold. Valley outfits set `skin`, which also turns the
+rig to a true three-quarter view (near arm behind the chest); older outfits draw as before.
+
 ## Limits
 - Narrator-led films: no lip-sync.
-- Art exists for two sets. Automation covers narration, timing, sound, render and upload;
+- Art exists for three sets (lighthouse, ship, valley). Automation covers narration, timing, sound, render and upload;
   a new subject still needs its scenes drawn and checked.
