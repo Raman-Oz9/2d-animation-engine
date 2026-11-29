@@ -1,0 +1,59 @@
+{
+ "id": "one-bag-of-seed",
+ "title": "The Seed That Moves Ahead",
+ "kind": "story",
+ "request": "47ed0d022f800deb",
+ "writer": "openai/gpt-oss-120b",
+ "voice": "am_liam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.35,
+  "comma": 0.03,
+  "sentence": 0.12,
+  "beat": 0.2,
+  "lead": 0.12,
+  "tail": 1.9
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Why do patient people end up ahead? A single bag of seed explains."
+  },
+  {
+   "id": "reset",
+   "text": "A town clears a field at sunrise. No one owns anything yet."
+  },
+  {
+   "id": "setup",
+   "text": "The council gives each resident an identical sack of seed. They are told to plant and wait."
+  },
+  {
+   "id": "waste",
+   "text": "Group one tosses seeds into the wind. The grains scatter and never touch soil."
+  },
+  {
+   "id": "steady",
+   "text": "Group two digs shallow rows and plants a line. They water each day and harvest enough carrots for meals."
+  },
+  {
+   "id": "trader",
+   "text": "Group three watches the empty plots. They trade a few seeds for a simple hand‑spreader. The tool lets them sow uniformly across their plot."
+  },
+  {
+   "id": "turn",
+   "text": "‘Share the spreader, and each keeps a handful,’ they say."
+  },
+  {
+   "id": "weeks",
+   "text": "In the first week the spreader plants hundreds of seeds for group three. Their sprouts push up while the other fields stay bare."
+  },
+  {
+   "id": "months",
+   "text": "By month two group three’s garden covers half the town. Group two gathers only enough carrots for its families, and group one still watches dust."
+  },
+  {
+   "id": "landing",
+   "text": "Patient people end up ahead because they used the spreader and let time work. The first group remains empty. The second stays steady. The third controls most of the harvest."
+  }
+ ]
+}
