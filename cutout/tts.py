@@ -4,7 +4,7 @@ Each sentence is synthesised whole, so intonation stays natural. Pauses are then
 opened at punctuation and at "[seconds]" markers by inserting silence at the
 quietest point between two words. Writes <out>/voice.wav and <out>/timing.json.
 pace.rate is the target delivery in syllables per second, pauses included; the
-speaking speed is adjusted until the take lands on it. An unchanged script keeps its take: delete <out>/source.sha to record it again.
+speaking speed is adjusted until the take lands on it, up to MAX_SPEED. An unchanged script keeps its take: delete <out>/source.sha to record it again.
 
     python cutout/tts.py cutout/story/flannan.json cutout/audio/flannan
 """
@@ -18,6 +18,8 @@ import numpy as np
 
 SR = 24000
 MARK = re.compile(r"\[([0-9.]+)\]")
+MAX_SPEED = 1.18  # Kokoro starts to smear word endings when pushed much faster
+QUIET = 0.015     # RMS below which a take can be cut without chopping a sound
 
 
 def fade(x, n=int(SR * 0.012)):
@@ -89,6 +91,8 @@ def open_pauses(audio, words, pauses):
         if hi - lo < 240:
             hi = min(len(audio), lo + 480)
         power = np.convolve(audio[lo:hi] ** 2, np.ones(240) / 240, "same")
+        if np.sqrt(max(0.0, float(power.min()))) > QUIET:
+            continue  # the words run together here: keep the natural delivery
         cuts.append((lo + int(np.argmin(power)), i, length))
     parts, last = [], 0
     for at, _, length in cuts:
@@ -173,7 +177,7 @@ def main(story_file, out_dir):
     from kokoro import KPipeline
 
     pipe = KPipeline(lang_code="b" if voice.startswith("b") else "a")
-    speed, target = pace["speed"], pace.get("rate")
+    speed, target = min(pace["speed"], MAX_SPEED), pace.get("rate")
     count = sum(syllables(w) for beat in story["beats"] for w in MARK.sub("", beat["text"]).replace("-", " ").split())
     best = None
     for _ in range(5 if target else 1):
@@ -188,7 +192,7 @@ def main(story_file, out_dir):
             break
         # only the spoken part stretches with speed; the inserted silence does not
         speech, wanted = span - inserted, max(1.0, count / target - inserted)
-        nudged = min(1.5, max(0.8, speed * speech / wanted))
+        nudged = min(MAX_SPEED, max(0.8, speed * speech / wanted))
         if abs(nudged - speed) < 0.005:
             break
         speed = nudged
