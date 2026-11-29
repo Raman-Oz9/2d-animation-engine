@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 URL = "https://api.groq.com/openai/v1/chat/completions"
 # first that answers wins; override with GROQ_MODEL when Groq renames or retires one
-MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 PACE = {"speed": 1.2, "rate": 4.35, "comma": 0.03, "sentence": 0.12, "beat": 0.2, "lead": 0.12, "tail": 1.9}
 # signature lines of the owner's reference video: borrow the rhythm, never the sentences
 BORROWED = ["chicken explains", "and just like that", "everyone is poor. everyone is hungry",
