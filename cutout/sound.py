@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 SR = 48000
@@ -62,6 +63,30 @@ def place(buf, x, at, gain=1.0, pan=0.0):
         return
     buf[i:j, 0] += x[: j - i] * gain * min(1, 1 - pan)
     buf[i:j, 1] += x[: j - i] * gain * min(1, 1 + pan)
+
+
+def smooth_gain(want, attack, release):
+    """Follow a wanted gain curve without ever bending the waveform itself: drop
+    ahead of a peak, recover slowly after it."""
+    look = int(attack * SR)
+    floor = minimum_filter1d(want, 2 * look + 1)
+    up = 1 - np.exp(-1 / (release * SR))
+    g, held = np.empty_like(floor), 1.0
+    for i, v in enumerate(floor.tolist()):
+        held = v if v < held else held + (v - held) * up
+        g[i] = held
+    return uniform_filter1d(g, look)
+
+
+def compress(x, threshold, ratio):
+    level = np.sqrt(uniform_filter1d(x ** 2, int(.012 * SR)) + 1e-12)
+    want = np.minimum(1, (level / threshold) ** (1 / ratio - 1))
+    return x * smooth_gain(want, .006, .16)
+
+
+def limit(stereo, ceiling):
+    peak = np.max(np.abs(stereo), axis=1)
+    return stereo * smooth_gain(np.minimum(1, ceiling / (peak + 1e-12)), .004, .09)[:, None]
 
 
 def hz(midi):
@@ -275,7 +300,7 @@ voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
 env = filt(np.abs(voice), "lowpass", 5, 1)
 speech = env > .01
 voice *= .13 / (np.sqrt(np.mean(voice[speech] ** 2)) + 1e-9)
-voice = np.tanh(voice * 1.5) / 1.5
+voice = compress(voice, .17, 2.2)  # level control only: no clipping or saturation on the narrator
 voice_st = np.stack([voice, voice], 1)  # dry and centred: no room or echo on the narrator
 env = np.clip(filt(np.abs(voice), "lowpass", 2.2, 1), 0, None)
 duck = 1 - .32 * np.clip(env / (np.percentile(env, 75) + 1e-9), 0, 1)
@@ -283,16 +308,21 @@ bed = (music + nature) * duck[:, None]
 mix = bed + sfx * (.65 + .35 * duck[:, None]) + voice_st
 fade = np.clip((DUR - T) / 1.4, 0, 1) * np.clip(T / .3, 0, 1)
 mix *= fade[:, None]
-mix = np.tanh(mix * 1.68) / 1.05
 out.parent.mkdir(parents=True, exist_ok=True)
 save = lambda x: wavfile.write(out, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
-save(mix)
-# same loudness for every narrator and pace: measure the mix, then trim it to the target
-report = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out), "-af", "ebur128", "-f", "null", "-"],
-                        capture_output=True, text=True, check=True).stderr
-loudness = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report)[-1])
-gain = min(10 ** ((TARGET_LUFS - loudness) / 20), .75 / (np.max(np.abs(mix)) + 1e-9))
-mix *= gain
-save(mix)
+# same loudness for every narrator and pace: limit the peaks, measure, and correct the level
+CEILING = .76  # leaves headroom for the AAC encoder
+gain = 1.6
+for _ in range(4):
+    final = limit(mix * gain, CEILING)
+    save(final)
+    report = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out), "-af", "ebur128", "-f", "null", "-"],
+                            capture_output=True, text=True, check=True).stderr
+    loudness = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report)[-1])
+    if abs(TARGET_LUFS - loudness) < .15:
+        break
+    gain *= 10 ** ((TARGET_LUFS - loudness) / 20)
+reduced = 20 * np.log10(np.max(np.abs(final), axis=1) / (np.max(np.abs(mix * gain), axis=1) + 1e-9) + 1e-9)
+print(f"loudness {loudness} LUFS | peaks held back more than 3 dB on {100 * np.mean(reduced[speech] < -3):.2f}% of speech")
 db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
-print(f"loudness trim {20 * np.log10(gain):.1f} dB | voice {db(voice_st[speech]):.1f} dB | ambient+nature under voice {db(bed[speech]):.1f} dB | effects {db(sfx):.1f} dB")
+print(f"voice {db(voice_st[speech]):.1f} dB | ambient+nature under voice {db(bed[speech]):.1f} dB | effects {db(sfx):.1f} dB")

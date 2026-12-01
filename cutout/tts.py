@@ -20,8 +20,8 @@ SR = 24000
 MARK = re.compile(r"\[([0-9.]+)\]")
 # "[Word](/phonemes/)" fixes a pronunciation; only the word counts as script text
 SAY = re.compile(r"\[([^\]]*)\]\(/[^)]*/\)")
-MAX_SPEED = 1.18  # Kokoro starts to smear word endings when pushed much faster
-QUIET = 0.015     # RMS below which a take can be cut without chopping a sound
+MAX_SPEED = 1.08  # faster than this and Kokoro smears the ends of words
+QUIET = 0.008     # RMS below which a take can be cut without chopping a sound
 
 
 def fade(x, n=int(SR * 0.012)):
@@ -74,12 +74,15 @@ def synth(pipe, text, voice, speed):
         chunks.append(wav)
         offset += len(wav) / SR
     audio = np.concatenate(chunks)
-    loud = np.nonzero(np.abs(audio) > 0.008)[0]
-    a, b = max(0, loud[0] - int(SR * .03)), min(len(audio), loud[-1] + int(SR * .12))
+    loud = np.nonzero(np.abs(audio) > 0.004)[0]
+    a, b = max(0, loud[0] - int(SR * .03)), min(len(audio), loud[-1] + int(SR * .18))
     for w in words:
         w["s"] -= a / SR
         w["e"] -= a / SR
-    return fade(audio[a:b]), words
+    take = fade(audio[a:b])
+    n = min(len(take), int(SR * .07))  # let the last sound die away softly
+    take[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2
+    return take, words
 
 
 def open_pauses(audio, words, pauses):
