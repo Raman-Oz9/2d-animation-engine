@@ -265,7 +265,7 @@
   ],
   [
    "twist",
-   "The",
+   "The#3",
    "mBorrow",
    "dissolve"
   ],
@@ -282,7 +282,7 @@
   ],
   [
    "map",
-   "A",
+   "A#2",
    "mMap",
    "dissolve"
   ],
@@ -290,7 +290,12 @@
    "end",
    null,
    "mFinale",
-   "dip"
+   {
+    "line1": "WOULD YOU",
+    "line2": "SPEND OR KEEP?",
+    "after": "Would"
+   },
+   "dissolve"
   ]
  ]
 }
