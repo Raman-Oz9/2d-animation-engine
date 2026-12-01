@@ -18,6 +18,8 @@ import numpy as np
 
 SR = 24000
 MARK = re.compile(r"\[([0-9.]+)\]")
+# "[Word](/phonemes/)" fixes a pronunciation; only the word counts as script text
+SAY = re.compile(r"\[([^\]]*)\]\(/[^)]*/\)")
 MAX_SPEED = 1.18  # Kokoro starts to smear word endings when pushed much faster
 QUIET = 0.015     # RMS below which a take can be cut without chopping a sound
 
@@ -178,7 +180,7 @@ def main(story_file, out_dir):
 
     pipe = KPipeline(lang_code="b" if voice.startswith("b") else "a")
     speed, target = min(pace["speed"], MAX_SPEED), pace.get("rate")
-    count = sum(syllables(w) for beat in story["beats"] for w in MARK.sub("", beat["text"]).replace("-", " ").split())
+    count = sum(syllables(w) for beat in story["beats"] for w in SAY.sub(r"\1", MARK.sub("", beat["text"])).replace("-", " ").split())
     best = None
     for _ in range(5 if target else 1):
         audio, beats, clock, inserted = perform(pipe, story, speed)
