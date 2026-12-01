@@ -260,3 +260,69 @@ function steamer(c, x, y, s, rot, t) {
   glow(c, -40, -80, 190, '255,180,90', .2);
   c.restore();
 }
+// ---- atmosphere ------------------------------------------------------------
+// slow shafts of light turning around a low sun
+function sunRays(c, t, x, y, rgb = '255,214,150', a = .075) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y);
+  const g = c.createRadialGradient(0, 0, 40, 0, 0, 1250); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g;
+  for (let i = 0; i < 11; i++) {
+    const at = i / 11 * TAU + t * .045 + hash(i) * .3, w = .05 + hash(i + 4) * .09;
+    c.globalAlpha = .45 + .55 * noise(t * .7 + i * 5);
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 1250, at, at + w); c.fill();
+  }
+  c.restore();
+}
+// banks of mist sliding past at height y
+function fogBank(c, t, y, rgb = '214,224,222', a = .2, speed = 26) {
+  for (let i = 0; i < 9; i++) {
+    const x = ((hash(i + 7) * 2600 + t * speed * (.6 + hash(i))) % 2600) - 760, yy = y + (hash(i + 3) - .5) * 150, r = 300 + hash(i + 5) * 260;
+    c.save(); c.translate(x, yy); c.scale(1, .22);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+  }
+}
+// out-of-focus motes drifting close to the lens
+function lensMotes(c, t, rgb = '255,206,130', n = 16, a = .5) {
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const z = .4 + hash(i + 11) * .6;
+    const x = ((hash(i) * 1300 + Math.sin(t * .8 + i) * 46 + t * 18 * z) % 1300) - 110;
+    const y = 1960 - ((hash(i + 3) * 2000 + t * 44 * z) % 2000);
+    const r = 4 + z * z * 20, g = c.createRadialGradient(x, y, 0, x, y, r);
+    const k = a * (.35 + .65 * noise(t * 1.6 + i * 7)) * (1.15 - z * .6);
+    g.addColorStop(0, `rgba(${rgb},${k})`); g.addColorStop(.7, `rgba(${rgb},${k * .5})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  c.restore();
+}
+// dark, soft shapes framing the shot from just in front of the lens
+function frameSprite(kind, color) {
+  if (kind === 'bough') return painted('bough' + color, -80, -60, 620, 560, .5, g => {
+    g.strokeStyle = color; g.fillStyle = color; g.lineCap = 'round';
+    for (const [len, ang, lw] of [[500, .5, 22], [400, .95, 15], [330, .1, 13]]) {
+      const ex = Math.cos(ang) * len, ey = Math.sin(ang) * len;
+      g.lineWidth = lw; g.beginPath(); g.moveTo(-60, -40); g.quadraticCurveTo(ex * .5, ey * .35, ex, ey); g.stroke();
+      for (let i = 1; i < 24; i++) {
+        const u = i / 24, x = lerp(-60, ex, u), y = (1 - u) * (1 - u) * -40 + 2 * u * (1 - u) * ey * .35 + u * u * ey, k = 92 * (1 - u * .55);
+        for (const side of [-1, 1]) { const na = ang + side * (1.05 + hash(i * side + len) * .35); g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(na) * k, y + Math.sin(na) * k + 16); g.stroke(); }
+      }
+    }
+  });
+  return painted('tuft' + color, -330, -330, 660, 390, .5, g => {
+    g.fillStyle = color;
+    for (let i = 0; i < 46; i++) {
+      const x = (hash(i + 2) - .5) * 440, h = 110 + hash(i + 9) * 200 * (1 - Math.abs(x) / 330), lean = x * .55 + (hash(i + 5) - .5) * 90;
+      g.beginPath(); g.moveTo(x - 13, 50); g.quadraticCurveTo(x + lean * .25, -h * .6, x + lean, -h); g.quadraticCurveTo(x + lean * .4, -h * .45, x + 13, 50); g.fill();
+    }
+  });
+}
+// o.top / o.bottom pick what frames the shot; it slides faster than the scene (parallax)
+function foreground(c, cam, t, o = {}) {
+  const color = o.color || '#060b0a', k = 1.02 + Math.max(0, cam.z - 1) * .8;
+  c.save(); c.translate(540 - (cam.x - 540) * cam.z * .42, 960 - clamp((cam.y - 1050) * cam.z * .16, -70, 70)); c.scale(k, k); c.translate(-540, -960);
+  c.filter = `blur(${2.5 * SCALE}px)`;
+  const put = (kind, x, y, s, flip, ph) => { c.save(); c.translate(x, y); c.scale(s * flip, s); c.rotate(Math.sin(t * 1.15 + ph) * .028); frameSprite(kind, color)(c); c.restore(); };
+  if (o.top) { put('bough', -70, -20, 1.0, 1, 0); put('bough', 1150, -90, .85, -1, 2); }
+  if (o.bottom) { put('tuft', 20, 1930, 1.05, 1, 1); put('tuft', 1085, 1960, .95, -1, 3.4); }
+  c.restore();
+}

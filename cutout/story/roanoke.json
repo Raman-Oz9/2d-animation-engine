@@ -136,7 +136,8 @@
   [
    "land",
    "in#2",
-   "roMap"
+   "roMap",
+   "push"
   ],
   [
    "baby",
@@ -159,7 +160,8 @@
   [
    "code",
    "If",
-   "roCarve"
+   "roCarve",
+   "push"
   ],
   [
    "code",
@@ -171,7 +173,7 @@
    "war",
    null,
    "roArmada",
-   "dip"
+   "whip"
   ],
   [
    "war",
@@ -188,7 +190,8 @@
   [
    "return",
    "His",
-   "roTrumpet"
+   "roTrumpet",
+   "whip"
   ],
   [
    "return",
@@ -217,7 +220,8 @@
   [
    "cro",
    "C",
-   "roLetters"
+   "roLetters",
+   "push"
   ],
   [
    "word",
@@ -228,7 +232,8 @@
   [
    "word",
    "Croatoan",
-   "roWord"
+   "roWord",
+   "push"
   ],
   [
    "word",
@@ -240,7 +245,7 @@
    "hope",
    null,
    "roIsland",
-   "dip"
+   "whip"
   ],
   [
    "hope",
@@ -252,7 +257,7 @@
    "storm",
    null,
    "roStorm",
-   "dip"
+   "whip"
   ],
   [
    "storm",
@@ -264,12 +269,13 @@
    "today",
    null,
    "roTheory",
-   "dip"
+   "dissolve"
   ],
   [
    "today",
    "It",
-   "roUnproven"
+   "roUnproven",
+   "push"
   ],
   [
    "end",

@@ -50,7 +50,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -74,7 +74,7 @@ jobs:
           mkdir -p out
           node cutout/render.mjs info out/shots.json
           python cutout/sound.py "cutout/story/$STORY.json" "cutout/audio/$STORY" out/shots.json out/mix.wav
-      - name: Render 1080x1920 video
+      - name: Render 1440x2560 video
         run: node cutout/render.mjs film "out/afterlight_$STORY.mp4" out/mix.wav
       - name: Check the file
         run: |

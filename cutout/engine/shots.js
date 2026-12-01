@@ -37,7 +37,7 @@ function seascape(c, cam, t, o) {
 
 function titleCard(c, t, title, subtitle) {
   const a = lerp(.82, 1, ease(seg(t, 0, .45)));
-  c.save(); c.textAlign = 'center'; c.globalAlpha = ease(seg(a, .4, 1)); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 24;
+  c.save(); c.textAlign = 'center'; c.globalAlpha = ease(seg(a, .4, 1)); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 24 * SCALE;
   c.fillStyle = '#f3ede0'; c.font = '148px Anton';
   const fit = Math.min(1, 980 / c.measureText(title).width);
   c.save(); c.translate(540, 268 - (1 - a) * 40); c.scale(fit, fit); c.fillText(title, 0, 0); c.restore();
@@ -95,7 +95,7 @@ function shotStorm(c, t, d) {
 function bigStamp(c, t, big, small, y = 330) {
   const a = easeOut(seg(t, .12, .5));
   c.save(); c.textAlign = 'center'; c.globalAlpha = a; c.translate(540, y); c.scale(lerp(1.25, 1, a), lerp(1.25, 1, a));
-  c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 28;
+  c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 28 * SCALE;
   c.fillStyle = '#ffc04d'; c.font = '190px Anton'; c.fillText(big, 0, 0);
   c.fillStyle = '#f3ede0'; c.font = '78px Anton'; c.fillText(small, 0, 104);
   c.restore();
@@ -269,9 +269,9 @@ function chair(c, x, y, tilt) {
 let ghostLayer = null;
 function seatedKeeper(c, cam, o) {
   if (o.alpha <= .01) return;
-  if (!ghostLayer) ghostLayer = new OffscreenCanvas(W, H);
+  if (!ghostLayer) ghostLayer = sheet();
   const g = ghostLayer.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.globalCompositeOperation = 'source-over';
   layer(g, cam, 1, () => {
     g.save(); g.clip(box(o.x - 300, 300, 600, 1060));
     const s = .84, y = 1660, hand = (hx, hy) => [hx, (hy - y) / s];
@@ -418,7 +418,7 @@ function shotRock(c, t, d, T) {
     puppet(c, 170, 1500, .8, { lean: .22, handF: [150, -400], handKindF: 'open', head: { worry: .7, brow: .4, lx: .9, ly: .3, open: blink(t) }, flap: .6 + noise(t * 6) * .4 }, 'moore', COLD);
   });
   const a = easeOut(seg(t, .55, .95));
-  c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 24;
+  c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 24 * SCALE;
   c.translate(540, 330); c.scale(lerp(1.3, 1, a), lerp(1.3, 1, a)); c.fillStyle = '#ffc04d'; c.font = '176px Anton'; c.fillText(T.p.big, 0, 0); c.fillStyle = '#f3ede0'; c.font = '700 54px Crimson'; c.fillText(T.p.small, 0, 80); c.restore();
   rain(c, t, { n: 110, alpha: .2, wind: -.5 });
 }
@@ -547,7 +547,7 @@ function shotRun(c, t, d, T) {
 function endCard(c, t, d, T) {
   const q = T.at(T.p.after), a = easeOut(seg(t, q, q + .5));
   if (a > 0) {
-    c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 28;
+    c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 28 * SCALE;
     c.translate(540, 1500); c.scale(lerp(1.15, 1, a), lerp(1.15, 1, a));
     c.fillStyle = '#f3ede0'; c.font = '104px Anton'; c.fillText(T.p.line1, 0, 0);
     c.fillStyle = '#ffc04d'; c.font = '150px Anton'; c.fillText(T.p.line2, 0, 160);

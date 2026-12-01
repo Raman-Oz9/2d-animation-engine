@@ -1,6 +1,9 @@
 // Core drawing kit: math, easing, seeded noise, cel-shaded shapes, camera layers.
 'use strict';
 const W = 1080, H = 1920, TAU = Math.PI * 2;
+// output pixels per drawing unit: all art is vector, so higher is simply sharper
+const SCALE = +new URLSearchParams(location.search).get('scale') || 1;
+const sheet = (res = 1) => new OffscreenCanvas(Math.round(W * SCALE * res), Math.round(H * SCALE * res));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const ease = u => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -79,7 +82,7 @@ function layer(c, cam, depth, fn) {
 }
 // Keyframed camera: keys [[time, x, y, zoom, roll], ...]. A monotone spline keeps the
 // camera gliding through intermediate keys, and a faint operator drift keeps it alive.
-let FILM_T = 0;
+let FILM_T = 0, SHOT = { u: 0, dir: 1 }; // progress through the shot on screen, and which way it glides
 function camKeys(t, keys, e) {
   const n = keys.length;
   let i = 0; while (i < n - 2 && t >= keys[i + 1][0]) i++;
@@ -97,19 +100,33 @@ function camKeys(t, keys, e) {
     const u2 = u * u, u3 = u2 * u;
     return (2 * u3 - 3 * u2 + 1) * val(i, j) + (u3 - 2 * u2 + u) * h * tangent(i, j) + (-2 * u3 + 3 * u2) * val(i + 1, j) + (u3 - u2) * h * tangent(i + 1, j);
   };
-  const z = Math.exp(v(3));
+  const z = Math.exp(v(3)), g = SHOT.u - .5;
+  // the camera never parks: a slow truck, push and bank carry on under the keyed move,
+  // which also slides the depth layers against each other
   return {
-    x: v(1) + (noise(FILM_T * .55 + 3) - .5) * 9 / z, y: v(2) + (noise(FILM_T * .47 + 41) - .5) * 9 / z,
-    z: z * (1 + (noise(FILM_T * .31 + 7) - .5) * .006), r: v(4) + (noise(FILM_T * .4 + 19) - .5) * .004
+    x: v(1) + (SHOT.dir * 40 * g + (noise(FILM_T * .55 + 3) - .5) * 9) / z, y: v(2) + (-12 * g + (noise(FILM_T * .47 + 41) - .5) * 9) / z,
+    z: z * (1 + .032 * SHOT.u + (noise(FILM_T * .31 + 7) - .5) * .006), r: v(4) + SHOT.dir * .007 * g + (noise(FILM_T * .4 + 19) - .5) * .004
   };
+}
+// a depth layer that is out of focus: painted small on its own sheet, then softened.
+// fn draws on the context it is given.
+const softSheets = new Map();
+function softLayer(c, cam, depth, blur, fn, res = .5) {
+  let cv = softSheets.get(res); if (!cv) softSheets.set(res, cv = sheet(res));
+  const g = cv.getContext('2d'), m = c.getTransform();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(m.a * res, m.b * res, m.c * res, m.d * res, m.e * res, m.f * res);
+  layer(g, cam, depth, () => fn(g));
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = `blur(${blur * SCALE}px)`; c.drawImage(cv, 0, 0, W * SCALE, H * SCALE); c.restore();
 }
 const cache = new Map();
 // Pre-painted static art, drawn once into an offscreen canvas.
 function painted(key, x, y, w, h, scale, fn) {
   let cv = cache.get(key);
   if (!cv) {
-    cv = new OffscreenCanvas(Math.ceil(w * scale), Math.ceil(h * scale));
-    const g = cv.getContext('2d'); g.scale(scale, scale); g.translate(-x, -y); fn(g); cache.set(key, cv);
+    const k = scale * SCALE;
+    cv = new OffscreenCanvas(Math.ceil(w * k), Math.ceil(h * k));
+    const g = cv.getContext('2d'); g.scale(k, k); g.translate(-x, -y); fn(g); cache.set(key, cv);
   }
   return c => c.drawImage(cv, x, y, w, h);
 }

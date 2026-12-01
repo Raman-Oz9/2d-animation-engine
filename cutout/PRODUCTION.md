@@ -97,6 +97,14 @@ voyage pages) for 118 people, Virginia Dare, the dates, the Armada delay and the
 happened to the settlers is not proven, and the film says so. The map is original art; the village
 scene is labelled as theory; no figure is a likeness.
 
+## Camera and finish
+- Output is 1440x2560 (`SCALE=1` renders 1080x1920).
+- Every shot keeps gliding under its keyed camera move; hard cuts settle with a small punch-in, and
+  `hit`, `crash`, `thunder` and `thud` cues of gain .18 or more jolt the camera.
+- Shot transitions: `dissolve`, `dip`, `push` (zoom through) and `whip` (smeared pan).
+- Depth: `softLayer` for out-of-focus layers, `foreground` framing, `fogBank`, `lensMotes`, `sunRays`.
+- The narrator is only ever compressed and limited, never saturated.
+
 ## Limits
 - Narrator-led films: no lip-sync.
 - Art exists for five sets (lighthouse, ship, valley, gold, Roanoke). Automation covers narration, timing, sound, render and upload;

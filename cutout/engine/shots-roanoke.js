@@ -23,6 +23,7 @@ const RO = {
   night: { sky: ['#02061a', '#0c1c40', '#27466a'], sea: ['#163456', '#06121f'], sand: ['#33343e', '#14151c'], pine: ['#0c1a20', '#040b0f'], far: ['#14263c', '#0a1526'], look: { light: [-.4, -.9], rim: '#a8caff', rimW: 5, drop: 8 } },
   grey: { sky: ['#3d4854', '#76828a', '#b9bdb4'], sea: ['#4c6068', '#223038'], sand: ['#8f8466', '#574d38'], pine: ['#33463a', '#1c2a22'], far: ['#5c6c6c', '#3c4a4c'], look: { light: [-.3, -1], rim: '#e4e8dc', rimW: 5, drop: 8 } }
 };
+const MIST = { dawn: '255,196,170', day: '230,240,235', dusk: '214,140,140', night: '110,140,190', grey: '214,222,216' };
 const FIRELIT = { light: [.2, -.9], rim: '#ffb464', rimW: 7, drop: 10 };
 
 // ---- scenery ----------------------------------------------------------------
@@ -43,9 +44,9 @@ function roTreeLine(c, t, y, s, n, cols, light, seed, x0 = -500, x1 = 1580) {
 function roSky(c, t, cam, m, o) {
   const hz = o.hz || 1000;
   layer(c, cam, .05, () => { c.fillStyle = vgrad(c, -300, hz + 80, [[0, m.sky[0]], [.6, m.sky[1]], [1, m.sky[2]]]); c.fillRect(-1400, -1200, 3900, 4400); if (o.stars) stars(c, t, o.stars); });
-  if (o.sun) layer(c, cam, .1, () => sunDisc(c, o.sun[0], o.sun[1], o.sun[2]));
-  if (o.moon) layer(c, cam, .1, () => moon(c, o.moon[0], o.moon[1], o.moon[2]));
+  if (o.sun) layer(c, cam, .1, () => { sunRays(c, t, o.sun[0], o.sun[1]); sunDisc(c, o.sun[0], o.sun[1], o.sun[2]); });
   layer(c, cam, .16, () => clouds(c, t, { y: 60, h: 560, n: o.cloudN || 7, color: o.cloud || '255,214,190', key: 'ro' + (o.mood || 'day'), alpha: o.cloudA || .55, speed: 14 }));
+  if (o.moon) layer(c, cam, .1, () => moon(c, o.moon[0], o.moon[1], o.moon[2])); // in front of the clouds, so it stays bright
 }
 // beach: sea to the horizon, then sand where the people stand
 function roBeach(c, cam, t, o, draw, afloat) {
@@ -64,19 +65,24 @@ function roBeach(c, cam, t, o, draw, afloat) {
     for (let i = 0; i < 36; i++) fill(c, oval(-500 + hash(i + 3) * 2100, shore + 120 + hash(i + 13) * 800, 5 + hash(i) * 10, 4), m.sand[1], .8);
     if (draw) draw(m);
   });
+  if (draw && o.frame !== false) { foreground(c, cam, t, { bottom: true, color: o.mood === 'dusk' ? '#140c0c' : '#1c2014' }); lensMotes(c, t, '255,226,170', 12, .34); }
 }
 // a clearing ringed by pines
 function roClearing(c, cam, t, o, draw) {
   const m = RO[o.mood || 'day'], hz = o.hz || 1060;
   roSky(c, t, cam, m, o);
-  layer(c, cam, .3, () => { roTreeLine(c, t, hz - 60, .62, 15, m.far, m.look.light, 4); });
-  layer(c, cam, .55, () => { c.fillStyle = m.pine[1]; c.fillRect(-1200, hz - 60, 3500, 200); roTreeLine(c, t, hz + 10, .86, 10, m.pine, m.look.light, 31); });
+  softLayer(c, cam, .3, 2.4, g => roTreeLine(g, t, hz - 60, .62, 15, m.far, m.look.light, 4));
+  layer(c, cam, .42, () => fogBank(c, t, hz - 90, o.mist || MIST[o.mood || 'day'], .22));
+  softLayer(c, cam, .55, .7, g => { g.fillStyle = m.pine[1]; g.fillRect(-1200, hz - 60, 3500, 200); roTreeLine(g, t, hz + 10, .86, 10, m.pine, m.look.light, 31); }, .75);
   layer(c, cam, 1, () => {
     c.fillStyle = vgrad(c, hz, 2300, [[0, m.sand[0]], [1, m.sand[1]]]);
     c.fill(smooth([[-1200, hz + 40], [-200, hz + 4], [420, hz + 34], [980, hz], [1560, hz + 28], [2300, hz + 10], [2300, 2900, 1], [-1200, 2900, 1]]));
     for (let i = 0; i < 40; i++) fill(c, oval(-500 + hash(i + 3) * 2100, hz + 100 + hash(i + 13) * 800, 6 + hash(i) * 14, 5), m.sand[1], .85);
     if (draw) draw(m);
   });
+  layer(c, cam, 1, () => fogBank(c, t * .8 + 40, hz + 520, o.mist || MIST[o.mood || 'day'], .07, 40));
+  if (o.frame !== false) foreground(c, cam, t, { top: true, bottom: true, color: o.mood === 'night' ? '#02050a' : '#0a120e' });
+  if (o.mood === 'dusk' || o.mood === 'night') lensMotes(c, t, o.mood === 'night' ? '200,255,170' : '255,190,110', 14, .42);
 }
 function roHouse(c, x, y, s, look, lit = false) {
   c.save(); c.translate(x, y); c.scale(s, s);
@@ -147,9 +153,9 @@ let roSheet = null;
 function roFade(c, a, draw) {
   if (a <= 0) return;
   if (a >= 1) { draw(c); return; }
-  roSheet = roSheet || new OffscreenCanvas(W, H);
+  roSheet = roSheet || sheet();
   const g = roSheet.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(c.getTransform()); draw(g);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(c.getTransform()); draw(g);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= a; c.drawImage(roSheet, 0, 0); c.restore();
 }
 const roShadow = (c, x, y, s) => fill(c, oval(x, y + 2, 140 * s, 20 * s), '#0a0604', .4);
@@ -236,6 +242,7 @@ function roLabel(c, a, x, y, text, size = 54, color = '#f6efe0') {
   c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.font = `${size}px Anton`; c.lineJoin = 'round'; c.lineWidth = size * .22; c.strokeStyle = 'rgba(8,10,14,.92)'; c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); c.restore();
 }
 function roScrim(c, a = 1) { c.save(); c.globalAlpha = a; c.fillStyle = vgrad(c, 0, 620, [[0, 'rgba(6,5,12,.95)'], [.65, 'rgba(6,5,12,.82)'], [1, 'rgba(6,5,12,0)']]); c.fillRect(0, 0, W, 620); c.restore(); }
+const puff = (c, x, y, r, rgb, a) => glow(c, x, y, r * 1.7, rgb, a * 1.6, 'source-over');
 const roTalk = (t, a = 0, b = 99) => t > a && t < b ? .12 + .38 * Math.abs(Math.sin(t * 13)) : 0;
 const roPop = (t, at, len = .3) => easeOut(seg(t, at, at + len));
 
@@ -256,8 +263,9 @@ function roTitle(c, t, d, T) {
   titleCard(c, t, T.p.title, T.p.subtitle);
 }
 function roPostScene(c, cam, t, o = {}) {
-  layer(c, cam, .4, () => { c.fillStyle = vgrad(c, -200, 1900, [[0, '#030814'], [1, '#14222c']]); c.fillRect(-1400, -1000, 3900, 3900); roTreeLine(c, t, 1500, 1.5, 6, ['#0e1c22', '#050d12'], [-.4, -.9], 61); });
+  softLayer(c, cam, .4, 5, g => { g.fillStyle = vgrad(g, -200, 1900, [[0, '#08142a'], [1, '#244050']]); g.fillRect(-1400, -1000, 3900, 3900); roTreeLine(g, t, 1500, 1.5, 6, ['#142a30', '#081418'], [-.4, -.9], 61); }, .4);
   layer(c, cam, 1, () => { roBark(c, 540, o.w || 760, -500, 2500, 7); roPanel(c, 540, o.py || 940, o.pw || 660, o.ph || 330, 3); if (o.draw) o.draw(); });
+  lensMotes(c, t, '255,200,130', 12, .3);
 }
 function roTease(c, t, d, T) {
   const cam = camKeys(t, [[0, 540, 940, 1.35], [d, 540, 940, 1.02]], easeOut);
@@ -290,24 +298,26 @@ function roLanding(c, t, d, T) {
   shade(c, .32);
   chip(c, roPop(t, T.at('Roanoke') - .15), 'ROANOKE ISLAND', '#ffc04d', 310, 104);
 }
+const roHighCloud = (c, cam, t) => layer(c, cam, 1.35, () => clouds(c, t + 20, { y: 260, h: 1500, n: 6, scale: 1.15, color: '232,242,246', key: 'roChart', alpha: .3, speed: 52, seed: 11 }));
 function roMap(c, t, d, T) {
   const cam = camKeys(t, [[0, 600, 640, 1.9], [d, 560, 860, 1.06]], easeOut);
   layer(c, cam, 1, () => {
     roMapDraw(c, t, { pin: roPop(t, .15, .35) });
     roLabel(c, roPop(t, .35), 392, 600, 'ROANOKE ISLAND', 50, '#ffe08a');
-    roLabel(c, roPop(t, T.at('North') - .1), 230, 930, 'NORTH', 80); roLabel(c, roPop(t, T.at('North')), 230, 1030, 'CAROLINA', 80);
-    roLabel(c, roPop(t, .6), 960, 520, 'ATLANTIC', 40, '#bfe4ea');
+    roLabel(c, roPop(t, T.at('North') - .1), 290, 930, 'NORTH', 80); roLabel(c, roPop(t, T.at('North')), 290, 1030, 'CAROLINA', 80);
+    roLabel(c, roPop(t, .6), 920, 520, 'ATLANTIC', 40, '#bfe4ea');
   });
+  roHighCloud(c, cam, t);
   shade(c, .3);
   chip(c, roPop(t, .2), 'ON TODAY’S MAP', '#ffc04d', 300, 88);
 }
 function roBaby(c, t, d, T) {
   const cam = camKeys(t, [[0, 540, 1240, 1.34], [d, 520, 1180, 1.12]]);
-  layer(c, cam, .5, () => {
-    c.fillStyle = vgrad(c, -200, 1600, [[0, '#1c0d08'], [1, '#5a301a']]); c.fillRect(-1400, -1000, 3900, 3900);
-    for (let x = -300; x < 1500; x += 150) line(c, [[x, -300], [x + 6, 1500]], '#2a150a', 22, 1, false);
-    line(c, [[-400, 520], [1500, 530]], '#241108', 36, 1, false);
-    const win = box(110, 640, 230, 290, 100); c.fillStyle = vgrad(c, 640, 930, [[0, '#0a1434'], [1, '#34508a']]); c.fill(win); c.save(); c.clip(win); stars(c, t, .9, 1000); c.restore(); c.save(); c.strokeStyle = '#1c0c06'; c.lineWidth = 24; c.stroke(win); c.restore();
+  softLayer(c, cam, .5, 1.6, g => {
+    g.fillStyle = vgrad(g, -200, 1600, [[0, '#1c0d08'], [1, '#5a301a']]); g.fillRect(-1400, -1000, 3900, 3900);
+    for (let x = -300; x < 1500; x += 150) line(g, [[x, -300], [x + 6, 1500]], '#2a150a', 22, 1, false);
+    line(g, [[-400, 520], [1500, 530]], '#241108', 36, 1, false);
+    const win = box(110, 640, 230, 290, 100); g.fillStyle = vgrad(g, 640, 930, [[0, '#0a1434'], [1, '#34508a']]); g.fill(win); g.save(); g.clip(win); stars(g, t, .9, 1000); g.restore(); g.save(); g.strokeStyle = '#1c0c06'; g.lineWidth = 24; g.stroke(win); g.restore();
   });
   layer(c, cam, 1, () => {
     c.fillStyle = vgrad(c, 1430, 2300, [[0, '#4a2814'], [1, '#140904']]); c.fillRect(-900, 1430, 2900, 1200);
@@ -377,7 +387,7 @@ function roArmada(c, t, d) {
   roBeach(c, cam, t, { mood: 'grey', hz: 940, shore: 2300, cloud: '40,44,52', cloudA: .85, cloudN: 12 }, null, m => {
     for (const [x, y, s, f] of [[160, 1010, .24, 1], [560, 990, .2, -1], [920, 1020, .27, -1]]) roShip(c, x + t * 16 * f, y, s, t + x, { look: m.look, facing: f, spain: true });
     roShip(c, 220 + t * 40, 1330, .6, t, { look: m.look, roll: .05 }); roShip(c, 940 - t * 40, 1240, .5, t + 3, { look: m.look, roll: .05, facing: -1, spain: true });
-    for (const [x, y, at] of [[470, 1250, .15], [740, 1180, .55], [420, 1270, 1.0], [790, 1170, 1.3]]) { const u = t - at; if (u > 0 && u < 1) { if (u < .16) { glow(c, x, y, 260, '255,200,90', 1 - u * 5); fill(c, circle(x, y, 26), '#fff0b8'); } for (let i = 0; i < 6; i++) fill(c, circle(x + (hash(i) - .5) * 220 * u, y - u * 130 * hash(i + 3), 24 + u * 80 * hash(i + 5)), '#d4d2cc', .5 * (1 - u)); } }
+    for (const [x, y, at] of [[470, 1250, .15], [740, 1180, .55], [420, 1270, 1.0], [790, 1170, 1.3]]) { const u = t - at; if (u > 0 && u < 1) { if (u < .16) { glow(c, x, y, 260, '255,200,90', 1 - u * 5); fill(c, circle(x, y, 26), '#fff0b8'); } for (let i = 0; i < 6; i++) puff(c, x + (hash(i) - .5) * 220 * u, y - u * 130 * hash(i + 3), 28 + u * 90 * hash(i + 5), '222,220,212', .7 * (1 - u)); } }
   });
   shade(c, .36);
   chip(c, roPop(t, .2), 'WAR WITH SPAIN', '#ff8a5c', 320, 108);
@@ -400,8 +410,9 @@ function roYears(c, t, d) {
 }
 function roNightIsle(c, cam, t, draw) {
   roBeach(c, cam, t, { mood: 'night', hz: 960, shore: 2300, stars: .9, moon: [180, 430, 40], cloud: '30,44,76' }, null, m => {
+    fogBank(c, t, 1030, '120,150,200', .16, 18);
     glow(c, 780, 900, 420, '255,130,40', .55 * flicker(t));
-    for (let i = 0; i < 9; i++) { const u = (t * .16 + i / 9) % 1; fill(c, circle(780 + Math.sin(u * 6 + i) * 40 + u * 120, 900 - u * 560, 30 + u * 96), '#8892a8', .2 * (1 - u)); }
+    for (let i = 0; i < 9; i++) { const u = (t * .16 + i / 9) % 1; puff(c, 780 + Math.sin(u * 6 + i) * 40 + u * 120, 900 - u * 560, 30 + u * 96, '150,160,186', .26 * (1 - u)); }
     c.fillStyle = m.pine[1]; c.fill(smooth([[250, 1000, 1], [430, 940], [640, 925], [900, 935], [1160, 915], [1500, 950], [1500, 1010, 1], [250, 1010, 1]]));
     roTreeLine(c, t, 975, .2, 22, m.pine, m.look.light, 19, 320, 1480);
     fill(c, circle(780, 925, 9), '#ffd27a'); glow(c, 780, 925, 90, '255,170,70', .9);
@@ -436,7 +447,7 @@ function roSilence(c, t, d, T) {
     glow(c, 540, 1300, 360, '255,120,40', .3);
     for (let i = 0; i < 16; i++) { fill(c, circle(470 + hash(i) * 150, 1330 + hash(i + 5) * 50, 5 + hash(i + 2) * 8), '#ff8a30', .4 + .6 * noise(t * 3 + i)); }
     for (const a of [-.3, .25]) { c.save(); c.translate(540, 1360); c.rotate(a); cel(c, box(-110, -16, 220, 32, 12), { base: '#22160e', shade: '#0a0603', light: [0, -1], depth: 10, lw: 4 }); c.restore(); }
-    for (let i = 0; i < 8; i++) { const u = (t * .22 + i / 8) % 1; fill(c, circle(540 + Math.sin(u * 7 + i) * 50, 1320 - u * 520, 18 + u * 60), '#9aa4b8', .18 * (1 - u)); }
+    for (let i = 0; i < 8; i++) { const u = (t * .22 + i / 8) % 1; puff(c, 540 + Math.sin(u * 7 + i) * 50, 1320 - u * 520, 18 + u * 60, '164,176,198', .24 * (1 - u)); }
   });
   for (let i = 0; i < 14; i++) fill(c, circle(80 + hash(i + 1) * 920 + Math.sin(t * 1.4 + i) * 40, 760 + hash(i + 6) * 620 + Math.cos(t + i * 2) * 30, 4), '#e8ffa8', noise(t * 2 + i * 3));
   shade(c, .4);
@@ -524,6 +535,7 @@ function roIsland(c, t, d, T) {
     roLabel(c, 1, 500, 590, 'ROANOKE', 44);
     roLabel(c, seg(u, .75, 1), 520, 1080, 'CROATOAN', 76, '#ffe08a'); roLabel(c, roPop(t, T.at('friends') - .2), 520, 1146, 'HOME TO FRIENDS', 40);
   });
+  roHighCloud(c, cam, t);
   shade(c, .3);
   chip(c, roPop(t, T.at('nearby') - .2), 'AN ISLAND NEARBY', '#ffc04d', 300, 92);
 }
@@ -570,10 +582,10 @@ function roLonghouse(c, x, y, s, look) {
 }
 // one flat shape, no features
 function roSil(c, color, draw) {
-  roSheet = roSheet || new OffscreenCanvas(W, H);
+  roSheet = roSheet || sheet();
   const g = roSheet.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.setTransform(c.getTransform()); draw(g);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(c.getTransform()); draw(g);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalCompositeOperation = 'source-over';
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(roSheet, 0, 0); c.restore();
 }
 function roTheory(c, t, d) {

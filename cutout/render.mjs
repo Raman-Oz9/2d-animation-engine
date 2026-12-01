@@ -2,7 +2,7 @@
 //   STORY=<id> selects cutout/story/<id>.json (default flannan).
 //   node cutout/render.mjs info <shots.json>              shot timeline (used by sound.py)
 //   node cutout/render.mjs stills <outDir> t1 t2 ...     single frames (seconds)
-//   node cutout/render.mjs film <out.mp4> <audio.wav>    full 1080x1920 30fps video
+//   node cutout/render.mjs film <out.mp4> <audio.wav>    full 30fps video, 1440x2560 (SCALE=1 for 1080x1920)
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { spawn, execFileSync } from 'node:child_process';
@@ -28,7 +28,8 @@ const server = createServer(async (req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const story = process.env.STORY || 'flannan';
-const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}`;
+const scale = +process.env.SCALE || 4 / 3; // 1440x2560 by default
+const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}&scale=${scale}`;
 const browser = await playwright.chromium.launch();
 const errors = [];
 async function openPage() {
@@ -63,7 +64,7 @@ try {
     await Promise.all(Array.from({ length: parts }, async (_, k) => {
       const from = Math.floor(total * k / parts), to = Math.floor(total * (k + 1) / parts);
       const page = await openPage();
-      const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-pix_fmt', 'yuv420p', path.join(tmp, `p${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
+      const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-tune', 'animation', '-crf', '19', '-pix_fmt', 'yuv420p', path.join(tmp, `p${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = from; f < to; f++) {
         if (!ff.stdin.write(await grab(page, f / fps, 0.95))) await once(ff.stdin, 'drain');
         if (++done % 150 === 0) console.log(`${done}/${total} frames`);
@@ -72,7 +73,7 @@ try {
     }));
     const list = path.join(tmp, 'list.txt');
     await writeFile(list, Array.from({ length: parts }, (_, k) => `file 'p${k}.mp4'`).join('\n'));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out]);
     await rm(tmp, { recursive: true, force: true });
     console.log(`wrote ${out} (${total} frames)`);
   } else if (mode === 'info') {

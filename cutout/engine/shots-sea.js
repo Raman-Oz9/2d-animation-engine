@@ -16,7 +16,7 @@ function theoryTag(c, a) {
 }
 function caption2(c, a, big, small, y = 320, bigSize = 150) {
   if (a <= 0) return;
-  c.save(); c.textAlign = 'center'; c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 26;
+  c.save(); c.textAlign = 'center'; c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 26 * SCALE;
   c.font = `${bigSize}px Anton`; const fit = Math.min(1, 960 / c.measureText(big).width);
   c.translate(540, y); c.scale(lerp(1.2, 1, a) * fit, lerp(1.2, 1, a) * fit);
   c.fillStyle = '#ffc04d'; c.fillText(big, 0, 0);
