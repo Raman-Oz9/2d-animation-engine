@@ -166,6 +166,8 @@ function head(c, o, e, look) {
   if (worry > .3 || brow < -.3) { line(c, [[18, -40], [21, -31]], '#8a4b3b', 2.4, .75, false); line(c, [[25, -41], [24, -32]], '#8a4b3b', 2.4, .6, false); }
   if (brow > .3) { line(c, [[-14, -52], [8, -57], [30, -53]], '#8a4b3b', 2.2, .55); }
 
+  if (o.pencil) line(c, [[9, my - 7], [18, my - 10], [26, my - 7], [34, my - 10], [45, my - 8]], o.hair[1], 3.6);
+  if (o.glasses) { c.save(); c.strokeStyle = '#2a1a10'; c.lineWidth = 3.6; for (const [gx, r] of [[0, 21], [39, 15]]) { fill(c, circle(gx, -8, r), '#cfe6f4', .12); c.stroke(circle(gx, -8, r)); } c.beginPath(); c.moveTo(21, -12); c.lineTo(25, -12); c.moveTo(-21, -10); c.lineTo(-36, -4); c.stroke(); c.restore(); }
   // hat or hair (lifts a little with raised brows so the expression stays readable)
   c.save(); c.translate(0, -Math.max(0, brow) * 9);
   if (o.style === 'oilskin') {
@@ -182,6 +184,20 @@ function head(c, o, e, look) {
     line(c, [[-48, -62], [0, -70], [49, -62]], o.band || '#b88a34', 11);
     cel(c, smooth([[-84, -30], [-50, -50], [0, -56], [54, -52], [90, -34], [50, -36], [0, -40], [-46, -30]]), { base: o.brim[0], shade: o.brim[1], ...look, depth: 7 });
     if (o.feather) cel(c, smooth([[-34, -66, 1], [-76, -94], [-110, -128], [-116, -158, 1], [-82, -142], [-52, -112], [-28, -78, 1]]), { base: o.feather, shade: '#8a8478', ...look, depth: 8, lw: 3 });
+  } else if (o.fedora) {
+    const [base, shade, band] = o.fedora;
+    cel(c, smooth([[-46, -42], [-52, -80], [-40, -108], [-14, -116], [4, -102], [24, -116], [46, -104], [54, -76], [50, -46, 1], [4, -54]]), { base, shade, ...look, depth: 15 });
+    line(c, [[-47, -56], [2, -66], [51, -60]], band, 11);
+    cel(c, smooth([[-80, -36], [-48, -52], [0, -56], [54, -54], [88, -40], [74, -32], [30, -40], [-6, -40], [-50, -34]]), { base, shade, ...look, depth: 7 });
+  } else if (o.peaked) {
+    const [base, shade] = o.peaked;
+    cel(c, smooth([[-50, -40, 1], [-56, -78], [-20, -86], [22, -88], [60, -80], [52, -42, 1], [2, -52]]), { base, shade, ...look, depth: 13 });
+    line(c, [[-49, -48], [2, -60], [52, -50]], '#0c0e16', 11);
+    cel(c, smooth([[6, -50, 1], [50, -50], [74, -38, 1], [40, -39], [8, -42, 1]]), { base: '#12141c', ...look, lw: 4 });
+    fill(c, circle(26, -68, 7), '#e8c25a');
+  } else if (o.bare) { // sleek side-parted hair
+    cel(c, smooth([[-52, -10], [-60, -52], [-36, -80], [4, -88], [40, -78], [56, -50], [48, -38, 1], [36, -56], [6, -60], [-12, -62, 1], [-30, -40], [-34, -8]]), { base: o.hair[0], shade: o.hair[1], ...look, depth: 13 });
+    for (let i = 0; i < 4; i++) line(c, [[-14 + i * 4, -64], [10 + i * 10, -80 + i * 5], [34 + i * 6, -62 + i * 6]], '#0a0608', 2.5, .6);
   } else if (o.turban) {
     cel(c, smooth([[-56, -22], [-68, -58], [-52, -92], [-16, -112], [28, -108], [58, -86], [66, -58], [54, -44, 1], [22, -56], [-16, -54], [-40, -40], [-44, -16]]), { base: o.turban[0], shade: o.turban[1], ...look, depth: 18 });
     for (const q of [[[-60, -48], [-24, -82], [24, -96], [56, -80]], [[-54, -34], [-14, -62], [28, -70], [62, -56]], [[-46, -88], [-8, -92], [22, -76], [40, -58]]]) line(c, q, o.turban[1], 4.5, .85);
@@ -228,6 +244,14 @@ function torso(c, o, look, sway, lean) {
     line(c, [[8, -600], [12, -350]], o.coat[1], 5);
     line(c, [[-56, -356], [60, -356]], '#241610', 22, 1, false);
     line(c, [[-46, -470], [-20, -452], [-4, -458]], o.coat[1], 4); line(c, [[34, -430], [50, -444], [60, -438]], o.coat[1], 4);
+  } else if (o.style === 'suit') {
+    cel(c, poly([[-30, -622], [42, -622], [20, -470], [6, -440], [-8, -470]]), { base: '#f2ede2', shade: '#b9b2a4', ...look, depth: 8, lw: 3 });
+    if (o.tie) cel(c, poly([[-2, -604], [16, -604], [12, -588], [20, -486], [8, -462], [-4, -486], [2, -588]]), { base: o.tie, shade: '#1c0a0c', ...look, depth: 5, lw: 2.5 });
+    for (const k of [-1, 1]) cel(c, poly([[6 + k * 38, -626], [6 + k * 50, -556], [6 + k * 34, -548], [6 + k * 40, -530], [8, -438], [6 + k * 24, -560]]), { base: o.coat[0], shade: o.coat[1], ...look, depth: 8, lw: 3 });
+    for (let i = 0; i < 2; i++) fill(c, circle(20, -418 + i * 50, 7), '#0c0e14');
+    line(c, [[22, -440], [26 + sway, -262]], '#090c14', 4, .8);
+    line(c, [[-60, -372], [-24, -362]], '#090c14', 5, .8, false); line(c, [[44, -362], [68, -372]], '#090c14', 5, .8, false);
+    line(c, [[40, -540], [62, -546]], '#f2ede2', 7, .9, false);
   } else if (o.style === 'shirt') {
     line(c, [[8, -600], [12, -350]], '#6f808c', 4);
     for (let y = -560; y < -360; y += 48) fill(c, circle(18, y, 4.5), '#54616b');
@@ -257,7 +281,10 @@ function collar(c, o, look, flap, calm) {
     cel(c, smooth([[-34, -628], [8, -612], [44, -628], [48, -596], [24, -570], [10, -556], [-20, -588]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 11 });
     if (!calm) cel(c, smooth([[-24, -604], [-62 - flap * 30, -590 + flap * 8], [-112 - flap * 54, -574 - flap * 22], [-104 - flap * 54, -548 - flap * 22], [-58 - flap * 28, -562], [-18, -580]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 10 });
   }
-  if (o.style === 'tunic') {
+  if (o.style === 'suit') {
+    cel(c, poly([[-28, -632], [6, -604], [-14, -592], [-36, -618]]), { base: '#f6f2e8', shade: '#b9b2a4', ...look, depth: 5, lw: 3 });
+    cel(c, poly([[40, -632], [8, -604], [28, -590], [50, -618]]), { base: '#f6f2e8', shade: '#b9b2a4', ...look, depth: 5, lw: 3 });
+  } else if (o.style === 'tunic') {
     line(c, [[-34, -618], [6, -576], [42, -618]], '#140c0a', 19, 1, false); line(c, [[-34, -618], [6, -576], [42, -618]], o.sash, 11, 1, false);
   } else if (o.style === 'shirt') {
     const col = { base: o.skin ? o.coat[0] : '#dfe6e4', shade: o.skin ? o.coat[1] : '#8394a0' };
