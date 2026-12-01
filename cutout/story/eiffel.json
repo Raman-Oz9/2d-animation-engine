@@ -1,0 +1,98 @@
+{
+ "id": "eiffel",
+ "title": "The Man Who Sold The Eiffel Tower",
+ "youtube": {
+  "title": "The Man Who Sold the Eiffel Tower",
+  "description": "",
+  "tags": []
+ },
+ "voice": "am_liam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.35,
+  "comma": 0.03,
+  "sentence": 0.12,
+  "beat": 0.2,
+  "lead": 0.12,
+  "tail": 1.9
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    43,
+    50,
+    55,
+    58
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    40,
+    47,
+    52,
+    56
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "You can't sell the Eiffel Tower. This man does."
+  },
+  {
+   "id": "paris",
+   "text": "Paris, nineteen twenty-five. Con man Victor [Lustig](/lˈʌstɪɡ/) reads that the tower costs a fortune to fix."
+  },
+  {
+   "id": "letters",
+   "text": "He fakes government letters and invites scrap dealers to a grand hotel."
+  },
+  {
+   "id": "pitch",
+   "text": "He whispers, the tower is coming down. Who wants the metal?"
+  },
+  {
+   "id": "mark",
+   "text": "He picks [André](/ˈɑndɹA/) [Poisson](/pwɑsˈOn/), a dealer hungry to prove himself."
+  },
+  {
+   "id": "bribe",
+   "text": "Now the clever part. [Lustig](/lˈʌstɪɡ/) hints that he wants a bribe."
+  },
+  {
+   "id": "believe",
+   "text": "As the story goes, that wins [Poisson](/pwɑsˈOn/) over. A crooked official feels real."
+  },
+  {
+   "id": "run",
+   "text": "He pays. [Lustig](/lˈʌstɪɡ/) bolts to Austria."
+  },
+  {
+   "id": "silence",
+   "text": "And the news? Silent. His victim is too ashamed to report it."
+  },
+  {
+   "id": "again",
+   "text": "So he comes back to sell it again. This time, someone calls the police."
+  },
+  {
+   "id": "jail",
+   "text": "Years later, in America, fake money catches him. He lands in Alcatraz."
+  },
+  {
+   "id": "end",
+   "text": "His death certificate? It calls him an apprentice salesman."
+  }
+ ],
+ "shots": []
+}
