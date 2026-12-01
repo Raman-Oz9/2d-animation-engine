@@ -14,6 +14,7 @@ The earlier PixiJS proof (`index.html`, `app.js`) is left as it was. These films
 | shot library, lighthouse set | `engine/shots.js` |
 | shot library, ship set | `engine/shots-sea.js` |
 | shot library, valley set (parables: villagers, crops, caravan, flood) | `engine/shots-valley.js` |
+| shot library, gold set (Mali, Sahara, old Cairo, 1324) | `engine/shots-gold.js` |
 | timeline, transitions, captions, grade | `engine/film.js` |
 | soft ambient pad, sea/wind/rain, effects, mix (every film trimmed to -14.2 LUFS) | `sound.py` |
 | 1080x1920 30 fps render (headless Chromium + ffmpeg) | `render.mjs` |
@@ -42,12 +43,27 @@ YouTube text and shot list.
 Actions -> "AFTERLIGHT render Short" -> Run workflow (the button appears once this workflow is
 on `main`). `publish` is off by default and every push renders without publishing.
 With `publish` on and one story id, the job creates a release: title = YouTube title,
-notes = description, asset = the MP4. A Zap does the upload:
-GitHub "New Release" (this repo) -> YouTube "Upload Video"
-(Title = release name, Description = release body, Video = the asset download URL,
-Privacy = private until a first upload has been checked, Made for kids = no).
-The Zap is created by the account owner; it is not part of this repository.
+notes = description, asset = `video.mp4`. A story that already has a release is refused.
+A Zap, created by the channel owner, does the upload:
+
+| Zap step | setting |
+|---|---|
+| trigger | GitHub "New Release", repo `Raman-Oz9/2d-animation-engine` |
+| action | YouTube "Upload Video", account = the Lorelit channel |
+| Title | release `name` |
+| Description | release `body` |
+| Video | `https://github.com/Raman-Oz9/2d-animation-engine/releases/download/<tag_name>/video.mp4` |
+| Made for kids | no |
+| Category | Education |
+| Privacy | private for the first upload; public once it has been checked |
+
 Never publish a test render.
+
+## Scheduled posting
+`.github/workflows/afterlight-schedule.yml` runs daily from `main` and posts the first story in
+`queue.json` "approved" that has no release yet, once `every_days` have passed since the last
+post (`schedule.py`). Add a story id there only after the channel owner has watched it and said
+yes. An empty list posts nothing. Run it by hand with `dry_run` on to see what it would do.
 
 ## Rules
 - Shots start on narration words, so a new voice take re-times itself.
@@ -65,7 +81,15 @@ Never publish a test render.
 first = rust, second = blue, third = gold. Valley outfits set `skin`, which also turns the
 rig to a true three-quarter view (near arm behind the chest); older outfits draw as before.
 
+## Gold set
+`story/musa.json` (The King Of Gold) is history. Sources: al-Umari's account, written about twelve
+years after the 1324 visit (worldhistorycommons.org), for the seat beside the sultan, the fall in
+the price of gold and its lasting about twelve years; afromythos.com/empires/mansa-musa-hajj
+for the refusal to kiss the ground, gifts to officers, shirt prices, the borrowing at 700 for 300
+and the 1375 Catalan Atlas. Caravan size and the size of the price effect are debated. The map is
+original art, not a copy of the Atlas; no figure is a likeness.
+
 ## Limits
 - Narrator-led films: no lip-sync.
-- Art exists for three sets (lighthouse, ship, valley). Automation covers narration, timing, sound, render and upload;
+- Art exists for four sets (lighthouse, ship, valley, gold). Automation covers narration, timing, sound, render and upload;
   a new subject still needs its scenes drawn and checked.
