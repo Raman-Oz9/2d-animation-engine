@@ -89,7 +89,15 @@ for the refusal to kiss the ground, gifts to officers, shirt prices, the borrowi
 and the 1375 Catalan Atlas. Caravan size and the size of the price effect are debated. The map is
 original art, not a copy of the Atlas; no figure is a likeness.
 
+## Roanoke set
+`story/roanoke.json` (The Lost Colony) is history. Sources: John White's account of his 1590 return
+(excerpt at encyclopediavirginia.org) for the fire, the trumpet, CRO, the agreed code and cross,
+CROATOAN without a cross, the houses taken down and his relief; nps.gov/fora (1587 and 1590
+voyage pages) for 118 people, Virginia Dare, the dates, the Armada delay and the storm. What
+happened to the settlers is not proven, and the film says so. The map is original art; the village
+scene is labelled as theory; no figure is a likeness.
+
 ## Limits
 - Narrator-led films: no lip-sync.
-- Art exists for four sets (lighthouse, ship, valley, gold). Automation covers narration, timing, sound, render and upload;
+- Art exists for five sets (lighthouse, ship, valley, gold, Roanoke). Automation covers narration, timing, sound, render and upload;
   a new subject still needs its scenes drawn and checked.

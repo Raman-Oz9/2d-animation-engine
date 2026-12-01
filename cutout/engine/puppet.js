@@ -177,6 +177,11 @@ function head(c, o, e, look) {
     line(c, [[-44, -66], [-4, -76], [50, -68]], '#8a5c08', 5);
     for (const [x, y, r, col] of [[-22, -72, 6, '#c9302c'], [12, -77, 9, '#c9302c'], [40, -73, 6, '#2c6f9a']]) { fill(c, circle(x, y, r), col); fill(c, circle(x - 2, y - 2, r * .3), '#fff4d8'); }
     for (const [x, y] of [[-56, -113], [-16, -129], [18, -135], [52, -119]]) cel(c, circle(x, y, 7), { base: '#ffe08a', shade: '#b57f14', ...look, depth: 3, lw: 2.5 });
+  } else if (o.brim) { // tall Elizabethan hat with a curled feather
+    cel(c, smooth([[-46, -38], [-52, -76], [-38, -118], [0, -132], [38, -118], [50, -76], [48, -42, 1], [4, -52]]), { base: o.brim[0], shade: o.brim[1], ...look, depth: 16 });
+    line(c, [[-48, -62], [0, -70], [49, -62]], o.band || '#b88a34', 11);
+    cel(c, smooth([[-84, -30], [-50, -50], [0, -56], [54, -52], [90, -34], [50, -36], [0, -40], [-46, -30]]), { base: o.brim[0], shade: o.brim[1], ...look, depth: 7 });
+    if (o.feather) cel(c, smooth([[-34, -66, 1], [-76, -94], [-110, -128], [-116, -158, 1], [-82, -142], [-52, -112], [-28, -78, 1]]), { base: o.feather, shade: '#8a8478', ...look, depth: 8, lw: 3 });
   } else if (o.turban) {
     cel(c, smooth([[-56, -22], [-68, -58], [-52, -92], [-16, -112], [28, -108], [58, -86], [66, -58], [54, -44, 1], [22, -56], [-16, -54], [-40, -40], [-44, -16]]), { base: o.turban[0], shade: o.turban[1], ...look, depth: 18 });
     for (const q of [[[-60, -48], [-24, -82], [24, -96], [56, -80]], [[-54, -34], [-14, -62], [28, -70], [62, -56]], [[-46, -88], [-8, -92], [22, -76], [40, -58]]]) line(c, q, o.turban[1], 4.5, .85);
@@ -241,6 +246,13 @@ function torso(c, o, look, sway, lean) {
   c.restore();
 }
 function collar(c, o, look, flap, calm) {
+  if (o.ruff) { // a pleated linen ruff in place of the usual collar
+    const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push([lerp(-52, 60, u), -626 + Math.sin(u * Math.PI) * 20 + (i % 2 ? 13 : 0)]); }
+    for (let i = 12; i >= 0; i--) { const u = i / 12; pts.push([lerp(-46, 54, u), -646 + Math.sin(u * Math.PI) * 12 - (i % 2 ? 6 : 0)]); }
+    cel(c, smooth(pts), { base: '#f2ecdf', shade: '#b7ad9a', ...look, depth: 9, lw: 3.5 });
+    for (let i = 1; i < 12; i += 2) { const u = i / 12, x = lerp(-50, 58, u); line(c, [[x, -642 + Math.sin(u * Math.PI) * 12], [x + 2, -616 + Math.sin(u * Math.PI) * 20]], '#a89e8c', 2.5, .8, false); }
+    return;
+  }
   if (o.scarf) {
     cel(c, smooth([[-34, -628], [8, -612], [44, -628], [48, -596], [24, -570], [10, -556], [-20, -588]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 11 });
     if (!calm) cel(c, smooth([[-24, -604], [-62 - flap * 30, -590 + flap * 8], [-112 - flap * 54, -574 - flap * 22], [-104 - flap * 54, -548 - flap * 22], [-58 - flap * 28, -562], [-18, -580]]), { base: o.scarf[0], shade: o.scarf[1], ...look, depth: 10 });
