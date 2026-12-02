@@ -109,9 +109,9 @@ function efBokeh(c, t, top, bottom, rgb = '255,196,120', seed = 3, n = 26) {
   }
 }
 // push the lens in (or ease it back) across a close-up
-function efPush(c, t, d, z0, z1, cx, cy, draw) {
+function efPush(c, t, d, z0, z1, cx, cy, draw, lift = 0) {
   const z = lerp(z0, z1, easeOut(t / d) * .55 + (t / d) * .45), x = (noise(FILM_T * .5 + 2) - .5) * 12, y = (noise(FILM_T * .43 + 9) - .5) * 12;
-  c.save(); c.translate(cx + x, cy + y); c.scale(z, z); c.translate(-cx, -cy); draw(); c.restore();
+  c.save(); c.translate(0, lift); c.translate(cx + x, cy + y); c.scale(z, z); c.translate(-cx, -cy); draw(); c.restore();
 }
 function efRoom(c, cam, t, draw) { // a panelled salon at the hotel
   layer(c, cam, .55, () => {
@@ -203,7 +203,7 @@ function efPaper(c, t, d, T) {
     handCU(c, 170, 1560, .62, 1.1, 'flat', { sleeve: ['#2d3a52', '#161d2c'] }); handCU(c, 910, 1560, -.62, 1.1, 'flat', { sleeve: ['#2d3a52', '#161d2c'], mirror: true });
     efNews(c, t, 'TOWER REPAIRS', 'COST A FORTUNE', ease(seg(t, .12, .8)));
     for (const k of [-1, 1]) finger(c, [[540 + k * 520, 1560], [540 + k * 440, 1440], [540 + k * 360, 1385]], [76, 52, 40], ['#dfa780', '#b06f52', '#7a4232'], [-.7, -.6]);
-  });
+  }, -170);
   shade(c, .34);
 }
 function efRust(c, t, d) {
@@ -252,7 +252,7 @@ function efPen(c, t, d, T) {
     const a = -.5, s = .96, lift = ease(seg(t, at - .1, at + .2)) * 150;
     handCU(c, nx - s * (Math.cos(a) * -96 - Math.sin(a) * -470) + lift, ny - s * (Math.sin(a) * -96 + Math.cos(a) * -470) + lift, a, s, 'pen', { sleeve: ['#2d3a52', '#161d2c'] });
     efStamp(c, seg(t, at, at + .16), 540, 1010, 'CONFIDENTIEL', '#b22a22', 104);
-  });
+  }, -170);
   shade(c, .34);
   chip(c, roPop(t, .12), 'FORGED', '#ff6a4c', 300, 124);
 }
@@ -278,7 +278,7 @@ function efColumn(c, x, y0, y1, w, look) {
   cel(c, box(x - w * .72, y1 - 6, w * 1.44, 34, 6), { base: '#e8cca8', shade: '#9a7460', ...look, depth: 12, lw: 4 });
 }
 function efHotel(c, t, d) {
-  const cam = camKeys(t, [[0, 540, 900, 1.04], [d, 540, 1060, 1.2]], easeOut), m = RO.dusk;
+  const cam = camKeys(t, [[0, 540, 960, .98], [d, 540, 1060, 1.1]], easeOut), m = RO.dusk;
   roSky(c, t, cam, m, {});
   layer(c, cam, 1, () => {
     cel(c, box(-300, 470, 1680, 800, 6), { base: '#d8ac90', shade: '#8a5c60', ...m.look, depth: 40, lw: 5 });
@@ -296,8 +296,8 @@ function efHotel(c, t, d) {
     cel(c, poly([[440, 1270], [640, 1270], [800, 2000], [280, 2000]]), { base: '#8a1e26', shade: '#5a0e16', ...m.look, depth: 20, lw: 5 });
     efLamp(c, 110, 1560, .92, true); efLamp(c, 980, 1560, .92, true);
     roFig(c, t, 780, 1380, .52, 'efDoorman', -1, {}, m.look);
-    gWalker(c, t, 190 + t * 150, 1480, .6, 'efDealer1', 0, m.look, 1);
-    gWalker(c, t, 20 + t * 160, 1620, .72, 'efPoisson', .5, m.look, 1);
+    gWalker(c, t, 300 + t * 90, 1480, .6, 'efDealer1', 0, m.look, 1);
+    gWalker(c, t, 160 + t * 100, 1620, .72, 'efPoisson', .5, m.look, 1);
   });
   shade(c, .3);
   chip(c, roPop(t, .12), 'A GRAND HOTEL', '#ffc04d', 220, 84);
@@ -330,20 +330,15 @@ function efDown(c, t, d) {
   chip(c, roPop(t, .1), 'FOR SCRAP', '#ff8a5c', 300, 124);
 }
 function efDealers(c, t, d, T) {
-  c.fillStyle = '#07040a'; c.fillRect(0, 0, W, H);
-  const rows = [['dealer1', 420, -1], ['dealer2', 920, 1], ['dealer3', 1420, -1]];
-  rows.forEach(([who, cy, from], i) => {
-    const u = easeOut(seg(t, i * .16, i * .16 + .28)); if (u <= 0) return;
-    c.save(); c.translate(from * (1 - u) * 1100, 0);
-    c.beginPath(); c.rect(0, cy - 236, W, 472); c.clip();
-    c.fillStyle = CAST[who].skin[0]; c.fillRect(0, cy - 236, W, 472);
-    const q = ease(seg(t, T.at('metal') - .25 + i * .07, T.at('metal') + .05 + i * .07)), z = 2.75 + t * .09;
-    faceCU(c, t, 540, cy + 44 * z, z, who, { noBody: true, open: .55 + q * .45, brow: q, lx: from * -.3 * (1 - q), pupil: 1 + q * .3 });
-    dim(c, 540, cy, 260, 760, .7);
-    if (q > 0) for (const x of [540 - 94 * z, 540 + 94 * z]) glow(c, x, cy + 14 * z - 20, 90, '255,214,90', .5 * q);
-    c.restore();
-    fill(c, box(0, cy - 244, W, 14), '#ffc04d', u);
-  });
+  const who = ['dealer1', 'dealer2', 'dealer3'], seg3 = d / 3, k = Math.min(2, Math.floor(t / seg3)), lt = t - k * seg3, u = lt / seg3;
+  efBokeh(c, t, ['#2a3a58', '#3a2a1c', '#402030'][k], '#0a0608', '255,200,130', 150 + k * 9, 16);
+  const punch = 1.14 - .14 * easeOut(lt / .22), q = ease(seg(lt, .12, .4));
+  c.save(); c.translate(540, 900); c.scale(punch, punch); c.translate(-540, -900);
+  faceCU(c, t, 540, 930, 1.3, who[k], { brow: q * .9, lx: (k - 1) * .45 * (1 - q), pupil: 1 + q * .3, smile: k === 1 ? q * .5 : 0, worry: k === 2 ? .3 * q : 0 });
+  c.restore();
+  if (u < .2 && k > 0) fill(c, box(0, 0, W, H), '#ffffff', .25 * (1 - u / .2));
+  shade(c, .36);
+  chip(c, roPop(t, .1), 'WHO WANTS IT?', '#ffc04d', 290, 100);
 }
 function efPick(c, t, d) {
   const cam = camKeys(t, [[0, 540, 1080, 1.02], [d, 620, 1090, 1.3]]);
@@ -399,9 +394,13 @@ function efRub(c, t, d, T) {
 function efDoubt(c, t, d, T) {
   const q = T.at('wins') - .1, u = ease(seg(t, q, q + .6));
   efBokeh(c, t, u > .5 ? '#4a2c18' : '#22243a', '#140a0c', u > .5 ? '255,200,110' : '140,170,230', 61);
-  efPush(c, t, d, 1.02, 1.16, 540, 900, () => faceCU(c, t, 540, 940, 1.36, 'poisson', {
-    turn: .16, lx: lerp(Math.sin(t * 5.4) * .8, .1, u), worry: (1 - u) * .9, frown: (1 - u) * .2, sweat: 1 - u * .8, mouth: 0,
-    brow: u * .75, smile: u, open: t > q - .05 && t < q + .14 ? .1 : undefined }));
+  efPush(c, t, d, 1.02, 1.16, 540, 900, () => {
+    if (u > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.translate(540, 760); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + t * .3; c.fillStyle = `rgba(255,214,120,${.2 * u * (1 - seg(t, q + .3, q + 1.4) * .6)})`; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 1100, a, a + .07); c.fill(); } c.restore(); }
+    faceCU(c, t, 540, 940, 1.36, 'poisson', {
+      turn: .16, tilt: (1 - u) * Math.sin(t * 4.5) * .045 + u * -.05, lx: lerp(Math.sin(t * 5.4) * .8, .1, u), worry: (1 - u) * .9, frown: (1 - u) * .2, sweat: 1 - u * .8, mouth: u * .15,
+      brow: u, smile: u, pupil: 1 + u * .35, open: t > q - .05 && t < q + .14 ? .1 : undefined,
+      reflect: u > .3 ? (g, x, y, r) => glow(g, x, y, r, '255,214,90', .8 * u, 'source-over') : undefined });
+  });
   shade(c, .36);
   chip(c, roPop(t, .15), 'AS THE STORY GOES', '#ffc04d', 290, 92);
 }
@@ -434,7 +433,7 @@ function efMoney(c, t, d, T) {
     const done = efPaperSheet(c, 540, ey + 40, 560, 330, -.04, '#d8b878', '#9a7c42'); line(c, [[-274, -158], [0, 20], [274, -158]], '#6a5020', 8, 1, false); done();
     handCU(c, 560, ey - 640, Math.PI + .06, 1.04, 'flat', { sleeve: ['#6a5030', '#3a2a16'], skin: ['#eab494', '#c07c64', '#8a4c3c'], len: 1100 });
     handCU(c, 700, lerp(2200, 1750, ease(seg(t, .2, .7))), -.32, 1.12, 'flat', { sleeve: ['#2d3a52', '#161d2c'] });
-  });
+  }, -170);
   shade(c, .36);
   chip(c, roPop(t, T.at('pays') - .1), 'PAID', '#ffc04d', 290, 140);
 }
@@ -558,7 +557,7 @@ function efFake(c, t, d, T) {
     for (let i = 0; i < 17; i++) { const u = easeOut(seg(t, hash(i) * .5, hash(i) * .5 + .35)); efCash(c, 150 + hash(i + 2) * 780, lerp(-300, 560 + (i % 6) * 168 + hash(i + 5) * 60, u), .98, (hash(i + 8) - .5) * 1.6 + (1 - u) * 2, i); }
     handCU(c, lerp(1500, 800, ease(seg(t, .6, 1.2))), 1760, -.7, 1.15, 'flat', { sleeve: ['#2d3a52', '#161d2c'], tap: true, t });
     efStamp(c, seg(t, q, q + .18), 540, 930, 'COUNTERFEIT', '#c22a20', 142, -.2);
-  });
+  }, -170);
   shade(c, .38);
   chip(c, roPop(t, .15), 'NEW YORK, 1935', '#ffc04d', 300, 104);
 }
@@ -638,21 +637,21 @@ Object.assign(SHOT_LIBRARY, {
   efEyes: { draw: efEyes, cues: T => [['thud', .02, .17], ['shimmer', T.at('does'), .09]] },
   efStreet: { draw: efStreet, cues: () => [['step', .15, .09], ['step', .65, .09], ['step', 1.15, .09], ['birds', .3, .04, .3, 1.2]] },
   efFace: { draw: efFace, cues: () => [['hit', .15, .17]] },
-  efPaper: { draw: efPaper, cues: () => [['whoosh', .02, .09], ['scratch', .15, .05, 0, .6]] },
+  efPaper: { draw: efPaper, capY: 1760, cues: () => [['whoosh', .02, .09], ['scratch', .15, .05, 0, .6]] },
   efRust: { draw: efRust, cues: () => [['creak', .15, .13], ['clunk', .9, .11]] },
-  efPen: { draw: efPen, cues: T => [['scratch', .02, .12, 0, Math.max(.4, T.at('letters'))], ['hit', T.at('letters') + .2, .27]] },
+  efPen: { draw: efPen, capY: 1760, cues: T => [['scratch', .02, .12, 0, Math.max(.4, T.at('letters'))], ['hit', T.at('letters') + .2, .27]] },
   efEnvelopes: { draw: efEnvelopes, cues: () => [0, 1, 2, 3, 4].map(i => ['thud', i * .13 + .24, .09, i % 2 ? .3 : -.3]) },
   efHotel: { draw: efHotel, cues: () => [['step', .2, .09], ['step', .6, .09], ['shimmer', .15, .06]] },
   efWhisper: { draw: efWhisper, cues: () => [['whoosh', 0, .07], ['heart', .2, .13, 0, 1]] },
   efDown: { draw: efDown, cues: () => [['creak', .05, .13], ['crash', .5, .15], ['clunk', .85, .14]] },
-  efDealers: { draw: efDealers, cues: T => [0, 1, 2].map(i => ['whoosh', i * .16, .08, i % 2 ? .4 : -.4]).concat([['shimmer', T.at('metal'), .1]]) },
+  efDealers: { draw: efDealers, cues: (T, d) => [0, 1, 2].map(i => ['thud', i * d / 3 + .02, .13, i % 2 ? .4 : -.4]) },
   efPick: { draw: efPick, cues: () => [['clunk', .2, .18]] },
   efPoisson: { draw: efPoissonShot, cues: () => [['hit', .12, .16], ['shimmer', .45, .07]] },
   efClever: { draw: efClever, cues: (T, d) => [['rise', 0, .07, 0, Math.max(.6, d - .2)]] },
   efRub: { draw: efRub, cues: T => [['shimmer', .15, .07], ['hit', T.at('bribe'), .24], ['shimmer', T.at('bribe') + .1, .09]] },
   efDoubt: { draw: efDoubt, cues: T => [['heart', .15, .17, 0, Math.max(.6, T.at('wins') - .1)], ['shimmer', T.at('wins') + .2, .1]] },
   efSplit: { draw: efSplit, cues: T => [['whoosh', .02, .09, -.4], ['whoosh', .16, .09, .4], ['hit', T.at('real'), .25]] },
-  efMoney: { draw: efMoney, cues: T => [['scratch', .08, .08, 0, .5], ['thud', T.at('pays') + .35, .19]] },
+  efMoney: { draw: efMoney, capY: 1760, cues: T => [['scratch', .08, .08, 0, .5], ['thud', T.at('pays') + .35, .19]] },
   efTrain: { draw: efTrain, cues: (T, d) => [['whoosh', 0, .13, -.5], ['clunk', .2, .1], ['clunk', .42, .09], ['clunk', .64, .1], ['rise', 0, .06, 0, d]] },
   efMap: { draw: efMap, cues: () => [['scratch', .05, .08, 0, .7], ['shimmer', .6, .07]] },
   efRead: { draw: efRead, cues: T => [['thud', T.at('Silent'), .15], ['heart', .1, .1, 0, 1.4]] },
@@ -660,10 +659,10 @@ Object.assign(SHOT_LIBRARY, {
   efReturn: { draw: efReturn, cues: () => [['step', .2, .12], ['step', .7, .12], ['step', 1.2, .12], ['step', 1.7, .12]] },
   efPhone: { draw: efPhone, cues: () => [['clunk', .1, .2], ['rise', .1, .08, 0, 1]] },
   efPolice: { draw: efPolice, cues: () => [['hit', .02, .28], ['shimmer', .08, .14]] },
-  efFake: { draw: efFake, cues: T => [['whoosh', .05, .08], ['hit', T.at('money') + .12, .27]] },
+  efFake: { draw: efFake, capY: 1760, cues: T => [['whoosh', .05, .08], ['hit', T.at('money') + .12, .27]] },
   efRock: { draw: efRock, sea: .8, cues: () => [['wash', 0, .08, 0, .9], ['birds', .05, .05, .3, .6]] },
-  efBars: { draw: efBars, cues: () => [['crash', .02, .16], ['clunk', .08, .24]] },
+  efBars: { draw: efBars, cues: () => [['crash', .02, .16], ['clunk', .08, .24], ['clunk', .3, .17], ['creak', .15, .09]] },
   efCert: { draw: efCert, cues: T => [['thud', .1, .13], ['heart', T.at('calls') - .2, .14, 0, 1]] },
-  efTyped: { draw: efTyped, cues: (T, d) => { const a = T.at('apprentice') + .02, b = T.at('salesman') + .5; return Array.from({ length: 9 }, (_, i) => ['clunk', Math.min(d - .05, a + (b - a) * i / 9), .075, i % 2 ? .15 : -.15]); } },
+  efTyped: { draw: efTyped, cues: (T, d) => { const a = T.at('apprentice') + .02, b = T.at('salesman') + .5; return Array.from({ length: 9 }, (_, i) => ['clunk', Math.min(d - .05, a + (b - a) * i / 9), .075, i % 2 ? .15 : -.15]).concat([['shimmer', Math.min(d - .1, b + .05), .14]]); } },
   efFinale: { draw: efFinale, endCard: true, cues: T => [['hit', T.at(T.p.after), .26], ['shimmer', .6, .1]] }
 });
