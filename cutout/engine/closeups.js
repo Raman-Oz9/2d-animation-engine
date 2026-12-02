@@ -23,14 +23,27 @@ function faceCU(c, t, x, y, s, who, p = {}, look = CU_LOOK) {
   const skin = o.skin;
 
   // shoulders, collar and tie
-  if (!p.noBody) {
+  if (!p.noBody && o.kimono) {
+    const body = smooth([[-172, 330], [-330, 392], [-486, 500], [-560, 900, 1], [560, 900, 1], [486, 500], [330, 392], [172, 330]]);
+    cel(c, body, { base: o.kimono[0], shade: o.kimono[1], ...L, depth: 90, lw: 7 });
+    c.save(); c.clip(body); for (let i = -9; i <= 9; i++) line(c, [[i * 70, 360], [i * 78, 900]], o.kimono[1], 3, .35, false); c.restore();
+  }
+  if (!p.noBody && !o.kimono) {
     cel(c, smooth([[-172, 330], [-330, 392], [-486, 500], [-560, 900, 1], [560, 900, 1], [486, 500], [330, 392], [172, 330]]), { base: o.coat[0], shade: o.coat[1], ...L, depth: 90, lw: 7 });
     if (o.stripe) { c.save(); c.clip(smooth([[-172, 330], [-330, 392], [-486, 500], [-560, 900, 1], [560, 900, 1], [486, 500], [330, 392], [172, 330]])); for (let i = -12; i <= 12; i++) line(c, [[i * 52, 320], [i * 60, 900]], o.stripe, 3, .45, false); c.restore(); }
   }
   // neck
   const neck = smooth([[-104, 150, 1], [-112, 330], [-40, 392], [40, 392], [112, 330], [104, 150, 1]]);
   cel(c, neck, { base: skin[1], shade: skin[2], ...L, depth: 46, lw: 6 });
-  if (!p.noBody) {
+  if (!p.noBody && o.kimono) {
+    cel(c, poly([[-120, 330], [0, 520], [-40, 560], [-170, 372]]), { base: '#f1ece0', shade: '#b8b2a2', ...L, depth: 14, lw: 5 });
+    cel(c, poly([[120, 330], [0, 520], [40, 560], [170, 372]]), { base: '#f1ece0', shade: '#b8b2a2', ...L, depth: 14, lw: 5 });
+    cel(c, poly([[-190, 340], [-20, 640], [-120, 900], [-330, 900], [-300, 520]]), { base: o.kimono[0], shade: o.kimono[1], ...L, depth: 36, lw: 6 });
+    cel(c, poly([[190, 340], [30, 640], [140, 900], [330, 900], [300, 520]]), { base: o.kimono[0], shade: o.kimono[1], ...L, depth: 36, lw: 6 });
+    line(c, [[-190, 346], [-24, 640]], o.trim || '#e8d8b0', 11, .9, false);
+    if (o.crest) { c.save(); c.translate(-330, 700); cel(c, circle(0, 0, 54), { base: '#f1ece0', shade: '#b8b2a2', ...L, depth: 8, lw: 4 }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU - Math.PI / 2; fill(c, circle(Math.cos(a) * 20, Math.sin(a) * 20, 15), o.kimono[1]); } c.restore(); }
+  }
+  if (!p.noBody && !o.kimono) {
     cel(c, poly([[-142, 318], [-6, 440], [-76, 486], [-186, 358]]), { base: '#f2ede2', shade: '#b9b2a4', ...L, depth: 20, lw: 5 });
     cel(c, poly([[142, 318], [6, 440], [76, 486], [186, 358]]), { base: '#f2ede2', shade: '#b9b2a4', ...L, depth: 20, lw: 5 });
     if (o.bow) {
@@ -145,6 +158,8 @@ function faceCU(c, t, x, y, s, who, p = {}, look = CU_LOOK) {
   if (o.moustache === 'trim') cel(c, smooth([[mx - 70, my - 8, 1], [mx - 44, my - 40], [mx, my - 46], [mx + 44, my - 40], [mx + 70, my - 8, 1], [mx + 32, my - 18], [mx, my - 14], [mx - 32, my - 18]]), { ...hairInk, depth: 14 });
   if (o.moustache === 'walrus') cel(c, smooth([[mx - 120, my + 26, 1], [mx - 74, my - 36], [mx - 20, my - 52], [mx, my - 36], [mx + 20, my - 52], [mx + 74, my - 36], [mx + 120, my + 26, 1], [mx + 56, my - 2], [mx, my - 8], [mx - 56, my - 2]]), { ...hairInk, depth: 20 });
 
+  if (o.scar) { c.save(); c.clip(face); line(c, [[90, -250], [140, -190], [120, -130], [172, -80]], '#7a2a2a', 9, .95, false); line(c, [[110, -222], [158, -216]], '#7a2a2a', 4, .8, false); line(c, [[132, -152], [92, -158]], '#7a2a2a', 4, .8, false); c.restore(); }
+  if (o.wrinkles) for (const k of [-1, 1]) { line(c, [[k * 70, -168], [k * 130, -178]], skin[2], 5, .5); line(c, [[k * 150, 40], [k * 120, 110]], skin[2], 5, .55); }
   // glasses
   if (o.glasses) {
     c.save(); c.strokeStyle = '#2a1a10'; c.lineWidth = 11;
@@ -174,6 +189,12 @@ function faceCU(c, t, x, y, s, who, p = {}, look = CU_LOOK) {
     c.save(); c.clip(h); for (let i = 0; i < 46; i++) { const a = Math.PI * (1.05 + hash(i) * .9), r = 120 + hash(i + 60) * 130, cx = Math.cos(a) * r, cy = -96 + Math.sin(a) * r * .94; c.strokeStyle = i % 3 ? o.hair[1] : '#a87a52'; c.lineWidth = 5; c.globalAlpha = .7; c.beginPath(); c.arc(cx, cy, 14 + hash(i + 9) * 12, a, a + 4); c.stroke(); } c.restore();
   } else if (o.style === 'crop') {
     cel(c, smooth([[-218, -70, 1], [-212, -176], [-134, -262], [0, -288], [134, -262], [212, -176], [218, -70, 1], [180, -162], [70, -204], [-70, -204], [-180, -162]]), { ...hairInk, depth: 30, lw: 7 });
+  } else if (o.style === 'topknot') {
+    const hair = smooth([[-220, -40, 1], [-232, -150], [-176, -240], [-70, -280], [70, -280], [176, -240], [232, -150], [220, -40, 1], [196, -150], [150, -214], [70, -232], [0, -230], [-70, -232], [-150, -214], [-196, -150]]);
+    cel(c, hair, { ...hairInk, depth: 30, lw: 7 });
+    fill(c, smooth([[-110, -236], [0, -262], [110, -236], [90, -206], [0, -216], [-90, -206]]), skin[1], .75);
+    c.save(); c.translate(26, -296); c.rotate(.5); cel(c, smooth([[-40, 20], [-46, -16], [0, -52], [60, -34], [64, 6], [20, 30]]), { ...hairInk, depth: 12, lw: 6 }); line(c, [[-40, 6], [50, -6]], '#e8e0cc', 8, 1, false); c.restore();
+    if (o.messy) for (let i = 0; i < 8; i++) { const side = i < 4 ? -1 : 1, k = i % 4, sx = side * (158 + k * 3), y0 = -200 + k * 36; line(c, [[sx, y0], [sx + side * (10 + hash(i + 5) * 14), y0 + 28 + hash(i) * 16], [sx + side * (2 + hash(i + 7) * 12), y0 + 64 + hash(i + 2) * 22]], o.hair[0], 7, .95); }
   } else if (o.style === 'bald') {
     for (const k of [-1, 1]) cel(c, smooth([[k * 218, 10, 1], [k * 226, -108], [k * 182, -178], [k * 190, -96], [k * 202, -30]]), { ...hairInk, depth: 14 });
     line(c, [[-96, -228], [-30, -250], [20, -246]], '#ffe6cc', 14, .4);
