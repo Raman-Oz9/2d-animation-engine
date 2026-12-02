@@ -234,7 +234,7 @@ function rnStreet(c, t, d, T) {
     gWalker(c, t, 260 + t * 70 + Math.sin(t * 3) * 36, 1640, .98, 'rnRonin', Math.sin(t * 1.4) * .2, m.look, 1, { sway: Math.sin(t * 3) * 60 });
   });
   shade(c, .32);
-  chip(c, roPop(t, .12), 'LET THEM LAUGH', '#ffc04d', 290, 100);
+  chip(c, roPop(t, .12), T.p.chip || 'LET THEM LAUGH', '#ffc04d', 290, 100);
 }
 function rnSpy(c, t, d, T) {
   c.fillStyle = vgrad(c, -100, 2000, [[0, '#2a1a14'], [1, '#0c0705']]); c.fillRect(-200, -200, 1500, 2400);

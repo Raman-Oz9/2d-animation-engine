@@ -73,7 +73,8 @@
   },
   {
    "id": "drink",
-   "text": "Their leader, [Ōishi](/ˈOIʃi/), drinks. He lets the world laugh."
+   "text": "Their leader, [Ōishi](/ˈOIʃi/), drinks. He wanders the pleasure district, sends his wife away, and lets the world laugh. Legend says a samurai even spits on him. He does nothing.",
+   "tempo": 1.03
   },
   {
    "id": "spies",
@@ -160,6 +161,33 @@
    "drink",
    null,
    "rnTavern",
+   "dip"
+  ],
+  [
+   "drink",
+   "wanders",
+   "rnStreet",
+   {
+    "chip": "DRUNK BY DAY"
+   },
+   "push"
+  ],
+  [
+   "drink",
+   "sends",
+   "rnFarewell",
+   "dip"
+  ],
+  [
+   "drink",
+   "lets",
+   "rnStreet",
+   "whip"
+  ],
+  [
+   "drink",
+   "spits",
+   "rnSpit",
    "dip"
   ],
   [

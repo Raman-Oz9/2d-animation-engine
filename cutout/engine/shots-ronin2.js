@@ -200,7 +200,7 @@ function rnShadow(c, t, d, T) {
     roSil(c, '#2a140a', g => {
       puppet(g, 330, 1520, 1.28, { hip: [0, -150], lean: .5, footF: [196, -36, 0], footB: [150, -40, 0], handF: [150, -230], handB: [100, -220], head: { rot: .5 } }, 'rnKiraO', RN_LOOK, 1);
       const up = 1 - ease(seg(t, .15, .8)), down = ease(k);
-      puppet(g, 780, 1520, 1.3, { hip: [0, -380], lean: -.08 + down * .28, footF: [60, -36, 0], footB: [-58, -36, 0], handF: [hx - 40, t > at ? -330 : -600 + Math.sin(t * 3) * 10], handB: [hx - 80, t > at ? -310 : -580], head: { rot: .05 } }, 'rnRonin', RN_LOOK, -1);
+      puppet(g, 780, 1520, 1.3, { hip: [0, -380], lean: -.08 + down * .28, footF: [60, -36, 0], footB: [-58, -36, 0], handF: [lerp(40,180,down), t > at ? -330 : -600 + Math.sin(t * 3) * 10], handB: [lerp(0,140,down), t > at ? -310 : -580], head: { rot: .05 } }, 'rnRonin', RN_LOOK, -1);
       const bx = 780 - 1.3 * (t > at ? 260 : 60), by = 1520 + 1.3 * (t > at ? -330 : -600);
       rnBlade(g, bx, by, t > at ? Math.PI - .15 : Math.PI + 1.25, 330, 0);
     });
@@ -230,6 +230,45 @@ function rnOverGraves(c, t, d, T) {
   shade(c, .3);
 }
 
+// ---- the act: a wife sent away, a stranger who spits ---------------------------------------
+Object.assign(OUTFITS, { rnWife: rnFolk(['#8a3a5a', '#4a1a30'], { sash: '#e8d8a0' }) });
+function rnFarewell(c, t, d, T) {
+  const cam = camKeys(t, [[0, 520, 1180, 1.25], [d, 1000, 1160, 1.05]]);
+  rnScene(c, cam, t, { mood: 'night', hz: 1140, stars: .6, moon: [860, 320, 44], cloud: '30,44,76', snow: true }, m => {
+    rnShoji(c, -160, 640, 420, 500, .6); cel(c, box(-200, 560, 620, 40, 6), { base: '#2a1a12', shade: '#120a06', light: [-.5, -.8], depth: 10, lw: 5 });
+    for (const x of [180, 700, 1220]) rnLantern(c, x, 1260, .8, true);
+    glow(c, 90, 1000, 520, '255,190,110', .3);
+    // he stands in the doorway with his back to her
+    puppet(c, 200, 1600, 1.0, { hip: [0, -380], handF: [-20, -310], handB: [-60, -300], head: { rot: .15, ly: .4, worry: .6, mouth: .05 } }, 'rnRonin', m.look, -1);
+    const wx = 420 + ease(seg(t, .1, d)) * 760;
+    gWalker(c, t, wx, 1620, .92, 'rnWife', 0, m.look, 1, { handF: [90, -300] });
+    cel(c, circle(wx + 86, 1620 - 270, 40), { base: '#c8b89a', shade: '#8a7a5a', light: [-.5, -.8], depth: 6, lw: 4 });
+    fill(c, box(wx + 60, 1620 - 300, 52, 6), '#6a1c1c');
+  });
+  lensMotes(c, t, '255,200,150', 8, .25);
+  shade(c, .34);
+  chip(c, roPop(t, .12), 'HE SENDS HIS WIFE AWAY', '#ffc04d', 290, 82);
+}
+function rnSpit(c, t, d, T) {
+  const cam = camKeys(t, [[0, 700, 1180, 1.0], [d, 560, 1400, 1.45]]);
+  const at = d * .38;
+  rnScene(c, cam, t, { mood: 'night', hz: 1160, stars: .6, moon: [200, 300, 40], cloud: '30,44,76', snow: true }, m => {
+    rnEdoRow(c, 1160, { seed: 9, s: .86, look: m.look, lit: .7 });
+    for (const x of [140, 700, 1180]) rnLantern(c, x, 1260, .8, true);
+    const lean = ease(seg(t, at - .35, at - .05)) * (1 - ease(seg(t, at + .1, at + .5)));
+    // the drunk, slumped against a barrel, flask in his lap
+    cel(c, box(330, 1470, 150, 200, 24), { base: '#6a4a2a', shade: '#2e1c0e', light: [-.5, -.8], depth: 12, lw: 5 });
+    puppet(c, 560, 1640, .96, Object.assign({}, sitPose(t, 0, { open: .15, mouth: .12, smile: .6, blush: 1, rot: .3 + Math.sin(t * 1.4) * .04, ly: .5 }), { lean: .2 }), 'rnRonin', m.look, 1);
+    cel(c, smooth([[700, 1640, 1], [740, 1640, 1], [750, 1600], [724, 1560], [716, 1560], [690, 1600]]), { base: '#3a4a6a', shade: '#1a2438', light: [-.5, -.8], depth: 8, lw: 4 });
+    // the passer-by: stops, glares, leans in, spits
+    const px = lerp(1180, 900, ease(seg(t, 0, at - .35)));
+    gWalker(c, t, px, 1560, 1.05, 'rnRonin3', 0, m.look, -1, { lean: .02 + lean * .2 });
+    if (t > at - .02 && t < at + .55) { const u = (t - at) / .5, sx = lerp(px - 70, 640, u), sy = lerp(1560 - 580, 1380, u) - Math.sin(u * Math.PI) * 60; fill(c, circle(sx, sy, 9), '#e8f2ff', 1 - Math.max(0, u - .9) * 10); }
+  });
+  shade(c, .34);
+  if (t > d * .55) chip(c, roPop(t, d * .55), 'HE DOES NOTHING', '#ff6a4c', 290, 94);
+}
+
 Object.assign(SHOT_LIBRARY, {
   rnHall: { draw: rnHall, cues: (T, d) => [['rise', 0, .06, 0, d], ['step', .2, .08], ['scratch', d * .72, .1, 0, .3], ['hit', d * .74, .3], ['shimmer', d * .74, .12]] },
   rnTavern: { draw: rnTavern, cues: (T, d) => [['crackle', 0, .05, 0, d], ['clunk', .8, .1], ['pour', 1.6, .07, 0, 1]] },
@@ -238,5 +277,7 @@ Object.assign(SHOT_LIBRARY, {
   rnFightOver: { draw: rnFightOver, cues: (T, d) => [['hit', .1, .26], ['hit', .45, .3], ['whoosh', .6, .12], ['hit', .9, .28], ['thud', d * .6, .16], ['thud', d * .75, .14]] },
   rnOffer2: { draw: rnOffer2, cues: (T, d) => [['rise', 0, .06, 0, d], ['step', .3, .09], ['clunk', .9, .12]] },
   rnShadow: { draw: rnShadow, cues: (T, d) => { const at = Math.min(d - .55, Math.max(.9, d * .5)); return [['heart', 0, .14, 0, Math.max(.4, at - .1)], ['whoosh', at - .06, .18], ['hit', at, .34], ['wash', at + .1, .08, 0, 1.2]]; } },
+  rnFarewell: { draw: rnFarewell, cues: (T, d) => [['step', .3, .09], ['step', .8, .09], ['wind', 0, .05, 0, d]].filter(x => x[0] !== 'wind') },
+  rnSpit: { draw: rnSpit, cues: (T, d) => [['step', .2, .09], ['step', .6, .09], ['splash', d * .38 + .35, .1], ['heart', d * .6, .12, 0, Math.max(.5, d * .35)]] },
   rnOverGraves: { draw: rnOverGraves, cues: (T, d) => [['wash', 0, .05, 0, d], ['shimmer', .3, .09], ['birds', .2, .04, .3, 1.2]] }
 });
