@@ -296,6 +296,12 @@ sfx = reverb(sfx, 2.2, .22)
 rate, voice = wavfile.read(audio_dir / "voice.wav")
 voice = resample_poly(voice.astype(np.float64) / 32768, SR, rate)
 voice = filt(voice, "highpass", 65)
+# Kokoro's vocoder adds a hard-edged hiss plateau from about 6 to 10 kHz that turns harsh
+# as each sentence dies away: roll it off, and tame what is left of the sibilance
+voice = sosfilt(butter(6, 7600, "lowpass", fs=SR, output="sos"), voice)
+_hi = sosfilt(butter(2, 4800, "highpass", fs=SR, output="sos"), voice)
+_env = np.clip(uniform_filter1d(np.abs(_hi), int(SR * .012)) / (uniform_filter1d(np.abs(voice), int(SR * .012)) + 1e-6), 0, 1)
+voice = voice - _hi * np.clip((_env - .35) * 1.2, 0, .55)  # de-ess only where the top end dominates
 voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
 env = filt(np.abs(voice), "lowpass", 5, 1)
 speech = env > .01

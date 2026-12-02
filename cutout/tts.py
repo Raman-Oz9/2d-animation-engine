@@ -20,7 +20,7 @@ SR = 24000
 MARK = re.compile(r"\[([0-9.]+)\]")
 # "[Word](/phonemes/)" fixes a pronunciation; only the word counts as script text
 SAY = re.compile(r"\[([^\]]*)\]\(/[^)]*/\)")
-MAX_SPEED = 1.08  # faster than this and Kokoro smears the ends of words
+MAX_SPEED = 1.0  # faster than this and Kokoro smears and buzzes the ends of words
 QUIET = 0.008     # RMS below which a take can be cut without chopping a sound
 
 
@@ -172,7 +172,7 @@ def main(story_file, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     voice, pace = story["voice"], story["pace"]
-    spoken = json.dumps([voice, pace, story["beats"]], sort_keys=True, ensure_ascii=False)
+    spoken = json.dumps([voice, pace, story["beats"], MAX_SPEED], sort_keys=True, ensure_ascii=False)
     key = hashlib.sha256(spoken.encode()).hexdigest()
     stamp = out / "source.sha"
     if (out / "voice.wav").exists() and stamp.exists() and stamp.read_text().strip() == key:
