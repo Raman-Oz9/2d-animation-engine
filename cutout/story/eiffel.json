@@ -137,7 +137,7 @@
   ],
   [
    "paris",
-   "fortune",
+   "costs",
    "efRust",
    "push"
   ],
@@ -219,7 +219,13 @@
   ],
   [
    "run",
-   "bolts",
+   "Lustig",
+   "efTrain",
+   "whip"
+  ],
+  [
+   "run",
+   "Austria",
    "efMap",
    "dissolve"
   ],
@@ -243,12 +249,12 @@
   ],
   [
    "again",
-   "again",
+   "This",
    "efPhone"
   ],
   [
    "again",
-   "calls",
+   "police",
    "efPolice",
    "push"
   ],
@@ -260,7 +266,7 @@
   ],
   [
    "jail",
-   "him",
+   "He",
    "efRock",
    "dissolve"
   ],

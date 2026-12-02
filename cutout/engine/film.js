@@ -53,7 +53,7 @@ const Film = (() => {
     c.save(); c.font = '104px Anton'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
     const space = 28; let size = words.reduce((n, w) => n + c.measureText(w).width, 0) + space * (words.length - 1);
     const fit = Math.min(1, 940 / size);
-    c.translate(540, shot.def.capY || 1560); c.scale(fit * lerp(.86, 1, pop), fit * lerp(.86, 1, pop));
+    c.translate(540, 1560); c.scale(fit * lerp(.86, 1, pop), fit * lerp(.86, 1, pop));
     let x = -size / 2;
     words.forEach((w, i) => {
       const active = t >= g.words[i].s - .03 && (i === words.length - 1 || t < g.words[i + 1].s - .03);
