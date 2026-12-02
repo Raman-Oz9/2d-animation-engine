@@ -22,7 +22,7 @@
   "sentence": 0.12,
   "beat": 0.2,
   "lead": 0.12,
-  "tail": 1.9
+  "tail": 1.0
  },
  "ambient": {
   "chords": [
@@ -118,7 +118,7 @@
   [
    "hook",
    "pretending",
-   "rnEyes",
+   "rnStreet",
    "push"
   ],
   [
@@ -130,14 +130,8 @@
   [
    "insult",
    "A",
-   "rnKira",
+   "rnHall",
    "push"
-  ],
-  [
-   "insult",
-   "Asano",
-   "rnAsano",
-   "whip"
   ],
   [
    "insult",
@@ -155,34 +149,13 @@
    "ronin",
    null,
    "rnGate",
-   "dissolve"
-  ],
-  [
-   "ronin",
-   "warriors",
-   "rnLoose",
-   "push"
-  ],
-  [
-   "drink",
-   null,
-   "rnVow",
-   {
-    "tag": 1
-   },
    "dip"
   ],
   [
    "drink",
-   "He",
-   "rnDrink",
-   "push"
-  ],
-  [
-   "drink",
-   "He#2",
-   "rnStreet",
-   "whip"
+   null,
+   "rnTavern",
+   "dip"
   ],
   [
    "spies",
@@ -199,56 +172,77 @@
   [
    "raid",
    "storm",
-   "rnBreak",
+   "rnOverRaid",
    "push"
   ],
   [
    "raid",
    "who",
-   "rnVow",
+   "rnBreak",
    "whip"
   ],
   [
-   "find",
+   "fight",
    null,
-   "rnBed",
+   "rnFight",
+   {
+    "mode": "a"
+   },
    "dip"
   ],
   [
-   "find",
-   "They",
-   "rnCourt",
+   "fight",
+   "Steel",
+   "rnFightOver",
+   "whip"
+  ],
+  [
+   "fight",
+   "ronin",
+   "rnFight",
+   {
+    "mode": "b"
+   },
    "push"
   ],
   [
    "find",
+   null,
+   "rnOverRaid",
+   {
+    "mode": "search"
+   },
+   "dip"
+  ],
+  [
+   "find",
    "hiding",
-   "rnKiraFear",
-   "whip"
+   "rnCourt",
+   "push"
   ],
   [
    "end",
    null,
-   "rnOffer",
+   "rnOffer2",
    "dip"
   ],
   [
    "end",
-   "He",
-   "rnSlash",
-   "dissolve"
+   "says",
+   "rnKiraFear",
+   "push"
+  ],
+  [
+   "end",
+   "So",
+   "rnShadow",
+   "whip"
   ],
   [
    "grave",
    null,
    "rnProcession",
    "dip"
-  ],
-  [
-   "grave",
-   "master's",
-   "rnIncense",
-   "dissolve"
   ],
   [
    "grave",
@@ -274,14 +268,8 @@
   [
    "last",
    null,
-   "rnGrave",
+   "rnOverGraves",
    "dip"
-  ],
-  [
-   "last",
-   "And",
-   "rnGraves",
-   "dissolve"
   ],
   [
    "last",
