@@ -14,7 +14,7 @@
    "history stories"
   ]
  },
- "voice": "am_liam",
+ "voice": "am_onyx",
  "pace": {
   "speed": 1.2,
   "rate": 4.35,
@@ -59,11 +59,11 @@
   },
   {
    "id": "insult",
-   "text": "Japan, seventeen oh one. A court official mocks Lord Asano. He snaps, and draws a dagger inside the shogun's palace."
+   "text": "Japan, seventeen oh one. A court official mocks Lord Asano. He draws a dagger inside the shogun's palace."
   },
   {
    "id": "law",
-   "text": "The shogun orders Asano to die that day."
+   "text": "The shogun orders him to die that day."
   },
   {
    "id": "ronin",
@@ -71,7 +71,7 @@
   },
   {
    "id": "drink",
-   "text": "Their leader, [Ōishi](/ˈOIʃi/), does the unthinkable. He drinks. He lets the world laugh."
+   "text": "Their leader, [Ōishi](/ˈOIʃi/), drinks. He lets the world laugh."
   },
   {
    "id": "spies",
@@ -82,16 +82,20 @@
    "text": "One winter night, forty-seven [ronin](/ɹˈOnɪn/) storm the mansion of Kira, who mocked their lord."
   },
   {
+   "id": "fight",
+   "text": "Guards pour out. Steel flashes in the snow. The ronin cut through every one."
+  },
+  {
    "id": "find",
-   "text": "His bed is still warm. They search, and find him hiding in a courtyard."
+   "text": "They search the house, and find Kira hiding in a courtyard."
   },
   {
    "id": "end",
-   "text": "They offer him an honorable death. He says nothing. So they end it."
+   "text": "They offer him an honorable death. He says nothing. So they take his head."
   },
   {
    "id": "grave",
-   "text": "They carry his head to their master's grave. Then they surrender."
+   "text": "They carry it to their master's grave. Then they surrender."
   },
   {
    "id": "law2",
