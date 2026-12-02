@@ -41,12 +41,26 @@ try:
         except Exception as e: print("kokoro", v, e)
 except Exception as e: print("kokoro missing", e)
 
-for m in ["en_US-ryan-high", "en_US-lessac-high", "en_GB-northern_english_male-medium", "en_GB-alan-medium", "en_US-joe-medium"]:
+for m in ["en_US-john-medium", "en_US-kusal-medium", "en_US-hfc_male-medium", "en_US-danny-low", "en_US-bryce-medium", "en_GB-alan-low", "en_GB-southern_english_male-medium", "en_GB-northern_english_male-medium"]:
     try:
         subprocess.run([sys.executable, "-m", "piper.download_voices", m], check=True, cwd="/tmp")
         subprocess.run([sys.executable, "-m", "piper", "-m", m, "-f", f"/tmp/{m}.wav"], input=TEXT.encode(), check=True, cwd="/tmp")
         wav, sr = sf.read(f"/tmp/{m}.wav"); save("piper_" + m, wav, sr)
     except Exception as e: print("piper", m, e)
+
+# other open models, each guarded: a failure only skips that model
+try:
+    import torch, torchaudio
+    from chatterbox.tts import ChatterboxTTS
+    m = ChatterboxTTS.from_pretrained(device="cpu")
+    w = m.generate(TEXT, exaggeration=.4, cfg_weight=.5)
+    save("chatterbox_default", w.squeeze(0).numpy(), m.sr)
+except Exception as e: print("chatterbox", e)
+try:
+    from styletts2 import tts as st
+    m = st.StyleTTS2()
+    save("styletts2_default", np.asarray(m.inference(TEXT, diffusion_steps=5, embedding_scale=1)), 24000)
+except Exception as e: print("styletts2", e)
 
 rows.sort(key=lambda r: r[2])
 (OUT / "report.md").write_text("| voice | sec | harsh p95 | harsh mean |\n|---|---|---|---|\n" + "\n".join(f"| {a} | {b} | {c} | {d} |" for a, b, c, d in rows) + "\n")
