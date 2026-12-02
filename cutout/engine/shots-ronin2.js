@@ -126,15 +126,15 @@ function rnOverRaid(c, t, d, T) {
 // ---- the fight: steel and silhouettes -----------------------------------------------------
 function rnFight(c, t, d, T) {
   const win = T.p.mode === 'b';
-  const cam = win ? camKeys(t, [[0, 700, 1360, 1.35], [d, 700, 1010, .96]]) : camKeys(t, [[0, 260, 1150, 1.14], [d, 1250, 1150, 1.14]]);
+  const cam = win ? camKeys(t, [[0, 820, 1360, 1.2], [d, 820, 1010, .86]]) : camKeys(t, [[0, 360, 1150, 1.1], [d, 1250, 1150, 1.1]]);
   rnScene(c, cam, t, { mood: 'night', hz: 1150, stars: .7, moon: [860, 330, 44], cloud: '30,44,76', snow: true }, m => {
     for (const x of [60, 760, 1480]) rnLantern(c, x, 1250, .9, true);
-    for (let k = 0; k < 4; k++) {
-      const rx = 300 + k * 330 + (k % 2) * 30, y = 1520 + (k % 2) * 110, s = .86 + (k % 2) * .1, ph = t * 6 + k * 1.7;
+    for (let k = 0; k < 3; k++) {
+      const rx = 300 + k * 520 + (k % 2) * 30, y = 1520 + (k % 2) * 110, s = .86 + (k % 2) * .1, ph = t * 6 + k * 1.7;
       if (!win) {
         const ar = Math.sin(ph), ag = Math.sin(ph + Math.PI);
         rnDuelist(c, t, rx, y, s, ['rnRonin', 'rnRonin2', 'rnRonin3', 'rnRonin'][k], 1, ar, m.look);
-        rnDuelist(c, t, rx + 260 * s, y, s, 'rnGuard', -1, ag, m.look);
+        rnDuelist(c, t, rx + 250 * s, y, s, 'rnGuard', -1, ag, m.look);
         const sp = Math.pow(Math.max(0, Math.cos(ph)), 10); if (sp > .02) { glow(c, rx + 130 * s, y - 470 * s, 190, '255,240,200', sp); fill(c, circle(rx + 130 * s, y - 470 * s, 18 * sp), '#ffffff', sp); }
       } else {
         const fall = ease(seg(t, k * .1, .5 + k * .1));
@@ -148,19 +148,19 @@ function rnFight(c, t, d, T) {
   if (!win) chip(c, roPop(t, .12), 'STEEL IN THE SNOW', '#ff6a4c', 290, 96);
 }
 function rnFightOver(c, t, d, T) {
-  const cam = camKeys(t, [[0, 540, 1080, .85, -.2], [d, 540, 960, 1.25, .12]]);
+  const cam = camKeys(t, [[0, 540, 1000, 1.0, -.2], [d, 540, 960, 1.4, .12]]);
   c.fillStyle = '#9aa8be'; c.fillRect(0, 0, W, H);
   layer(c, cam, 1, () => {
     c.fillStyle = vgrad(c, 0, 2000, [[0, '#dfe8f0'], [1, '#8a9ab2']]); c.fillRect(-900, -700, 2900, 3500);
     for (let i = 0; i < 40; i++) fill(c, oval(-400 + hash(i) * 1900, -100 + hash(i + 7) * 2300, 30 + hash(i) * 50, 12 + hash(i + 3) * 16), '#f4f8fc', .7);
     for (const [x, y] of [[100, 300], [980, 420], [60, 1600], [1010, 1520]]) { fill(c, circle(x, y, 60), '#2c4438'); fill(c, circle(x - 8, y - 8, 46), '#e8eef4', .8); }
-    for (let i = 0; i < 16; i++) {
-      const cx = 160 + hash(i) * 760, cy = 300 + hash(i + 3) * 1400, a0 = hash(i + 9) * 6, ph = t * 6 + i * 1.3, fall = ease(seg(t, 1 + (i % 8) * .22, 1.6 + (i % 8) * .22)) * (t > d * .55 ? 1 : 0);
-      const ra = a0 + Math.sin(t * .8 + i) * .5, dx = Math.cos(ra) * 40, dy = Math.sin(ra) * 40;
-      rnTop(c, cx - dx, cy - dy, 18, RN_COAT[i % 3], ra + Math.PI / 2);
-      if (!fall) rnTop(c, cx + dx, cy + dy, 18, RN_RED, ra - Math.PI / 2);
+    for (let i = 0; i < 12; i++) {
+      const cx = 230 + hash(i) * 620, cy = 560 + hash(i + 3) * 800, a0 = hash(i + 9) * 6, ph = t * 6 + i * 1.3, fall = ease(seg(t, 1 + (i % 8) * .22, 1.6 + (i % 8) * .22)) * (t > d * .55 ? 1 : 0);
+      const ra = a0 + Math.sin(t * .8 + i) * .5, dx = Math.cos(ra) * 58, dy = Math.sin(ra) * 58;
+      rnTop(c, cx - dx, cy - dy, 28, RN_COAT[i % 3], ra + Math.PI / 2);
+      if (!fall) rnTop(c, cx + dx, cy + dy, 28, RN_RED, ra - Math.PI / 2);
       else { fill(c, oval(cx + dx, cy + dy, 30, 14), RN_RED[1], .7); }
-      const sw = Math.sin(ph) * .9; rnBlade(c, cx - dx, cy - dy, ra + sw, 80, 0); if (!fall) rnBlade(c, cx + dx, cy + dy, ra + Math.PI - sw * .8, 70, 0);
+      const sw = Math.sin(ph) * .9; rnBlade(c, cx - dx, cy - dy, ra + sw, 120, 0); if (!fall) rnBlade(c, cx + dx, cy + dy, ra + Math.PI - sw * .8, 110, 0);
       const sp = Math.pow(Math.max(0, Math.cos(ph)), 10); if (!fall && sp > .02) glow(c, cx, cy, 130, '255,240,200', sp);
     }
   });
@@ -178,7 +178,7 @@ function rnOffer2(c, t, d, T) {
     roSil(c, '#070a14', g => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = 540 + Math.cos(a) * 440, y = 1560 + Math.sin(a) * 110; puppet(g, x, y, .66 + (Math.sin(a) + 1) * .12, { hip: [0, -380], handF: [40, -310], handB: [-40, -310], head: { rot: .05 } }, 'rnRonin', RN_LOOK, x < 540 ? 1 : -1); } });
     const kneel = ease(seg(t, .1, .8));
     puppet(c, 540, 1590, 1.0, { hip: [0, lerp(-380, -150, kneel)], lean: .1 + kneel * .3, footF: [lerp(52, 196, kneel), -36, 0], footB: [lerp(-58, 150, kneel), -40, 0], handF: [lerp(60, 150, kneel), lerp(-320, -262, kneel)], handB: [100, -250], head: { worry: 1, sweat: 1, mouth: .1, rot: .1, ly: .5 } }, 'rnKiraO', m.look, 1);
-    const ox = lerp(1000, 780, ease(seg(t, 0, .9)));
+    const ox = lerp(1100, 900, ease(seg(t, 0, .9)));
     puppet(c, ox, 1600, 1.04, { hip: [0, -384], handF: [150, -330], handB: [120, -320], head: { frown: .6, squint: .3, brow: -.2 } }, 'rnRonin', m.look, -1);
     cel(c, box(ox - 170, 1300, 150, 14, 4), { base: '#6a1c1c', shade: '#321010', light: [-.5, -.8], depth: 6, lw: 3 }); line(c, [[ox - 160, 1294], [ox - 40, 1294]], '#e8eef4', 7, 1, false);
   });
