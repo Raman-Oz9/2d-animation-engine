@@ -14,13 +14,13 @@
    "history stories"
   ]
  },
- "voice": "am_onyx",
+ "voice": "am_eric",
  "pace": {
   "speed": 1.2,
-  "rate": 4.35,
-  "comma": 0.03,
-  "sentence": 0.12,
-  "beat": 0.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
   "lead": 0.12,
   "tail": 1.0
  },
@@ -55,7 +55,8 @@
  "beats": [
   {
    "id": "hook",
-   "text": "Forty-seven samurai spend two years pretending to be worthless."
+   "text": "Forty-seven samurai spend two years pretending to be worthless.",
+   "tempo": 1.05
   },
   {
    "id": "insult",
@@ -63,7 +64,8 @@
   },
   {
    "id": "law",
-   "text": "The shogun orders him to die that day."
+   "text": "The shogun orders him to die that day.",
+   "tempo": 1.05
   },
   {
    "id": "ronin",
@@ -75,15 +77,18 @@
   },
   {
    "id": "spies",
-   "text": "Enemy spies watch him, and relax."
+   "text": "Enemy spies watch him, and relax.",
+   "tempo": 1.05
   },
   {
    "id": "raid",
-   "text": "One winter night, forty-seven [ronin](/ɹˈOnɪn/) storm the mansion of Kira, who mocked their lord."
+   "text": "One winter night, forty-seven [ronin](/ɹˈOnɪn/) storm the mansion of Kira, who mocked their lord.",
+   "tempo": 1.05
   },
   {
    "id": "fight",
-   "text": "Guards pour out. Steel flashes in the snow. The ronin cut through every one."
+   "text": "Guards pour out. Steel flashes in the snow. The ronin cut through every one.",
+   "tempo": 1.05
   },
   {
    "id": "find",
