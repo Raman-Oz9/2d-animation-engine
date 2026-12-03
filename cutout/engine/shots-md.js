@@ -12,7 +12,7 @@
   }
   OUTFITS.mdPriest = { coat: ['#1c1a20', '#0a0a0e'], legs: ['#1c1a20', '#0a0a0e'], boot: ['#14100c', '#080604'], cap: ['#1c1a20', '#0a0a0e'], hair: ['#8a8a90', '#4a4a50'], scarf: null, style: 'tunic', beard: 'full', skin: SKN[0], eye: '#2a1a10', sash: '#d8b848' };
   OUTFITS.mdOff = { coat: ['#8a1c24', '#480c12'], legs: ['#6a1218', '#30080c'], boot: ['#14100c', '#080604'], cap: ['#1c1c3a', '#0c0c1c'], hair: ['#6a6a70', '#3a3a40'], scarf: null, style: 'tunic', beard: 'full', skin: SKN[1], eye: '#2a1a10', sash: '#d8b848' };
-  Object.assign(CAST, { troffea: { skin: ['#efc8a8', '#c88e74', '#8c5646'], hair: ['#5a3a22', '#241408'], style: 'curly', lash: true, iris: ['#5a4a38', '#1c1208'], jaw: -.4, phase: .4 } });
+  Object.assign(CAST, { troffea: { skin: ['#efc8a8', '#c88e74', '#8c5646'], hair: ['#5a3a22', '#241408'], style: 'curly', lash: true, brow: '#3a2418', iris: ['#5a4a38', '#1c1208'], jaw: -.4, coat: ['#8a3a2e', '#4a1c16'], phase: .4 } });
 }
 const MD_LOOK = { light: [-.5, -.8], rim: '#ffd9a0', rimW: 6, drop: 8 };
 const MDSKY = { gold: ['#4a6a9a', '#f4d8a0', '#8a7a62', '#4a4234', '#2a3a58'], dusk: ['#2a2a50', '#e8946a', '#6a5a52', '#2e2822', '#1c2038'], night: ['#060a1a', '#1c2a54', '#2e2a3a', '#0e0c14', '#080c1c'], grey: ['#5a6272', '#b8bec8', '#7a7a76', '#403c36', '#3a4252'] };
@@ -152,8 +152,8 @@ function mdFeet2D(c, t, d, T) {
   layer(c, cam, 1, () => {
     for (let i = 0; i < 70; i++) cel(c, oval(-100 + hash(i) * 1300, 1500 + hash(i + 3) * 500, 70 + hash(i + 5) * 50, 36), { base: '#7a6a52', shade: '#3e3426', light: [-.5, -.8], depth: 5, lw: 3 });
     for (const [x, dir] of [[400, 1], [700, -1]]) { const s = Math.sin(t * 5.4 + x); c.save(); c.translate(x, 1560 - Math.max(0, s * dir) * 90); c.rotate(s * .2 * dir);
-      cel(c, smooth([[-60, -260], [60, -260], [80, -40], [150, 10], [160, 60], [-120, 60], [-90, -20]]), { base: '#e4b894', shade: '#b4805e', light: [-.5, -.8], depth: 10, lw: 6 });
-      for (let k = 0; k < 5; k++) cel(c, circle(80 + k * 17, 50 - k * 4, 17), { base: '#e4b894', shade: '#b4805e', light: [-.5, -.8], depth: 3, lw: 3 });
+      cel(c, smooth([[-50, -300], [50, -300], [64, -110], [130, -30], [205, 24], [208, 64], [-84, 64], [-88, 0], [-62, -120]]), { base: '#e4b894', shade: '#b4805e', light: [-.5, -.8], depth: 10, lw: 6 });
+      for (let k = 0; k < 5; k++) cel(c, circle(130 + k * 17, 56 - k * 5, 15), { base: '#e4b894', shade: '#b4805e', light: [-.5, -.8], depth: 3, lw: 3 });
       const bl = seg(t, T.at('bleed') - .5, T.at('bleed') + .5); fill(c, oval(0, 20, 70 * bl, 30 * bl), '#a8201c', .9 * bl); line(c, [[40, 30], [60, 70]], '#a8201c', 8 * bl, 1, false); c.restore();
       fill(c, oval(x + 40, 1630, 120, 18), '#a8201c', .4 * seg(t, T.at('bleed') - .3, T.at('bleed') + .6)); }
   });
@@ -192,7 +192,7 @@ function mdCouncil(c, t, d, T) {
   familyTag(c, t - .15, 'THE CITY COUNCIL', 'In a panic', '#d94a3a', 330);
 }
 function mdStage(c, t, d, T) {
-  const cam = p3cam(t, mmKeys(T, d, [1400, 8, 0, 250, 1000, 34], [['hire', [1000, 4, 0, 200, 1000, -14], 1.0]]));
+  const cam = p3cam(t, mmKeys(T, d, [1400, 8, 0, 250, 1000, 34], [['hires', [1000, 4, 0, 200, 1000, -14], 1.0]]));
   const W3 = mdBegin(c, t, cam, { sky: 'gold', half: 800 }), b = ease(seg(t, .2, d * .85));
   mdCrowd(W3, 16, -250, 1200, 450, t, { wild: .7 });
   W3.prop(120, 1000, g => { cel(g, box(-420, -160 * b, 840, 160 * b + 4, 6), { base: '#a8824a', shade: '#5a3e1a', light: [-.5, -.8], depth: 14, lw: 6 }); for (let i = 0; i < 5; i++) line(g, [[-400 + i * 200, -160 * b], [-400 + i * 200, 0]], '#4a3418', 8, 1, false); }, .52);
@@ -222,6 +222,13 @@ function mdFallen(c, t, d, T) {
   for (let i = 0; i < 6; i++) W3.s(-500 + i * 200, 1300 + (i % 2) * 200, i % 2 ? 'tired' : 'dance', { outfit: 'mdM' + (i % 5), ph: i, wild: .6 });
   mdEnd(W3);
 }
+function mdWeeks(c, t, d, T) {
+  const k = t / d, cam = p3cam(t, mmKeys(T, d, [1500, 10, 0, 100, 1300, 28], [[d - .05, [2900, 38, 0, 0, 1500, -20], d - .1]]));
+  const sky = k < .3 ? 'gold' : k < .62 ? 'night' : 'gold', W3 = mdBegin(c, t, cam, { sky, half: 1100, lit: k > .3 && k < .62, sun: lerp(-.8, .9, (k * 2) % 1), sunUp: .15 + Math.sin(k * 6.28) * .1 });
+  mdCrowd(W3, 60, 0, 1500, 900, t, { sq: 1.3, wild: .55 });
+  mdEnd(W3);
+  fill(c, box(0, 0, W, H), '#04060e', Math.max(0, .5 - Math.abs(((k * 2) % 1) - .5) * 1.4) * .4);
+}
 // ---- 6. the shrine ------------------------------------------------------------------------------------------------------------------------------------
 function mdMarch(c, t, d, T) {
   const cam = p3cam(t, mmKeys(T, d, [1200, 6, 0, 150, 800 + 0, 0], [[d - .05, [1200, 8, 0, 100, 1700, 18], d - .1]]));
@@ -236,8 +243,8 @@ function mdShoes(c, t, d, T) {
   layer(c, cam, 1, () => {
     for (let i = 0; i < 60; i++) cel(c, oval(-100 + hash(i) * 1300, 1450 + hash(i + 3) * 700, 80 + hash(i + 5) * 40, 38), { base: '#6a5a46', shade: '#34301e', light: [-.5, -.8], depth: 5, lw: 3 });
     for (const [x, r] of [[400, -.1], [720, .08]]) { c.save(); c.translate(x, 1360); c.rotate(r);
-      cel(c, smooth([[-130, -60], [-20, -150], [80, -100], [190, 0], [190, 60], [-140, 60]]), { base: '#c8281c', shade: '#6a1410', light: [-.5, -.8], depth: 14, lw: 7, drop: 14 });
-      line(c, [[-20, -140], [-20, -40]], '#f0e0b0', 10, 1, false); line(c, [[-60, -90], [20, -90]], '#f0e0b0', 10, 1, false); // a cross on each shoe
+      cel(c, smooth([[-140, -90], [-50, -100], [30, -50], [130, -40], [205, 8], [205, 62], [-150, 62]]), { base: '#c8281c', shade: '#6a1410', light: [-.5, -.8], depth: 14, lw: 7, drop: 14 });
+      line(c, [[40, -20], [40, 40]], '#f0e0b0', 9, 1, false); line(c, [[10, 10], [70, 10]], '#f0e0b0', 9, 1, false); // a cross on each shoe
       cel(c, box(-140, 50, 340, 28, 6), { base: '#2a1a10', shade: '#120a06', light: [-.5, -.8], depth: 4, lw: 3 }); c.restore(); }
     glow(c, 560, 1300, 600, '255,200,120', .25);
   });
@@ -254,8 +261,8 @@ function mdBless(c, t, d, T) {
 }
 // ---- 7. why ---------------------------------------------------------------------------------------------------------------------------------------------
 function mdWhy(c, t, d, T) {
-  const cam = mmCam(t, T, d, [540, 960, 1.0, 0], [['Poison', [540, 960, 1.15, 0], .6], ['panic', [1620, 960, 1.15, 0], .8], ['mind', [2700, 960, 1.15, 0], .8]]);
-  mmWall(c, -400, 3400, -300, 2300, '#1a1410', '#07050a');
+  const cam = mmCam(t, T, d, [540, 960, 1.0, 0], [['Poison', [540, 960, 1.1, 0], .5], ['panic', [1240, 960, 1.1, 0], .42], ['mind', [1940, 960, 1.1, 0], .42]]);
+  mmWall(c, -400, 2600, -300, 2300, '#1a1410', '#07050a');
   layer(c, cam, 1, () => {
     // poison: a rye ear and a spotted dark grain
     c.save(); c.translate(540, 960); line(c, [[0, 500], [0, -250]], '#a89a58', 14, 1, false);
@@ -263,14 +270,14 @@ function mdWhy(c, t, d, T) {
     c.fillStyle = '#9ad06a'; c.globalAlpha = .6; for (let i = 0; i < 8; i++) fill(c, circle(Math.sin(t + i) * 120, -300 - ((t * 40 + i * 50) % 220), 8 + i % 3 * 4), '#7ab04a', .4); c.restore(); c.save(); c.translate(540, 960);
     c.fillStyle = '#e8d8a8'; c.font = '700 70px Courier New, monospace'; c.textAlign = 'center'; c.fillText('POISON?', 0, 600); c.restore();
     // panic: a huddled crowd of silhouettes
-    c.save(); c.translate(1620, 960); for (let i = 0; i < 11; i++) { const x = (i - 5) * 70, s = Math.sin(t * 5 + i); roSil(c, '#0a0608', g => puppet(g, x, 520, .55, mdPose('dance', t, { ph: i, wild: 1.2 }).pose, 'mdM' + (i % 5), MD_LOOK, i % 2 ? 1 : -1)); void s; }
+    c.save(); c.translate(1240, 960); for (let i = 0; i < 11; i++) { const x = (i - 5) * 70, s = Math.sin(t * 5 + i); roSil(c, '#0a0608', g => puppet(g, x, 520, .55, mdPose('dance', t, { ph: i, wild: 1.2 }).pose, 'mdM' + (i % 5), MD_LOOK, i % 2 ? 1 : -1)); void s; }
     glow(c, 0, 100, 500, '200,40,40', .3); c.fillStyle = '#e8d8a8'; c.font = '700 70px Courier New, monospace'; c.textAlign = 'center'; c.fillText('PANIC?', 0, 600); c.restore();
     // a mind that breaks: a head with a crack
-    c.save(); c.translate(2700, 960); cel(c, circle(0, 0, 230), { base: '#e0b090', shade: '#a8705a', light: [-.5, -.8], depth: 12, lw: 8 });
+    c.save(); c.translate(1940, 960); cel(c, circle(0, 0, 230), { base: '#e0b090', shade: '#a8705a', light: [-.5, -.8], depth: 12, lw: 8 });
     const cr = easeOut(seg(t, T.at('mind') - .3, T.at('mind') + .5)); line(c, [[0, -230], [-30 * cr, -140 * cr], [30 * cr, -60 * cr], [-20 * cr, 30 * cr], [40 * cr, 120 * cr]], '#1a0c08', 9, 1, false);
     glow(c, 0, 0, 380, '255,160,90', .3 * cr); c.fillStyle = '#e8d8a8'; c.font = '700 70px Courier New, monospace'; c.textAlign = 'center'; c.fillText('A BROKEN MIND?', 0, 440); c.restore();
   });
-  layer(c, cam, 1.3, () => mmDust(c, t, -200, 300, 3300, 1900, 60, .4));
+  layer(c, cam, 1.3, () => mmDust(c, t, -200, 300, 2500, 1900, 60, .4));
   shade(c, .4);
 }
 function mdFinale(c, t, d, T) {
@@ -300,6 +307,7 @@ function mdFinale(c, t, d, T) {
     mdMarch: { draw: mdMarch, cues: (T, d) => [['wash', 0, .08, 0, d], ['step', .3, .06], ['step', .8, .06], ['step', 1.3, .06], ['rise', 0, .06, 0, d]] },
     mdShoes: { draw: mdShoes, cues: (T, d) => [['thud', .3, .12], ['thud', .8, .12], ['shimmer', .4, .08]] },
     mdBless: { draw: mdBless, cues: (T, d) => [['wash', 0, .08, 0, d], ['shimmer', T.at('stops'), .12], ['rise', 0, .06, 0, d], ['birds', T.at('stops'), .08, 0, d]] },
+    mdWeeks: { draw: mdWeeks, cues: (T, d) => [['wash', 0, .1, 0, d], ['step', .3, .07], ['step', .9, .07], ['step', 1.5, .07], ['rise', 0, .08, 0, d]] },
     mdWhy: { draw: mdWhy, cues: (T, d) => [['wash', 0, .08, 0, d], ['drip', T.at('Poison'), .1], ['hit', T.at('panic'), .1], ['crackle', T.at('mind'), .1, 0, 1.0], ['rise', 0, .05, 0, d]] },
     mdFinale: { draw: mdFinale, endCard: true, cues: T => [['hit', T.at(T.p.after), .22], ['shimmer', .5, .1]] }
   });

@@ -104,7 +104,102 @@
   [
    "hook",
    null,
-   "mmGrave"
+   "mdStreetA"
+  ],
+  [
+   "hook",
+   "steps",
+   "mdStreetB"
+  ],
+  [
+   "hook",
+   "She",
+   "mdFeetCU"
+  ],
+  [
+   "setup",
+   null,
+   "mdFaceCU"
+  ],
+  [
+   "setup",
+   "She",
+   "mdDays"
+  ],
+  [
+   "setup",
+   "feet",
+   "mdFeet2D"
+  ],
+  [
+   "spread",
+   null,
+   "mdJoin"
+  ],
+  [
+   "spread",
+   "month",
+   "mdPlaza"
+  ],
+  [
+   "doctors",
+   null,
+   "mdCouncil"
+  ],
+  [
+   "cure",
+   null,
+   "mdStage"
+  ],
+  [
+   "cure",
+   "hires",
+   "mdBand"
+  ],
+  [
+   "worse",
+   null,
+   "mdWorse"
+  ],
+  [
+   "worse",
+   "some",
+   "mdFallen"
+  ],
+  [
+   "weeks",
+   null,
+   "mdWeeks"
+  ],
+  [
+   "shrine",
+   null,
+   "mdMarch"
+  ],
+  [
+   "shrine",
+   "Red",
+   "mdShoes"
+  ],
+  [
+   "shrine",
+   "and",
+   "mdBless"
+  ],
+  [
+   "last",
+   null,
+   "mdWhy"
+  ],
+  [
+   "last",
+   "together",
+   "mdFinale",
+   {
+    "line1": "THE TOWN THAT",
+    "line2": "DANCED TO DEATH.",
+    "after": "together"
+   }
   ]
  ]
 }
