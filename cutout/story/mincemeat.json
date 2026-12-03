@@ -109,7 +109,110 @@
   [
    "hook",
    null,
-   "trFaceCold"
+   "mmWorkshop"
+  ],
+  [
+   "hook",
+   "floats",
+   "mmFloat"
+  ],
+  [
+   "hook",
+   "fool",
+   "mmHitlerCU"
+  ],
+  [
+   "setup",
+   null,
+   "mmMap"
+  ],
+  [
+   "body",
+   null,
+   "mmWarehouse"
+  ],
+  [
+   "body",
+   "They",
+   "mmOfficers"
+  ],
+  [
+   "body",
+   "Major",
+   "mmIDCard"
+  ],
+  [
+   "props",
+   null,
+   "mmTable"
+  ],
+  [
+   "case",
+   null,
+   "mmCase"
+  ],
+  [
+   "case",
+   "says",
+   "mmLetter"
+  ],
+  [
+   "sub",
+   null,
+   "mmSub"
+  ],
+  [
+   "sub",
+   "slides",
+   "mmSlide"
+  ],
+  [
+   "find",
+   null,
+   "mmFisher"
+  ],
+  [
+   "find",
+   "Spain",
+   "mmCopy"
+  ],
+  [
+   "swallow",
+   null,
+   "mmHitlerCU",
+   {
+    "tag": "The man who believed"
+   }
+  ],
+  [
+   "swallow",
+   "moves",
+   "mmTroops"
+  ],
+  [
+   "pay",
+   null,
+   "mmLanding"
+  ],
+  [
+   "pay",
+   "telegram",
+   "mmTelegram"
+  ],
+  [
+   "last",
+   null,
+   "mmGrave"
+  ],
+  [
+   "last",
+   "saved",
+   "mmFinale",
+   {
+    "line1": "THE MAN WHO",
+    "line2": "NEVER WAS.",
+    "after": "thousands"
+   }
   ]
  ]
 }
