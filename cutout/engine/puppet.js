@@ -195,6 +195,11 @@ function head(c, o, e, look) {
     line(c, [[-49, -48], [2, -60], [52, -50]], '#0c0e16', 11);
     cel(c, smooth([[6, -50, 1], [50, -50], [74, -38, 1], [40, -39], [8, -42, 1]]), { base: '#12141c', ...look, lw: 4 });
     fill(c, circle(26, -68, 7), '#e8c25a');
+  } else if (o.pickel) { // German spiked helmet, side view
+    cel(c, smooth([[-52, -40, 1], [-60, -86], [-30, -114], [10, -122], [50, -106], [60, -72], [54, -42, 1], [2, -50]]), { base: '#3a3b44', shade: '#15161c', ...look, depth: 14 });
+    cel(c, smooth([[8, -46, 1], [56, -46], [84, -34, 1], [44, -36], [10, -40, 1]]), { base: '#14151c', ...look, lw: 4 });
+    line(c, [[-52, -48], [4, -58], [54, -50]], '#e0b84a', 6, 1, false);
+    fill(c, circle(26, -78, 9), '#e0b84a'); cel(c, poly([[-2, -118], [16, -118], [7, -168]]), { base: '#e0b84a', shade: '#8a6a18', ...look, depth: 4, lw: 3 }); fill(c, circle(7, -118, 9), '#e0b84a');
   } else if (o.bare) { // sleek side-parted hair
     cel(c, smooth([[-52, -10], [-60, -52], [-36, -80], [4, -88], [40, -78], [56, -50], [48, -38, 1], [36, -56], [6, -60], [-12, -62, 1], [-30, -40], [-34, -8]]), { base: o.hair[0], shade: o.hair[1], ...look, depth: 13 });
     for (let i = 0; i < 4; i++) line(c, [[-14 + i * 4, -64], [10 + i * 10, -80 + i * 5], [34 + i * 6, -62 + i * 6]], '#0a0608', 2.5, .6);
@@ -248,7 +253,7 @@ function torso(c, o, look, sway, lean) {
     line(c, [[-56, -356], [60, -356]], '#241610', 22, 1, false);
     line(c, [[-46, -470], [-20, -452], [-4, -458]], o.coat[1], 4); line(c, [[34, -430], [50, -444], [60, -438]], o.coat[1], 4);
   } else if (o.style === 'suit') {
-    cel(c, poly([[-30, -622], [42, -622], [20, -470], [6, -440], [-8, -470]]), { base: '#f2ede2', shade: '#b9b2a4', ...look, depth: 8, lw: 3 });
+    cel(c, poly([[-30, -622], [42, -622], [20, -470], [6, -440], [-8, -470]]), { base: o.shirtCol || '#f2ede2', shade: o.shirtCol ? o.coat[1] : '#b9b2a4', ...look, depth: 8, lw: 3 });
     if (o.tie) cel(c, poly([[-2, -604], [16, -604], [12, -588], [20, -486], [8, -462], [-4, -486], [2, -588]]), { base: o.tie, shade: '#1c0a0c', ...look, depth: 5, lw: 2.5 });
     for (const k of [-1, 1]) cel(c, poly([[6 + k * 38, -626], [6 + k * 50, -556], [6 + k * 34, -548], [6 + k * 40, -530], [8, -438], [6 + k * 24, -560]]), { base: o.coat[0], shade: o.coat[1], ...look, depth: 8, lw: 3 });
     for (let i = 0; i < 2; i++) fill(c, circle(20, -418 + i * 50, 7), '#0c0e14');
