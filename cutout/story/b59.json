@@ -94,7 +94,87 @@
   [
    "hook",
    null,
-   "mdFeetCU"
+   "sbDeep"
+  ],
+  [
+   "hook",
+   "nuclear",
+   "sbTorpedo"
+  ],
+  [
+   "setup",
+   null,
+   "sbMap"
+  ],
+  [
+   "setup",
+   "lost",
+   "sbRadio"
+  ],
+  [
+   "setup",
+   "air",
+   "sbHeat"
+  ],
+  [
+   "esc",
+   null,
+   "sbDestroyer"
+  ],
+  [
+   "esc",
+   "Inside",
+   "sbFear"
+  ],
+  [
+   "esc",
+   "thinks",
+   "sbFaceCU"
+  ],
+  [
+   "blast",
+   null,
+   "sbBlast"
+  ],
+  [
+   "vote",
+   null,
+   "sbCaptain"
+  ],
+  [
+   "vote",
+   "To",
+   "sbThree"
+  ],
+  [
+   "no",
+   null,
+   "sbArk1"
+  ],
+  [
+   "no",
+   "He",
+   "sbNoCU"
+  ],
+  [
+   "no",
+   "argues",
+   "sbHours"
+  ],
+  [
+   "end",
+   null,
+   "sbSurface"
+  ],
+  [
+   "end",
+   "world",
+   "sbEnd",
+   {
+    "line1": "ONE MAN SAID NO.",
+    "line2": "THE WORLD WENT ON.",
+    "after": "man's"
+   }
   ]
  ]
 }
