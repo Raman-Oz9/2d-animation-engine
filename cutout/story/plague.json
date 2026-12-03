@@ -70,13 +70,23 @@
    "tempo": 1.0
   },
   {
+   "id": "doctors",
+   "text": "Doctors blame hot blood, and prescribe the strangest cure.",
+   "tempo": 1.0
+  },
+  {
    "id": "cure",
-   "text": "The city panics. Its cure? More dancing. They build a stage, and hire musicians.",
+   "text": "More dancing. The city builds a stage, and hires musicians.",
    "tempo": 1.0
   },
   {
    "id": "worse",
    "text": "It makes things worse. Dancers collapse from exhaustion, and some may never get up.",
+   "tempo": 1.0
+  },
+  {
+   "id": "weeks",
+   "text": "Days turn to weeks. The streets never go quiet.",
    "tempo": 1.0
   },
   {
