@@ -64,8 +64,8 @@ function mhBegin(c, t, cam, o) {
       // the red door in a carved stone arch
       const dz = zd - 70, dw = 140, arch = mhArc(0, 0, dw, 290, 10);
       p3poly(c, cam, arch.map(([a, b]) => [x1, b, zd - 85 + (a + dw / 2) * (170 / dw) - 85 + 85 - 0]), '#b4ac98');
-      p3poly(c, cam, mhArc(0, 0, dw - 24, 268, 10).map(([a, b]) => [x1 - sd * 4, b, zd - 58 + (a + (dw - 24) / 2) * ((116) / (dw - 24))]), '#a81820');
-      for (const [pa, pb] of [[-52, -6], [6, 52]]) for (const [ya, yb] of [[28, 120], [140, 230]]) q(x1 - sd * 6, ya, yb, zd + pa * .85, zd + pb * .85, '#c4262c');
+      p3poly(c, cam, mhArc(0, 0, dw - 24, 268, 10).map(([a, b]) => [x1 - sd * 4, b, zd - 58 + (a + (dw - 24) / 2) * ((116) / (dw - 24))]), (o.doorCol || ['#a81820', '#c4262c'])[0]);
+      for (const [pa, pb] of [[-52, -6], [6, 52]]) for (const [ya, yb] of [[28, 120], [140, 230]]) q(x1 - sd * 6, ya, yb, zd + pa * .85, zd + pb * .85, (o.doorCol || ['#a81820', '#c4262c'])[1]);
       if (near) { for (const zz of [zd - 28, zd + 28]) { ln(x1 - sd * 8, [28, zz], [230, zz], 'rgba(60,6,10,.5)', 3); } ln(x1 - sd * 8, [130, zd - 56], [130, zd + 56], 'rgba(60,6,10,.5)', 3); for (const yy of [60, 200]) { ln(x1 - sd * 9, [yy, zd - 54], [yy, zd - 24], '#1c1c24', 8); ln(x1 - sd * 9, [yy, zd + 24], [yy, zd + 54], '#1c1c24', 8); } const kp = p3(cam, x1 - sd * 10, 150, zd + 38); if (kp.zc > P3.NEAR) { fill(c, circle(kp.x, kp.y, 11 * kp.k), '#e8c860'); } const kn = p3(cam, x1 - sd * 10, 190, zd); if (kn.zc > P3.NEAR) { c.beginPath(); c.arc(kn.x, kn.y + 14 * kn.k, 12 * kn.k, 0, TAU); c.strokeStyle = '#e8c860'; c.lineWidth = Math.max(2, 5 * kn.k); c.stroke(); } }
       q(x1 - sd * 60, 0, 22, zd - 90, zd + 90, '#8e887a'); q(x1 - sd * 110, 0, 12, zd - 100, zd + 100, '#77716a');
       const lp = p3(cam, x1 - sd * 20, 270, zd + 130); if (lp.zc > P3.NEAR * 2) { line(c, [[lp.x, lp.y - 22 * lp.k], [lp.x - sd * 30 * lp.k, lp.y - 22 * lp.k]], '#1a1a22', Math.max(2, 5 * lp.k), 1, false); fill(c, box(lp.x - 9 * lp.k - sd * 30 * lp.k, lp.y - 18 * lp.k, 18 * lp.k, 30 * lp.k, 3), '#ffe098'); glow(c, lp.x - sd * 30 * lp.k, lp.y, 220 * lp.k, '255,200,120', .55); }
