@@ -89,7 +89,97 @@
   [
    "hook",
    null,
-   "mdFeetCU"
+   "mhTown"
+  ],
+  [
+   "hook",
+   "every",
+   "mhDoorCU"
+  ],
+  [
+   "hook",
+   "Strangers",
+   "mhAsk"
+  ],
+  [
+   "setup",
+   null,
+   "mhArrive"
+  ],
+  [
+   "setup",
+   "innkeeper",
+   "mhInn"
+  ],
+  [
+   "setup",
+   "bolts",
+   "mhBolt"
+  ],
+  [
+   "setup",
+   "lights",
+   "mhLantern"
+  ],
+  [
+   "esc",
+   null,
+   "mhBells"
+  ],
+  [
+   "esc",
+   "fog",
+   "mhFogRoll"
+  ],
+  [
+   "esc",
+   "thick",
+   "mhHand"
+  ],
+  [
+   "tense",
+   null,
+   "mhStep"
+  ],
+  [
+   "tense",
+   "red",
+   "mhGlow"
+  ],
+  [
+   "reveal",
+   null,
+   "mhChild"
+  ],
+  [
+   "reveal",
+   "Red",
+   "mhScatter"
+  ],
+  [
+   "reveal",
+   "last",
+   "mhEye"
+  ],
+  [
+   "end",
+   null,
+   "mhPaint"
+  ],
+  [
+   "end",
+   "lost",
+   "mhHome"
+  ],
+  [
+   "end",
+   "never",
+   "mhMap",
+   {
+    "line1": "IT WAS NEVER SUPERSTITION.",
+    "line2": "IT WAS A MAP.",
+    "after": "map"
+   }
   ]
  ]
 }
