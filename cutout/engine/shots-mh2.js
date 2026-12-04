@@ -50,13 +50,15 @@ function mhHouse2D(c, cx, w, base, floors, seed, lit) {
   cel(c, box(cx + w * .28, top - 200, 44, 140, 2), { base: '#8a4a3a', shade: '#4e281e', light: [-.5, -.8], depth: 5, lw: 4 }); fill(c, box(cx + w * .28 - 6, top - 212, 56, 16), '#3a3a42');
   cel(c, box(cx - 30, top - 140, 60, 70, 4), { base: '#1c2840', shade: '#0a1020', light: [-.5, -.8], depth: 4, lw: 4 });
 }
+function mhHouseK(c, cx, w, base, floors, seed, lit, k) { c.save(); c.translate(cx, base); c.scale(k, k); c.translate(-cx, -base); mhHouse2D(c, cx, w, base, floors, seed, lit); c.restore(); }
+// 2D SCALE BOOK: person height Hp = 830*s. Door = 1.2*Hp tall, .45*door wide. Ground floor = 1.5*door? (house k=2.5: 300*2.5=750).
 function mhFogVeil(c, t, a, col = '206,212,218') { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(${col},${a * .6})`); g.addColorStop(1, `rgba(${col},${a})`); c.fillStyle = g; c.fillRect(-100, -100, W + 200, H + 200); for (let k = 0; k < 8; k++) fill(c, oval(((hash(k) * 1500 + t * (14 + k * 3)) % 1500) - 200, 300 + k * 200, 420, 70), `rgb(${col})`, a * .3); }
 
 // ---- hook -------------------------------------------------------------------------------------------------------------------------------
 function mhTown(c, t, d, T) {
   const cam = p3cam(t, mmKeys(T, d, [3700, 4, 0, 760, 3800, 0], [[d - .05, [2700, 3, 0, 780, 3800, 0], d * .95]]));
   const W3 = mhBegin(c, t, cam, { sky: 'dusk', glow: .55, lit: .5, fog: .12 });
-  W3.s(-260, 1200, 'march', { outfit: 'mhMan', face: 1, wph: t * .8 }); W3.s(300, 1800, 'march', { outfit: 'mdW1', face: -1, wph: t * .75 + .4 }); W3.s(-60, 2500, 'march', { outfit: 'mhMan2', face: 1, wph: t * .7 + .8 });
+  W3.s(-200, 1400, 'front', { outfit: 'mhMan', wph: -t * .8 }); W3.s(240, 1900, 'front', { outfit: 'mdW1', face: -1, wph: -t * .75 + .4 }); W3.s(-60, 2600, 'front', { outfit: 'mhMan2', wph: -t * .7 + .8 });
   mdEnd(W3);
   chip(c, easeOut(seg(t, .05, .4)) * (1 - seg(t, d - .6, d - .1)), 'MARROW HILL', '#ff6a5a', 330, 92);
 }
@@ -73,39 +75,38 @@ function mhDoorCU(c, t, d, T) {
   shade(c, .3);
 }
 function mhAsk(c, t, d, T) {
-  const cam = mmCam(t, T, d, [540, 1050, 1.05, 0], [['dark', [540, 120, 1.0, 0], .9]]);
+  const cam = mmCam(t, T, d, [540, 1290, 1.3, 0], [['dark', [540, 420, 1.0, 0], .9]]);
   mhSkyTown(c, t, 760);
   layer(c, cam, 1, () => {
     fill(c, box(-500, 760, 2100, 1300), '#3a3430'); mhCobbles(c, -500, 1600, 1500, 2100, 1);
-    for (const [x, sd2] of [[330, 0], [760, 1], [1190, 2]]) mhHouse2D(c, x, 400, 1500, 2, sd2 + 1, .5);
-    mhDoor2D(c, 330, 1500, 150, 300, { glow: .5 }); mhDoor2D(c, 760, 1500, 150, 300, { glow: .5 }); mhDoor2D(c, 1190, 1500, 150, 300, { glow: .5 });
-    sbFig(c, 380, 1590, 1.2, 'argue', 'mhTrav', { t, ph: 1, face: 1 }); sbFig(c, 700, 1590, 1.2, 'argue', 'mhMan', { t, ph: 2, face: -1 });
+    for (const [x, sd2] of [[200, 0], [900, 1], [1600, 2]]) { mhHouseK(c, x, 280, 1500, 2, sd2 + 1, .5, 2.5); mhDoor2D(c, x, 1500, 270, 600, { glow: .5 }); }
+    sbFig(c, 470, 1590, .62, 'argue', 'mhTrav', { t, ph: 1, face: 1 }); sbFig(c, 640, 1590, .62, 'argue', 'mhMan', { t, ph: 2, face: -1 });
     const pt = ease(seg(t, T.at('told') - .1, T.at('told') + .4)); if (pt > 0) { c.save(); c.globalAlpha = pt; c.fillStyle = '#ff6a5a'; c.font = '900 120px Anton'; c.textAlign = 'center'; c.fillText('LEAVE.', 540, 280); c.restore(); }
   });
   shade(c, .25);
 }
 // ---- setup -------------------------------------------------------------------------------------------------------------------------------
 function mhArrive(c, t, d, T) {
-  const zS = lerp(3300, 1500, ease(t / d)), cam = p3cam(t, mmKeys(T, d, [1500, 3, 0, 430, 3300, 0], [[d - .05, [1500, 3, 0, 430, 1500, 0], d * .95]]));
+  const zS = lerp(3300, 1500, ease(t / d)), cam = p3cam(t, mmKeys(T, d, [850, 3, 0, 150, 3300, 0], [[d - .05, [800, 3, 0, 150, 1500, 0], d * .95]]));
   const W3 = mhBegin(c, t, cam, { sky: 'dusk', glow: .5, lit: .6, fog: .1 });
-  W3.s(0, zS, 'march', { outfit: 'mhTrav', face: -1, wph: t * 1.1 }); W3.prop(130, zS, g => { cel(g, box(-10, -330, 90, 120, 10), { base: '#6a4a2a', shade: '#32200e', light: [-.5, -.8], depth: 5, lw: 5 }); line(g, [[-6, -330], [30, -430], [64, -330]], '#2a1a0e', 7, 1, false); }, .52);
+  W3.s(0, zS, 'front', { outfit: 'mhTrav', wph: -t * 1.1 }); W3.prop(46, zS, g => { cel(g, box(-10, -330, 90, 120, 10), { base: '#6a4a2a', shade: '#32200e', light: [-.5, -.8], depth: 5, lw: 5 }); line(g, [[-6, -330], [30, -430], [64, -330]], '#2a1a0e', 7, 1, false); }, .29);
   mdEnd(W3);
 }
 function mhInn(c, t, d, T) {
-  const cam = mmCam(t, T, d, [640, 1000, 1.05, 0], [['nothing', [640, 960, 1.35, 0], .9]]);
+  const cam = mmCam(t, T, d, [760, 1300, 1.25, 0], [['nothing', [680, 1290, 1.7, 0], .9]]);
   mmWall(c, -400, 1600, -300, 1800, '#3a2416', '#1a0e06');
   layer(c, cam, 1, () => {
     for (let x = -400; x < 1600; x += 160) cel(c, box(x, -200, 40, 1700, 2), { base: '#4a2e1a', shade: '#22120a', light: [-.5, -.8], depth: 4, lw: 4 });
     for (let y = 0; y < 1500; y += 100) line(c, [[-400, y], [1600, y]], 'rgba(0,0,0,.25)', 3, 1, false);
     cel(c, box(-300, 0, 2000, 70, 4), { base: '#3a2210', shade: '#1a0e06', light: [-.5, -.8], depth: 8, lw: 6 }); for (const x of [100, 700, 1300]) cel(c, box(x, 0, 60, 1500, 2), { base: '#3a2210', shade: '#1a0e06', light: [-.5, -.8], depth: 6, lw: 5 });
-    cel(c, box(820, 280, 340, 440, 6), { base: '#1c2840', shade: '#0a1020', light: [-.5, -.8], depth: 8, lw: 7 }); for (let k = 1; k < 4; k++) { line(c, [[820 + k * 85, 280], [820 + k * 85, 720]], '#14100c', 5, 1, false); line(c, [[820, 280 + k * 110], [1160, 280 + k * 110]], '#14100c', 5, 1, false); }
-    mhDoor2D(c, 990, 740, 130, 260, { glow: .4 }); fill(c, box(820, 280, 340, 440), '#1c2840', .0);
+    cel(c, box(900, 280, 300, 330, 6), { base: '#1c2840', shade: '#0a1020', light: [-.5, -.8], depth: 8, lw: 7 }); for (let k = 1; k < 4; k++) { line(c, [[900 + k * 75, 280], [900 + k * 75, 610]], '#14100c', 5, 1, false); line(c, [[900, 280 + k * 82], [1200, 280 + k * 82]], '#14100c', 5, 1, false); }
+    mhDoor2D(c, 1130, 1500, 290, 660, { glow: .4 });
     cel(c, box(-200, 420, 520, 30, 4), { base: '#6a4426', shade: '#32200e', light: [-.5, -.8], depth: 4, lw: 4 }); for (let k = 0; k < 6; k++) { cel(c, box(-170 + k * 80, 340, 44, 80, 6), { base: '#c8c8d0', shade: '#6a6a74', light: [-.5, -.8], depth: 4, lw: 3 }); }
     cel(c, box(-200, 760, 520, 30, 4), { base: '#6a4426', shade: '#32200e', light: [-.5, -.8], depth: 4, lw: 4 }); for (let k = 0; k < 5; k++) cel(c, box(-170 + k * 90, 680, 50, 80, 8), { base: '#5a3a22', shade: '#2a1a0e', light: [-.5, -.8], depth: 4, lw: 4 });
     c.save(); c.translate(160, 40); for (let k = 0; k < 3; k++) { line(c, [[k * 520, 0], [k * 520, 200]], '#1a1a22', 4, 1, false); cel(c, smooth([[k * 520 - 40, 200], [k * 520 - 30, 260], [k * 520 + 30, 260], [k * 520 + 40, 200]]), { base: '#e8c860', shade: '#8a6a1c', light: [-.5, -.8], depth: 4, lw: 4 }); glow(c, k * 520, 240, 260, '255,190,100', .5); } c.restore();
-    cel(c, box(-60, 1180, 1000, 360, 8), { base: '#5a3a22', shade: '#2a1a0e', light: [-.5, -.8], depth: 12, lw: 8 }); cel(c, box(-80, 1150, 1040, 44, 6), { base: '#7a5230', shade: '#3a2410', light: [-.5, -.8], depth: 7, lw: 6 });
+    cel(c, box(-60, 1180, 800, 360, 8), { base: '#5a3a22', shade: '#2a1a0e', light: [-.5, -.8], depth: 12, lw: 8 }); cel(c, box(-80, 1150, 1040, 44, 6), { base: '#7a5230', shade: '#3a2410', light: [-.5, -.8], depth: 7, lw: 6 });
     cel(c, circle(-260, 1400, 120), { base: '#3a2616', shade: '#180e06', light: [-.5, -.8], depth: 8, lw: 6 }); glow(c, -260, 1420, 380, '255,140,60', .55); for (let k = 0; k < 5; k++) fill(c, oval(-260 + Math.sin(t * 8 + k) * 20, 1440 - k * 24, 14, 30), k % 2 ? '#ff9a30' : '#ffd060');
-    sbFig(c, 480, 1590, 1.25, 'arms', 'mdW1', { t, ph: 2, face: -1 }); sbFig(c, 860, 1590, 1.2, 'argue', 'mhTrav', { t, ph: 1, face: -1 });
+    sbFig(c, 600, 1590, .72, 'arms', 'mdW1', { t, ph: 2, face: -1 }); sbFig(c, 820, 1590, .7, 'argue', 'mhTrav', { t, ph: 1, face: -1 });
     cel(c, box(-300, 1520, 2000, 80, 4), { base: '#2a1a0e', shade: '#100804', light: [-.5, -.8], depth: 4, lw: 4 });
   });
   shade(c, .3);
@@ -144,7 +145,7 @@ function mhBells(c, t, d, T) {
   shade(c, .3);
 }
 function mhFogRoll(c, t, d, T) {
-  const fg = ease(seg(t, 0, d - .4)), cam = p3cam(t, mmKeys(T, d, [2600, 4, 0, 700, 2600, 0], [['marsh', [3600, 3, 0, 500, 5600, 0], 1.0], ['thick', [1900, 4, 0, 440, 2400, 0], .8]]));
+  const fg = ease(seg(t, 0, d - .4)), cam = p3cam(t, mmKeys(T, d, [2600, 4, 0, 700, 2600, 0], [['marsh', [3600, 3, 0, 500, 5600, 0], 1.0], ['thick', [1100, 4, 0, 200, 2200, 0], .8]]));
   const W3 = mhBegin(c, t, cam, { sky: 'night', glow: .35, lit: .7, fog: .1 + fg * .75, lantern: 1 });
   W3.s(0, 2000, 'watch', { outfit: 'mhTrav', face: -1 });
   mdEnd(W3);
@@ -167,15 +168,15 @@ function mhHand(c, t, d, T) {
 }
 // ---- tense ---------------------------------------------------------------------------------------------------------------------------------------
 function mhStep(c, t, d, T) {
-  const vn = T.at('vanished'), fg = .2 + .75 * ease(seg(t, T.at('steps') - .1, vn + .2)), zS = lerp(1200, 1900, ease(seg(t, 0, d))), cam = p3cam(t, mmKeys(T, d, [1300, 3, 0, 430, 1200, 0], [[d - .05, [1400, 3, 0, 430, 1900, 0], d * .95]]));
+  const vn = T.at('vanished'), fg = .2 + .75 * ease(seg(t, T.at('steps') - .1, vn + .2)), zS = lerp(1900, 1200, ease(seg(t, 0, d))), cam = p3cam(t, mmKeys(T, d, [750, 3, 0, 150, 1900, 0], [[d - .05, [700, 3, 0, 150, 1200, 0], d * .95]]));
   const W3 = mhBegin(c, t, cam, { sky: 'fog', glow: .0, lit: .6, fog: fg, lantern: 1 });
-  W3.s(0, zS, 'march', { outfit: 'mhTrav', face: 1, wph: t * 1.0 });
+  W3.s(0, zS, 'front', { outfit: 'mhTrav', wph: -t * 1.0 });
   mdEnd(W3);
 }
 function mhGlow(c, t, d, T) {
-  const sq = ease(seg(t, T.at('red') - .1, d - .3)), cam = p3cam(t, mmKeys(T, d, [1500, 3, 0, 320, 1500, 0], [[d - .05, [1700, 3, 0, 380, 3200, 0], d * .95]]));
+  const sq = ease(seg(t, T.at('red') - .1, d - .3)), cam = p3cam(t, mmKeys(T, d, [750, 3, 0, 150, 2300, 0], [[d - .05, [750, 3, 0, 150, 1700, 0], d * .95]]));
   const W3 = mhBegin(c, t, cam, { sky: 'fog', glow: 1, doorSeq: sq, lit: .3, fog: .95, lantern: 0 });
-  W3.s(0, 1500 + sq * 900, 'march', { outfit: 'mhTrav', face: 1, wph: t * 1.0 });
+  W3.s(0, 2300 - sq * 600, 'front', { outfit: 'mhTrav', wph: -t * 1.0 });
   mdEnd(W3);
 }
 // ---- reveal -----------------------------------------------------------------------------------------------------------------------------------------
@@ -187,7 +188,7 @@ function mhChild(c, t, d, T) {
     fill(c, box(-400, 1380, 1900, 800), '#34402e'); for (let i = 0; i < 70; i++) { const x = -300 + hash(i) * 1700, y = 1400 + hash(i + 4) * 600; fill(c, oval(x, y, 40 + hash(i + 2) * 70, 8 + hash(i + 3) * 14), hash(i) > .5 ? '#3e4c3a' : '#2a362a', .8); }
     fill(c, oval(540, 1640, 520, 60), '#1a2830', .6); fill(c, oval(500, 1630, 300, 20), '#8aa0a8', .3);
     for (let k = 0; k < 6; k++) fill(c, oval(300 + (k * 140 + 40 * u * 8) % 900, 1760, 14, 6), '#0a1214', .5 * (1 - gone));
-    c.save(); c.globalAlpha = 1 - gone; sbFig(c, 440 + u * 360, 1620, .6, 'march', 'mhKid', { t, ph: 1, face: 1, wph: t * 1.2 }); const kx = 440 + u * 360; cel(c, circle(kx + 46, 1440, 22), { base: '#c84a5a', shade: '#6a1c26', light: [-.5, -.8], depth: 4, lw: 4 }); c.restore();
+    c.save(); c.globalAlpha = 1 - gone; sbFig(c, 440 + u * 360, 1620, .5, 'march', 'mhKid', { t, ph: 1, face: 1, wph: t * 1.2 }); const kx = 440 + u * 360; cel(c, circle(kx + 40, 1480, 18), { base: '#c84a5a', shade: '#6a1c26', light: [-.5, -.8], depth: 4, lw: 4 }); c.restore();
   });
   mhFogVeil(c, t, .25 + gone * .55, '170,186,196'); fill(c, box(-50, -50, 1200, 2100), '#2a4a7a', .12); shade(c, .35);
 }
@@ -223,20 +224,20 @@ function mhEye(c, t, d, T) {
 }
 // ---- end ----------------------------------------------------------------------------------------------------------------------------------------------
 function mhPaint(c, t, d, T) {
-  const cam = mmCam(t, T, d, [330, 1000, 1.0, 0], [[d - .05, [1800, 1000, 1.0, 0], d * .8]]);
+  const cam = mmCam(t, T, d, [330, 1240, 1.15, 0], [[d - .05, [2100, 1240, 1.15, 0], d * .8]]);
   mhSkyTown(c, t, 740);
   layer(c, cam, 1, () => {
-    fill(c, box(-500, 740, 3200, 1400), '#3a3430'); mhCobbles(c, -500, 2700, 1540, 2200, 4);
-    for (let i = 0; i < 4; i++) { const x = 300 + i * 540; mhHouse2D(c, x, 480, 1540, 3, i + 1, .7);
-      const pr = ease(seg(t, T.at('painted') - .1 + i * .35, T.at('painted') + .6 + i * .35)); c.save(); c.beginPath(); c.rect(x - 130, 1540 - 340, 260, 340 * pr); c.clip(); mhDoor2D(c, x, 1540, 160, 300, { glow: .3 * pr }); c.restore(); c.save(); c.globalAlpha = 1 - pr; mhDoor2D(c, x, 1540, 160, 300, { glow: 0 }); c.globalAlpha = 1; c.restore(); if (pr < 1) fill(c, box(x - 130, 1540 - 340 + 340 * pr - 4, 260, 8), '#ff5a50', .8);
-      sbFig(c, x + 150, 1600, 1.0, 'hammer', 'mhPaint', { t, ph: i, face: -1 }); cel(c, box(x + 200, 1530, 48, 56, 6), { base: '#c4262c', shade: '#6a1016', light: [-.5, -.8], depth: 4, lw: 4 }); }
+    fill(c, box(-500, 740, 3600, 1400), '#3a3430'); mhCobbles(c, -500, 3100, 1540, 2200, 4);
+    for (let i = 0; i < 4; i++) { const x = 300 + i * 700; mhHouseK(c, x, 280, 1540, 3, i + 1, .7, 2.5);
+      const pr = ease(seg(t, T.at('painted') - .1 + i * .35, T.at('painted') + .6 + i * .35)); c.save(); c.beginPath(); c.rect(x - 200, 1540 - 740, 400, 740 * pr); c.clip(); mhDoor2D(c, x, 1540, 270, 600, { glow: .3 * pr }); c.restore(); c.save(); c.globalAlpha = 1 - pr; mhDoor2D(c, x, 1540, 270, 600, { glow: 0 }); c.globalAlpha = 1; c.restore(); if (pr < 1) fill(c, box(x - 200, 1540 - 740 + 740 * pr - 4, 400, 8), '#ff5a50', .8);
+      sbFig(c, x + 270, 1600, .62, 'hammer', 'mhPaint', { t, ph: i, face: -1 }); cel(c, box(x + 320, 1555, 34, 40, 5), { base: '#c4262c', shade: '#6a1016', light: [-.5, -.8], depth: 4, lw: 4 }); }
   });
   shade(c, .25);
 }
 function mhHome(c, t, d, T) {
-  const u = ease(t / d), zS = lerp(3000, 1300, u), cam = p3cam(t, mmKeys(T, d, [1400, 3, 0, 400, 3000, 0], [[d - .05, [1400, 3, 0, 400, 1300, 0], d * .95]]));
+  const u = ease(t / d), zS = lerp(3000, 1300, u), cam = p3cam(t, mmKeys(T, d, [800, 3, 0, 150, 3000, 0], [[d - .05, [750, 3, 0, 150, 1300, 0], d * .95]]));
   const W3 = mhBegin(c, t, cam, { sky: 'night', glow: 1, doorSeq: 1, lit: .3, fog: .85, lantern: 0 });
-  W3.s(0, zS, 'march', { outfit: 'mhMan2', face: -1, wph: t * 1.0 });
+  W3.s(0, zS, 'front', { outfit: 'mhMan2', wph: -t * 1.0 });
   mdEnd(W3);
 }
 function mhMap(c, t, d, T) {

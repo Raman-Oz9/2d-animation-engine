@@ -17,6 +17,18 @@ const MH_SKY = { dusk: ['#241f4a', '#9a4a68', '#f0a070', '#2a2430', '#0e0c16'], 
 const MH_PLASTER = [['#dccfb2', '#a89a7c'], ['#cdbf9e', '#9a8c6e'], ['#d8c3a0', '#a08c6a'], ['#c0b294', '#8e8068']];
 const MH_SHUT = ['#2c4a42', '#2a3a5a', '#3a4a2a', '#4a3a2a'];
 function mhArc(cx, y0, w, h, n = 10) { const pts = [[cx - w / 2, y0], [cx - w / 2, y0 + h * .55]]; for (let k = 1; k < n; k++) { const a = Math.PI * k / n; pts.push([cx - Math.cos(a) * w / 2, y0 + h * .55 + Math.sin(a) * h * .45]); } pts.push([cx + w / 2, y0 + h * .55], [cx + w / 2, y0]); return pts; }
+// SCALE BOOK (world units, 3D stage): person 1.75 m = 240 (sc .29, native puppet 830 tall) -> 137 units/metre.
+// door 290 = 2.1 m (1.2x person); ground floor 360 = 2.6 m; upper floors 300 = 2.2 m; street 1040 = 7.6 m.
+const MH_PERSON = .29;
+// front-facing walker: same puppet and outfit, walking toward the camera (feet lift alternately, arms swing, body bobs)
+function mhFrontPose(t, o) {
+  const ph = (o.wph == null ? t : o.wph) * TAU * .9, sn = Math.sin(ph), cs = Math.cos(ph), head = Object.assign({}, idle(t, (o.ph || 0) * 7));
+  return { hip: [0, -378 + Math.abs(cs) * 8], lean: .02, sway: sn * 3, footF: [38, -36 - Math.max(0, sn) * 46, sn > 0 ? -.2 : 0], footB: [-34, -40 - Math.max(0, -sn) * 46, sn < 0 ? .2 : 0], handF: [40 + sn * 20, -330 - Math.max(0, -sn) * 20], handB: [-14 - sn * 20, -336 - Math.max(0, sn) * 20], head: Object.assign(head, { open: .8, mouth: 0, brow: .1 }) };
+}
+function mhSprite(c, cam, X, Z, mode, o) {
+  if (mode !== 'front') return mdSprite(c, cam, X, Z, mode, o);
+  p3stand(c, cam, X, Z, g => { fill(g, oval(0, 4, 150, 24), '#000000', .3); puppet(g, 0, 0, 1, mhFrontPose(o.t, o), o.outfit || 'mhTrav', MD_LOOK, o.face || 1); }, o.sc || MH_PERSON);
+}
 function mhBegin(c, t, cam, o) {
   const W3 = { c, t, cam, items: [], o }, S = MH_SKY[o.sky || 'dusk'], F = P3.F, hz = clamp(p3horizon(cam), -300, 2600), half = o.half || 520, fogD = o.fog || 0;
   const fogC = o.sky === 'fog' ? '206,212,218' : o.sky === 'night' ? '70,84,116' : '170,120,130';
@@ -109,7 +121,7 @@ function mhBegin(c, t, cam, o) {
   const fl = [900, 1800, 2700, 3800, 5000, 6500];
   fl.forEach((Z, i) => { const p = p3(cam, 0, 0, Z); if (p.zc < P3.NEAR) return; const a = clamp(fogD * (.18 + i * .06)); if (a < .01) return; W3.items.push({ z: p.zc - 1, fn: () => { const g = c.createLinearGradient(0, Math.max(0, p.y - 1100 * p.k), 0, p.y + 200); g.addColorStop(0, `rgba(${fogC},0)`); g.addColorStop(.55, `rgba(${fogC},${a * .8})`); g.addColorStop(1, `rgba(${fogC},${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); for (let k = 0; k < 6; k++) fill(c, oval(((hash(i * 7 + k) * 1500 + t * (10 + i * 4)) % 1500) - 200, p.y - 40 * p.k - k * 70 * p.k, 380 * p.k + 120, 60 * p.k + 20), `rgb(${fogC})`, a * .35); } }); });
   W3.prop = (X, Z, draw, sc = .52, lift = 0) => { const p = p3(cam, X, lift, Z); if (p.zc > P3.NEAR * 2) W3.items.push({ z: p.zc, fn: () => p3stand(c, cam, X, Z, draw, sc) }); };
-  W3.s = (X, Z, mode, oo = {}) => { const p = p3(cam, X, 0, Z); if (p.zc > P3.NEAR * 2) W3.items.push({ z: p.zc, fn: () => mdSprite(c, cam, X, Z, mode, Object.assign({ t }, oo)) }); };
+  W3.s = (X, Z, mode, oo = {}) => { const p = p3(cam, X, 0, Z); if (p.zc > P3.NEAR * 2) W3.items.push({ z: p.zc, fn: () => mhSprite(c, cam, X, Z, mode, Object.assign({ t, sc: MH_PERSON }, oo)) }); };
   doors.sort((a, b) => a.z - b.z);
   const gl = o.glow == null ? .0 : o.glow, seqN = doors.length;
   doors.forEach((d, i) => { const p = p3(cam, d.x - d.sd * 10, 130, d.z); if (p.zc < P3.NEAR * 2) return; const u = o.doorSeq == null ? 1 : clamp((o.doorSeq * (seqN + 4) - i) / 2), a = gl * u; if (a < .02) return; W3.items.push({ z: 1, fn: () => { glow(c, p.x, p.y, 520 * p.k, '255,40,40', .8 * a); const q2 = [[d.z - 70, 0], [d.z + 70, 0], [d.z + 70, 250], [d.z - 70, 250]].map(([zz, yy]) => p3(cam, d.x - d.sd * 12, yy, zz)); if (q2.every(r => r.zc > P3.NEAR)) { c.beginPath(); q2.forEach((r, k) => k ? c.lineTo(r.x, r.y) : c.moveTo(r.x, r.y)); c.closePath(); c.fillStyle = `rgba(255,56,48,${.7 * a})`; c.fill(); } fill(c, oval(p.x - d.sd * 120 * p.k, p.y + 150 * p.k, 200 * p.k, 34 * p.k), '#ff3a30', .35 * a); } }); });
