@@ -27,7 +27,7 @@ function mhFrontPose(t, o) {
 }
 function mhSprite(c, cam, X, Z, mode, o) {
   if (mode !== 'front') return mdSprite(c, cam, X, Z, mode, o);
-  p3stand(c, cam, X, Z, g => { fill(g, oval(0, 4, 150, 24), '#000000', .3); puppet(g, 0, 0, 1, mhFrontPose(o.t, o), o.outfit || 'mhTrav', MD_LOOK, o.face || 1); }, o.sc || MH_PERSON);
+  p3stand(c, cam, X, Z, g => { fill(g, oval(0, 4, 150, 24), '#000000', .3); fpuppet(g, 0, 0, 1, o.stand ? fpStandPose(o.t, o) : fpWalkPose(o.t, o), o.outfit || 'mhTrav', MD_LOOK, !!o.back); }, o.sc || MH_PERSON);
 }
 function mhBegin(c, t, cam, o) {
   const W3 = { c, t, cam, items: [], o }, S = MH_SKY[o.sky || 'dusk'], F = P3.F, hz = clamp(p3horizon(cam), -300, 2600), half = o.half || 520, fogD = o.fog || 0;
