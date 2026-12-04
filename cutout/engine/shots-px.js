@@ -108,9 +108,9 @@ function pxSection(c, t, o = {}) {
       glow(c, x0 + HW * .35, ty + 120, 260, '255,190,110', .38);
     }
     cel(c, box(x0, top1 - 22, HW, 22, 0), { base: '#4a3018', shade: '#1e1208', light: [-.5, -.8], depth: 4, lw: 3 }); cel(c, box(x0 + 60, top2 + rh - 118, 150, 60, 4), { base: '#c8c0b0', shade: '#7a7468', light: [-.5, -.8], depth: 5, lw: 4 }); cel(c, box(x0 + 60, top2 + rh - 58, 150, 58, 3), { base: '#6a4a22', shade: '#2a1a0a', light: [-.5, -.8], depth: 4, lw: 4 });
-    pxGrand(c, x0 + 130, base, t, ph, 1, { k: .4, tm: .1 + i * .12 }); cel(c, box(x0 + 330, base - 62, 100, 12, 2), { base: '#6a4a22', shade: '#2a1a0a', light: [-.5, -.8], depth: 3, lw: 3 }); for (const lx of [x0 + 340, x0 + 420]) line(c, [[lx, base - 50], [lx, base]], '#2a1a0a', 5, 1, false); cel(c, box(x0 + 320, base - 46, 120, 8, 2), { base: '#6a4a22', shade: '#2a1a0a', light: [-.5, -.8], depth: 3, lw: 3 });
-    fpuppet(c, x0 + 270, base - 4, .25, fpStandPose(t, { ph: i }), PX_PEOPLE[i % 6], MD_LOOK, false);
-    glow(c, x0 + 380, base - 80, 160, '255,200,120', .32);
+    pxGrand(c, x0 + HW / 2, base, t, ph, 1, { k: .4, tm: .1 + i * .12 });
+    for (const [sd, px] of [[1, x0 + HW - 56], [-1, x0 + 56]]) { const ha = clamp((o.hands || 0) * (n + 1) - (sd > 0 ? i + 1 : i)), pose = pxReach(t, px, base - 4, .25, sd, [px + sd * 44, base - 4 - 150], { a: ha, ph: i + (sd > 0 ? 3 : 0), brow: .1 }); puppet(c, px, base - 4, .25, pose, PX_PEOPLE[(i + (sd > 0 ? 1 : 0)) % 6], MD_LOOK, sd); if (ha > .6) glow(c, px + sd * 46, base - 154, 70, '255,210,120', .7 * ha); }
+    glow(c, x0 + HW / 2, base - 80, 200, '255,200,120', .32);
     pxRound(c, x0 + 400, top2 + 70, 22, t, ph, 1, { tm: .3 + i * .1 });
   }
   for (let i = 0; i <= n; i++) { const x = i * HW; cel(c, box(x - 14, top2 - 40, 28, rh * 2 + 120, 0), { base: '#8a4a3a', shade: '#4e281e', light: [-.5, -.8], depth: 5, lw: 4 }); for (let y = top2 - 36; y < base + 60; y += 26) line(c, [[x - 14, y], [x + 14, y]], 'rgba(20,8,4,.5)', 2, 1, false); }
@@ -122,17 +122,32 @@ function pxSection(c, t, o = {}) {
   cel(c, bp, { base: '#8a5a2e', shade: '#3a200e', light: [-.5, -.8], depth: 10, lw: 5 }); for (let i = 0; i < 60; i++) { const x = -20 + hash(i) * n * HW; line(c, [[x, y1 + 8 + hash(i + 2) * 18 + rip(x)], [x + 60 + hash(i + 4) * 90, y1 + 10 + hash(i + 3) * 16 + rip(x + 80)]], 'rgba(30,14,6,.5)', 2.5, 1, false); }
   if (gl > 0) { for (let k = 0; k < 24; k++) glow(c, -30 + k * (n * HW + 60) / 24, y1 + th / 2, 90, '255,200,100', .5 * gl); c.save(); c.globalAlpha = .5 * gl; c.fill(bp); c.fillStyle = '#ffd890'; c.fill(bp); c.restore(); }
   for (const q of pul) { const age = t - q.ts; if (age < 0 || age > 2.2) continue; for (const sd of [-1, 1]) { const px = q.x + sd * age * 760; glow(c, px, y1 + th / 2, 110, '255,230,160', .7 * (1 - age / 2.2) * Math.max(gl, .5)); } }
-  if (o.hands) for (let i = 1; i < n; i++) { const a = clamp(o.hands * (n + 1) - i), x = i * HW, y = base - 150; if (a <= 0) continue; c.save(); c.globalAlpha = a; glow(c, x, y, 150, '255,210,120', .8);
-    for (const sd of [-1, 1]) { line(c, [[x + sd * 90, y + 10], [x + sd * 8, y]], PX_WOOD[0], 34, 1, false); cel(c, oval(x + sd * 8, y, 30, 22), { base: '#e0b090', shade: '#a8745a', light: [-.5, -.8], depth: 5, lw: 4 }); }
-    for (let f = 0; f < 4; f++) line(c, [[x - 14 + f * 9, y - 12], [x - 10 + f * 9, y + 14]], '#a8745a', 4, 1, false); c.restore(); }
+}
+// old puppet performing tasks itself: reach a world point with the front hand, walk between waypoints
+function pxReach(t, x, y, s, face, tg, o = {}) {
+  const base = mdPose(o.mode || 'watch', t, { ph: o.ph || 0 }).pose, sh = [10, -590]; let lx = (tg[0] - x) * face / s, ly = (tg[1] - y) / s; const dx = lx - sh[0], dy = ly - sh[1], dist = Math.hypot(dx, dy), R = 255;
+  if (dist > R) { lx = sh[0] + dx * R / dist; ly = sh[1] + dy * R / dist; }
+  const a = o.a == null ? 1 : o.a;
+  return Object.assign({}, base, { lean: lerp(base.lean || 0, .1, a), handF: [lerp(base.handF[0], lx, a), lerp(base.handF[1], ly, a)], handB: o.mode === 'kneel' ? base.handB : [-10, -400], head: Object.assign({}, base.head, { rot: .08, open: .8, brow: o.brow == null ? .2 : o.brow }) });
+}
+function pxActor(c, t, wps, outfit, s, y) {
+  let x = wps[0].sx, face = wps[0].tx > wps[0].sx ? 1 : -1, pose = null, idx = 0, reach = null;
+  for (let i = 0; i < wps.length; i++) {
+    const w = wps[i], pv = wps[i - 1];
+    if (t >= w.t0 && t <= w.t1 + .25) { x = w.sx; face = w.tx > w.sx ? 1 : -1; reach = pxReach(t, x, y, s, face, [w.tx, w.ty], { a: ease(seg(t, w.t0, w.t0 + .25)) * (1 - ease(seg(t, w.t1, w.t1 + .25))), ph: i }); idx = i; break; }
+    if (pv && t > pv.t1 + .25 && t < w.t0) { const u = ease(seg(t, pv.t1 + .25, w.t0)); x = lerp(pv.sx, w.sx, u); face = w.sx > pv.sx ? 1 : -1; pose = Object.assign(mdPose('march', t, { wph: t * 1.1 }).pose, {}); idx = i; break; }
+    if (i === wps.length - 1 && t > w.t1 + .25) { x = w.sx; face = w.tx > w.sx ? 1 : -1; idx = i; }
+  }
+  if (!pose && !reach) pose = mdPose('watch', t, { ph: 2 }).pose;
+  puppet(c, x, y, s, reach || pose, outfit, MD_LOOK, face); return { x, face, idx };
 }
 const PX_DOOR = ['#1f4a3a', '#2e6a52'];
 const pxWalker = (W3, t, x, z0, ph, who, sp = 190) => W3.s(x, z0 - t * sp, 'front', { outfit: who, wph: -t * 1.0 + ph });
 function pxStreet(c, t, d, T, cam, o, folk) { const W3 = mhBegin(c, t, cam, Object.assign({ doorCol: PX_DOOR }, o)); (folk || (() => { }))(W3); mdEnd(W3); return W3; }
 // ---- hook ------------------------------------------------------------------------------------------------------------------------------
 function pxTown(c, t, d, T) {
-  const cam = p3cam(t, mmKeys(T, d, [3500, 4, 0, 760, 3800, 0], [[d - .05, [2600, 3, 0, 700, 3800, 0], d * .95]]));
-  pxStreet(c, t, d, T, cam, { sky: 'dusk', glow: 0, lit: .6, fog: .12 }, W3 => { pxWalker(W3, t, -200, 1900, 0, 'pxA'); pxWalker(W3, t, 220, 2500, .4, 'pxB'); pxWalker(W3, t, -60, 3100, .8, 'pxC'); });
+  const zw = 2300 - t * 190, cam = p3cam(t, mmKeys(T, d, [3600, 4, 0, 800, 3800, 0], [[d - .05, [700, 2, 0, 180, 1900, .55], d * .95]]));
+  pxStreet(c, t, d, T, cam, { sky: 'dusk', glow: 0, lit: .6, fog: .12 }, W3 => { W3.s(0, zw, 'march', { outfit: 'pxA', face: -1, wph: t * 1.0 }); W3.s(260, 3000 - t * 190, 'march', { outfit: 'pxB', face: -1, wph: t * .9 + .4 }); W3.s(-260, 2700, 'watch', { outfit: 'pxC', face: 1 }); });
   chip(c, easeOut(seg(t, T.at('Pendle') - .2, T.at('Pendle') + .2)) * (1 - seg(t, d - .35, d - .05)), 'PENDLE CROSS', '#ffc060', 330, 92);
 }
 function pxParlour(c, t, d, T) {
@@ -148,43 +163,46 @@ function pxRow(c, t, d, T) {
 }
 // ---- setup -----------------------------------------------------------------------------------------------------------------------------
 function pxArrive(c, t, d, T) {
-  const zS = lerp(3300, 1500, ease(t / d)), cam = p3cam(t, mmKeys(T, d, [850, 3, 0, 150, 3300, 0], [[d - .05, [800, 3, 0, 150, 1500, 0], d * .95]]));
-  pxStreet(c, t, d, T, cam, { sky: 'dusk', glow: 0, lit: .6, fog: .1 }, W3 => { W3.s(0, zS, 'front', { outfit: 'pxMaker', wph: -t * 1.1 }); W3.prop(46, zS, g => { cel(g, box(-10, -330, 100, 130, 10), { base: '#6a4a2a', shade: '#32200e', light: [-.5, -.8], depth: 5, lw: 5 }); line(g, [[-6, -330], [36, -440], [74, -330]], '#2a1a0e', 7, 1, false); line(g, [[-6, -250], [94, -250]], '#2a1a0e', 5, .8, false); }, .29); });
+  const zS = lerp(3300, 1500, ease(t / d)), cam = p3cam(t, mmKeys(T, d, [900, 3, 0, 150, 3300, .35], [[d - .05, [560, 3, 0, 170, 1500, .6], d * .95]]));
+  pxStreet(c, t, d, T, cam, { sky: 'dusk', glow: 0, lit: .6, fog: .1 }, W3 => { W3.s(0, zS, 'march', { outfit: 'pxMaker', face: -1, wph: t * 1.1 }); W3.prop(70, zS, g => { cel(g, box(-10, -330, 100, 130, 10), { base: '#6a4a2a', shade: '#32200e', light: [-.5, -.8], depth: 5, lw: 5 }); line(g, [[-6, -330], [36, -440], [74, -330]], '#2a1a0e', 7, 1, false); }, .29); });
   chip(c, easeOut(seg(t, T.at('clockmaker') - .1, T.at('clockmaker') + .3)) * (1 - seg(t, d - .4, d - .05)), 'THE CLOCKMAKER', '#ffc060', 330, 80);
 }
+const PX_BOB = [[100, 1214], [340, 1087], [540, 1147], [730, 1112], [1000, 1060], [1660, 1214], [1180, 1058]];
 function pxStop(c, t, d, T) {
-  const sts = ['stops', 'every', 'pendulum', 'hand'].map(w => T.at(w)), cam = mmCam(t, T, d, [440, 1180, 1.15, 0], [['pendulum', [700, 1150, 1.3, 0], 1.0]]);
-  const amps = PX_CLOCKS.map((q, i) => 1 - ease(seg(t, sts[Math.min(3, i % 4)] + (i > 3 ? .5 : 0) + i * .12, sts[Math.min(3, i % 4)] + (i > 3 ? .5 : 0) + i * .12 + .35)));
-  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3 }); pxClocks(c, t, 1, amps); fpuppet(c, 640, 1600, .62, Object.assign(fpStandPose(t, { ph: 2 }), { handR: [92, -470] }), 'pxMaker', MD_LOOK, false);
-    [1, 2, 3].forEach(i => { const q = PX_CLOCKS[i], st = sts[i] + i * .12, a = ease(seg(t, st - .25, st)) * (1 - ease(seg(t, st + .5, st + .9))); if (a > 0) { c.save(); c.globalAlpha = a; pxHand(c, q.x - 100 + (1 - a) * -80, (q.k === 'cuckoo' ? q.y + 220 : q.y + q.r * 3), -.15, .8); c.restore(); } }); });
+  const wps = [{ sx: 830, tx: 730, ty: 1112, t0: .2, t1: .7 }, { sx: 640, tx: 540, ty: 1147, t0: 1.0, t1: 1.45 }, { sx: 450, tx: 340, ty: 1087, t0: 1.75, t1: 2.3 }], stopAt = [.8, 1.4, 1.0, .45, 1.3, 1.6, 2.0];
+  // camera follows the clockmaker
+  let ax = 830, i = 0; for (; i < wps.length; i++) { if (t < wps[i].t0) break; } const pv = wps[Math.max(0, i - 1)], nx = wps[Math.min(wps.length - 1, i)]; ax = i === 0 ? wps[0].sx : (t <= pv.t1 + .25 ? pv.sx : lerp(pv.sx, nx.sx, ease(seg(t, pv.t1 + .25, nx.t0))));
+  const cam = { x: ax - 40, y: 1260, z: 1.55, r: 0 }, amps = PX_CLOCKS.map((q, k) => 1 - ease(seg(t, stopAt[k], stopAt[k] + .3)));
+  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3 }); pxClocks(c, t, 1, amps); pxActor(c, t, wps, 'pxMaker', .62, 1600); });
   shade(c, .2);
 }
 function pxRestart(c, t, d, T) {
-  const cam = mmCam(t, T, d, [600, 1150, 1.1, 0], [[d - .05, [300, 1130, 1.3, 0], d * .8]]), st = PX_CLOCKS.map((q, i) => lerp(T.at('restarts'), d - .6, i / 6));
-  const amps = PX_CLOCKS.map((q, i) => ease(seg(t, st[i], st[i] + .25)));
-  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3 }); pxClocks(c, t, 0, amps); fpuppet(c, 700, 1600, .62, Object.assign(fpStandPose(t, { ph: 2 }), { handL: [-92, -440] }), 'pxMaker', MD_LOOK, false); });
+  const wps = [{ sx: 450, tx: 340, ty: 1087, t0: .2, t1: .7 }, { sx: 640, tx: 540, ty: 1147, t0: 1.0, t1: 1.5 }, { sx: 840, tx: 730, ty: 1112, t0: 1.8, t1: 2.3 }], st = [.5, 1.25, .1, 2.05, 1.6, 2.2, 2.4];
+  let ax = 450, i = 0; for (; i < wps.length; i++) { if (t < wps[i].t0) break; } const pv = wps[Math.max(0, i - 1)], nx = wps[Math.min(wps.length - 1, i)]; ax = i === 0 ? wps[0].sx : (t <= pv.t1 + .25 ? pv.sx : lerp(pv.sx, nx.sx, ease(seg(t, pv.t1 + .25, nx.t0))));
+  const cam = { x: ax + 30, y: 1260, z: 1.55, r: 0 }, amps = PX_CLOCKS.map((q, k) => ease(seg(t, st[k], st[k] + .25)));
+  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3 }); pxClocks(c, t, 0, amps); pxActor(c, t, wps, 'pxMaker', .62, 1600); });
   chip(c, easeOut(seg(t, T.at('minutes') - .1, T.at('minutes') + .3)), 'MINUTES APART', '#ffc060', 330, 80);
   shade(c, .2);
 }
-// ---- escalation ------------------------------------------------------------------------------------------------------------------------
 function pxMidnight(c, t, d, T) {
   const cam = p3cam(t, mmKeys(T, d, [2400, 4, 0, 700, 2600, 0], [[d - .05, [1700, 4, 0, 560, 2200, 0], d * .95]]));
   pxStreet(c, t, d, T, cam, { sky: 'night', glow: 0, lit: .8, fog: .16 });
   chip(c, easeOut(seg(t, T.at('midnight') - .1, T.at('midnight') + .3)) * (1 - seg(t, d - .3, d - .05)), 'MIDNIGHT', '#a8c0ff', 330, 100);
 }
 function pxStare(c, t, d, T) {
-  const cam = mmCam(t, T, d, [540, 1060, 1.0, 0], [[d - .05, [540, 960, 1.25, 0], d * .9]]);
-  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3, night: true }); pxClocks(c, t, 1); fpuppet(c, 540, 1600, .85, Object.assign(fpStandPose(t, { ph: 3 }), { head: Object.assign({}, idle(t, 3), { brow: .5, lx: Math.sin(t * 1.4) * .5 }) }), 'pxMaker', MD_LOOK, false); });
-  shade(c, .3);
+  const cam = mmCam(t, T, d, [420, 1100, 1.5, 0], [[d - .05, [300, 1100, 1.8, 0], d * .9]]);
+  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3, night: true }); pxClocks(c, t, 1); }); shade(c, .55);
+  sbCU(c, t, { x: 470, y: 960, s: 2.7, mode: 'arms', outfit: 'pxMaker', face: -1, tilt: -.05, po: { ph: 3 } });
+  const g = Math.sin(t * 2.0) * 14; c.save(); c.globalAlpha = .55; fill(c, circle(190 + g, 1520, 18), '#ffd890'); c.restore();
 }
 function pxDrift(c, t, d, T) {
-  const sync = ease(seg(t, T.at('pendulums') - .3, T.at('closer') + .8)), cam = mmCam(t, T, d, [520, 1130, 1.1, 0], [['pendulums', [700, 1120, 1.3, 0], 1.2], ['closer', [380, 1100, 1.5, 0], 1.0]]);
-  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .24, night: true }); pxClocks(c, t, sync * .85); });
+  const sync = ease(seg(t, T.at('pendulums') - .3, T.at('closer') + .8)), cam = mmCam(t, T, d, [600, 1180, 1.25, 0], [['pendulums', [640, 1150, 1.4, 0], 1.2], ['closer', [620, 1130, 1.5, 0], 1.0]]);
+  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .24, night: true }); pxClocks(c, t, sync * .85); sbFig(c, 800, 1600, .62, 'watch', 'pxMaker', { t, ph: 2, face: -1 }); });
   shade(c, .3);
 }
 function pxTogether(c, t, d, T) {
-  const cam = mmCam(t, T, d, [420, 1100, 1.5, 0], [['swing', [620, 1160, 1.2, 0], 1.0], [d - .05, [540, 1170, .9, 0], d * .5]]), fl = Math.max(0, Math.sin(TAU * t * .9)) ** 8;
-  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3, night: true }); pxClocks(c, t, 1); for (const q of PX_CLOCKS) glow(c, q.x, (q.y || 1000) + 60, 200, '255,210,120', .35 * fl); });
+  const cam = mmCam(t, T, d, [520, 1100, 1.5, 0], [['swing', [820, 1230, 2.0, 0], 1.2]]), fl = Math.max(0, Math.sin(TAU * t * .9)) ** 8, wide = 1 - ease(seg(t, T.at('swing') - .2, T.at('swing') + .8));
+  layer(c, cam, 1, () => { pxRoom(c, t, { lamp: .3, night: true }); pxClocks(c, t, 1); for (const q of PX_CLOCKS) glow(c, q.x, (q.y || 1000) + 60, 200, '255,210,120', .35 * fl); const r = sbP('up', t, { ph: 3 }); puppet(c, 900, 1600, .62, Object.assign(r.pose, { handF: [70, -480], handB: [20, -440] }), 'pxMaker', MD_LOOK, -1); });
   shade(c, .25);
 }
 // ---- tense -----------------------------------------------------------------------------------------------------------------------------
@@ -193,9 +211,19 @@ function pxFloorBG(c, t, rip) {
   for (let y = 0, i = 0; y < 2200; y += 120, i++) { cel(c, box(-300, y, 1800, 116, 2), { base: i % 2 ? '#6a4426' : '#7a5230', shade: '#2e1c0e', light: [-.5, -.8], depth: 5, lw: 4 }); for (let x = -300 + (i % 3) * 300; x < 1500; x += 700) { fill(c, circle(x, y + 58, 6), '#2a2a32'); } line(c, [[-300, y + 30], [1500, y + 40]], 'rgba(0,0,0,.18)', 3, 1, false); }
 }
 function pxRip(c, t, d, T) {
-  const r1 = T.at('rips'), k = ease(seg(t, r1, r1 + .5)), cam = mmCam(t, T, d, [540, 900, 1.0, 0], [['floorboards', [540, 1000, 1.3, 0], 1.0], ['nothing', [540, 1300, 1.2, 0], 1.0]]);
-  layer(c, cam, 1, () => { pxFloorBG(c, t); fill(c, box(160, 700, 760, 1200), '#0a0604', .96 * k); for (let i = 0; i < 3; i++) { const fy = lerp(780 + i * 120, -600 - i * 200, k * k), fr = k * (i - 1) * .5; c.save(); c.translate(540 + (i - 1) * 40, fy); c.rotate(fr); cel(c, box(-380, -58, 760, 116, 2), { base: '#7a5230', shade: '#2e1c0e', light: [-.5, -.8], depth: 5, lw: 4 }); c.restore(); }
-    for (let i = 0; i < 40; i++) fill(c, circle(160 + hash(i) * 760, 700 + hash(i + 3) * 1100 - ((t * 30 + i * 20) % 100), 2 + hash(i + 5) * 3), '#c8b898', .5 * k); pxHand(c, 1000 - 260 * (1 - Math.min(1, k * 1.4)), 1500 - 300 * k, -.5, 1.2); line(c, [[1000, 1500], [1180, 1380]], '#5a5a66', 18, k > .05 ? 1 : 0, false); });
+  const r1 = T.at('rips'), k = ease(seg(t, r1, r1 + .6)), cam = mmCam(t, T, d, [560, 1380, 1.45, 0], [['floorboards', [640, 1430, 1.4, 0], 1.0], ['nothing', [700, 1620, 1.25, 0], 1.0]]);
+  layer(c, cam, 1, () => {
+    mmWall(c, -400, 1500, -300, 2300, '#1a0e08', '#0a0604'); cel(c, box(-300, 735, 1800, 765, 0), { base: '#4a3228', shade: '#241610', light: [-.5, -.8], depth: 0, lw: 0 }); for (let x = -300; x < 1500; x += 70) fill(c, box(x, 735, 34, 765), '#5a4034', .5);
+    fill(c, box(-300, 1500, 1800, 800), '#0a0604');
+    for (let i = 0; i < 24; i++) fill(c, oval(-200 + hash(i) * 1600, 1580 + hash(i + 2) * 600, 30 + hash(i + 4) * 30, 7), '#2a2018', .7);
+    for (let i = 0; i < 8; i++) cel(c, box(-300 + i * 230, 1500, 36, 130, 2), { base: '#4a3018', shade: '#1e1208', light: [-.5, -.8], depth: 3, lw: 3 });
+    for (let x = -300; x < 1500; x += 200) { if (x >= 600 && x < 1000) continue; cel(c, box(x, 1492, 196, 40, 2), { base: '#7a5230', shade: '#2e1c0e', light: [-.5, -.8], depth: 5, lw: 4 }); }
+    for (let i = 0; i < 2; i++) { const px = 600 + i * 200; c.save(); c.translate(px + 196, 1492); c.rotate(-k * (1.15 + i * .5)); cel(c, box(-196, 0, 196, 40, 2), { base: '#7a5230', shade: '#2e1c0e', light: [-.5, -.8], depth: 5, lw: 4 }); c.restore(); }
+    for (let i = 0; i < 50; i++) fill(c, circle(620 + hash(i) * 380, 1500 - ((t * 60 + i * 23) % 200) * k, 2 + hash(i + 5) * 3), '#c8b898', .5 * k * (1 - ((t * 60 + i * 23) % 200) / 200));
+    const lev = Math.sin(k * Math.PI) * .25, pose = pxReach(t, 380, 1500, .75, 1, [610, 1500 - 60 * k - 20], { mode: 'kneel', a: 1, brow: .7 }); pose.head = Object.assign({}, pose.head, { mouth: .3, rot: .2 });
+    puppet(c, 380, 1500, .75, pose, 'pxMaker', MD_LOOK, 1); line(c, [[590 + 30 * k, 1500 - 40 * k - 10], [640, 1496]], '#6a6a76', 14, 1, false); line(c, [[590 + 30 * k, 1500 - 40 * k - 10], [545 + 30 * k, 1500 - 70 * k - 20]], '#6a6a76', 14, 1, false);
+    glow(c, 780, 1650, 380, '255,200,120', .12 * k);
+  });
   shade(c, .3);
 }
 function pxNothing(c, t, d, T) {
@@ -250,7 +278,7 @@ function pxHaunt(c, t, d, T) {
   const g = ease(seg(t, T.at('haunted') - .2, T.at('haunted') + .5)); c.save(); c.globalAlpha = g * .35; c.fillStyle = '#6a7ab0'; c.fillRect(0, 0, W, H); c.restore();
 }
 function pxHold(c, t, d, T) {
-  const h = ease(seg(t, T.at('holding') - .2, T.at('wall') + .1)), cam = mmCam(t, T, d, [800, 1220, 1.0, 0], [['holding', [1200, 1260, 1.1, 0], 1.2], ['wall', [2400, 1260, 1.05, 0], 1.4]]);
+  const h = ease(seg(t, T.at('holding') - .5, T.at('wall') + .1)), cam = mmCam(t, T, d, [600, 1340, 2.4, 0], [[1.9, [1800, 1340, 1.7, 0], 1.0]]);
   layer(c, cam, 1, () => pxSection(c, t, { sync: 1, beam: .5, hands: h }));
   shade(c, .12);
 }
