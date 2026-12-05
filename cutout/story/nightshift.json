@@ -56,12 +56,12 @@
  "beats": [
   {
    "id": "hook",
-   "text": "Every night at two a.m., a glass tower lights its windows in the same shape. Nobody admits to doing it.",
+   "text": "Every night at two a.m., a glass tower lights its windows in the same shape. Nobody inside admits to doing it, and the cameras never catch who does.",
    "tempo": 1.04
   },
   {
    "id": "setup",
-   "text": "Dana, the new night guard, checks the logs and cameras. Every floor is empty."
+   "text": "Dana, the new night guard, checks the logs and the cameras. Every floor is empty. Every door is locked. Nothing makes sense."
   },
   {
    "id": "esc",
@@ -77,7 +77,7 @@
   },
   {
    "id": "end",
-   "text": "Dana switched off the cameras and never filed a report. Across the street, one small window blinked twice."
+   "text": "Dana switched off the cameras and never filed a report. She told the day shift it was a wiring fault. Across the street, one small window blinked twice."
   }
  ]
 }
