@@ -88,25 +88,111 @@
   [
    "hook",
    null,
-   "sk3dTour",
-   {
-    "mode": 0
-   }
+   "sk3_island"
+  ],
+  [
+   "hook",
+   "itself",
+   "sk3_selfLit"
+  ],
+  [
+   "hook",
+   "oil",
+   "skOil"
+  ],
+  [
+   "hook",
+   "ship",
+   "sk3_emptySea"
   ],
   [
    "setup",
    null,
-   "sk3dTour",
-   {
-    "mode": 1
-   }
+   "sk3_arrive"
+  ],
+  [
+   "setup",
+   "checks",
+   "skCheck"
+  ],
+  [
+   "setup",
+   "Everything",
+   "skCold"
   ],
   [
    "esc",
    null,
-   "sk3dTour",
+   "sk3_dusk"
+  ],
+  [
+   "esc",
+   "beam",
+   "sk3_sweep"
+  ],
+  [
+   "esc",
+   "stops",
+   "sk3_stops"
+  ],
+  [
+   "tense",
+   null,
+   "sk3_row"
+  ],
+  [
+   "tense",
+   "water",
+   "sk3_glass"
+  ],
+  [
+   "tense",
+   "beneath",
+   "sk3_pillars"
+  ],
+  [
+   "tense",
+   "drowned",
+   "sk3_church"
+  ],
+  [
+   "reveal",
+   null,
+   "skNoFlame"
+  ],
+  [
+   "reveal",
+   "lens",
+   "skLensS"
+  ],
+  [
+   "reveal",
+   "bends",
+   "skRaysS"
+  ],
+  [
+   "reveal",
+   "Fresnel",
+   "skSketch"
+  ],
+  [
+   "end",
+   null,
+   "sk3_village"
+  ],
+  [
+   "end",
+   "lighthouse",
+   "skMemorial"
+  ],
+  [
+   "end",
+   "memorial",
+   "sk3_end",
    {
-    "mode": 2
+    "line1": "IT NEVER GUIDED SHIPS.",
+    "line2": "IT REMEMBERED A VILLAGE.",
+    "after": "sun"
    }
   ]
  ]
