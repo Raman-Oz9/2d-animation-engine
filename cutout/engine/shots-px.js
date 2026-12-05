@@ -125,7 +125,7 @@ function pxSection(c, t, o = {}) {
 }
 // old puppet performing tasks itself: reach a world point with the front hand, walk between waypoints
 function pxReach(t, x, y, s, face, tg, o = {}) {
-  const base = mdPose(o.mode || 'watch', t, { ph: o.ph || 0 }).pose, sh = [10, -590]; let lx = (tg[0] - x) * face / s, ly = (tg[1] - y) / s; const dx = lx - sh[0], dy = ly - sh[1], dist = Math.hypot(dx, dy), R = 255;
+  const base = sbP(o.mode || 'watch', t, { ph: o.ph || 0 }).pose, sh = [10, -590]; let lx = (tg[0] - x) * face / s, ly = (tg[1] - y) / s; const dx = lx - sh[0], dy = ly - sh[1], dist = Math.hypot(dx, dy), R = 255;
   if (dist > R) { lx = sh[0] + dx * R / dist; ly = sh[1] + dy * R / dist; }
   const a = o.a == null ? 1 : o.a;
   return Object.assign({}, base, { lean: lerp(base.lean || 0, .1, a), handF: [lerp(base.handF[0], lx, a), lerp(base.handF[1], ly, a)], handB: o.mode === 'kneel' ? base.handB : [-10, -400], head: Object.assign({}, base.head, { rot: .08, open: .8, brow: o.brow == null ? .2 : o.brow }) });
