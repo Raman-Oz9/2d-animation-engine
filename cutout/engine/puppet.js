@@ -170,11 +170,21 @@ function head(c, o, e, look) {
   if (worry > .3 || brow < -.3) { line(c, [[18, -40], [21, -31]], '#8a4b3b', 2.4, .75, false); line(c, [[25, -41], [24, -32]], '#8a4b3b', 2.4, .6, false); }
   if (brow > .3) { line(c, [[-14, -52], [8, -57], [30, -53]], '#8a4b3b', 2.2, .55); }
 
+  // feelings: flushed cheek, gritted teeth, tears, cold sweat
+  if (e.flush) { fill(c, oval(32, 18, 24, 15), 'rgba(222,64,52,' + (.34 * Math.min(1.4, e.flush)) + ')'); fill(c, oval(-6, 14, 18, 12), 'rgba(222,64,52,' + (.18 * Math.min(1.4, e.flush)) + ')'); }
+  if (e.teeth && mouth <= .08) { cel(c, smooth([[8, my - 6], [26, my - 9], [44, my - 5], [40, my + 7], [10, my + 7]]), { base: '#f2ead8', shade: '#c8bca0', lw: 2.5, ink: '#1d0b0b' }); for (const tx of [17, 26, 35]) line(c, [[tx, my - 7], [tx, my + 6]], '#3a1a14', 1.6, 1, false); line(c, [[9, my]], '#3a1a14', 1.5, 1, false); line(c, [[9, my], [42, my]], '#3a1a14', 1.8, .8, false); }
+  if (e.grin && mouth <= .08) { const g = Math.min(1.3, e.grin); cel(c, smooth([[7, my - 6], [26, my + 1], [47, my - 8], [41, my + 10 + g * 4], [27, my + 16 + g * 5], [14, my + 10 + g * 3]]), { base: '#4a1412', shade: '#2a0a0a', lw: 2.6, ink: '#1d0b0b' }); c.save(); c.beginPath(); c.moveTo(7, my - 6); c.quadraticCurveTo(26, my + 4, 47, my - 8); c.lineTo(45, my + 2); c.quadraticCurveTo(26, my + 10, 9, my + 2); c.closePath(); c.fillStyle = '#f6eedc'; c.fill(); c.restore(); line(c, [[30, my + 15], [40, my + 12]], '#c8584a', 5, .8, false); line(c, [[52, my - 14], [58, my - 4]], 'rgba(60,24,16,.55)', 2.6, 1, false); }
+  if (e.tear) { const k = Math.min(1.5, e.tear); line(c, [[28, -5], [46, -4]], 'rgba(200,235,255,.75)', 3.2, 1, false); for (let i = 0; i < 2; i++) { const u = ((FILM_T * .9 + i * .5) % 1), ty = 2 + u * 40; if (u > .02) fill(c, oval(42 + i * 3 - u * 2, ty, 3.6, 7 + u * 3), 'rgba(190,230,255,' + (.95 * (1 - u * .5) * Math.min(1, k)) + ')'); } fill(c, oval(41, 2, 4, 5), 'rgba(190,230,255,.9)'); }
+  if (e.sweat) { for (let i = 0; i < 3; i++) { const u = ((FILM_T * .7 + i / 3) % 1); fill(c, oval(-14 + i * 22 + Math.sin(i) * 4, -46 + u * 36, 4, 7.5), 'rgba(205,235,255,' + (.9 * (1 - u * .6)) + ')'); } }
   if (o.pencil) line(c, [[9, my - 7], [18, my - 10], [26, my - 7], [34, my - 10], [45, my - 8]], o.hair[1], 3.6);
   if (o.glasses) { c.save(); c.strokeStyle = '#2a1a10'; c.lineWidth = 3.6; for (const [gx, r] of [[0, 21], [39, 15]]) { fill(c, circle(gx, -8, r), '#cfe6f4', .12); c.stroke(circle(gx, -8, r)); } c.beginPath(); c.moveTo(21, -12); c.lineTo(25, -12); c.moveTo(-21, -10); c.lineTo(-36, -4); c.stroke(); c.restore(); }
   // hat or hair (lifts a little with raised brows so the expression stays readable)
   c.save(); c.translate(0, -Math.max(0, brow) * 9);
-  if (o.style === 'oilskin') {
+  if (o.tophat) { // 1840s silk top hat over short hair
+    cel(c, smooth([[-52, -30], [-54, -62], [-30, -84], [10, -90], [48, -78], [54, -52], [46, -36, 1], [-8, -48]]), { base: o.hair[0], shade: o.hair[1], ...look, depth: 8 });
+    cel(c, box(-38, -176, 80, 96, 6), { base: '#25252c', shade: '#0c0c10', ...look, depth: 10, lw: 4.5 }); fill(c, box(-38, -100, 80, 14), '#6a1e1e');
+    cel(c, oval(2, -84, 66, 14), { base: '#25252c', shade: '#0c0c10', ...look, depth: 6, lw: 4 }); line(c, [[-30, -168], [-28, -96]], 'rgba(255,255,255,.18)', 4, 1, false);
+  } else if (o.style === 'oilskin') {
     cel(c, smooth([[-52, -28], [-48, -62], [-14, -88], [26, -86], [48, -66], [52, -42], [8, -50], [-26, -38]]), { base: o.cap[0], shade: o.cap[1], ...look, depth: 15 });
     cel(c, smooth([[-80, -4], [-56, -34], [-12, -50], [34, -52], [72, -40], [74, -31], [30, -38], [-20, -34], [-50, -10], [-66, 20]]), { base: o.cap[0], shade: o.cap[1], ...look, depth: 8 });
   } else if (o.crown) {
@@ -377,4 +387,38 @@ function lantern(c, at, swing, power = 1) {
   cel(c, box(-30, 94, 60, 18, 5), { base: '#4a3a2a', shade: '#241b14', depth: 7, lw: 3 });
   glow(c, 0, 68, 330, '255,160,60', 0.5 * power); glow(c, 0, 68, 92, '255,210,120', 0.55 * power);
   c.restore();
+}
+
+// ---- expressions: anger, sadness, shock, joy, fear, determination, relief, strain ---------------------------------------------------
+const EMO = {
+  neutral: { brow: 0, worry: 0, open: 1, mouth: 0, smile: 0, pupil: 1 },
+  angry: { brow: -1, worry: -1.1, open: .62, mouth: 0, smile: -.5, pupil: 1, teeth: 1, flush: 1 },
+  furious: { brow: -1.2, worry: -1.4, open: .55, mouth: .5, smile: -1, pupil: .8, flush: 1.4 },
+  sad: { brow: -.15, worry: 1.25, open: .5, mouth: 0, smile: -1.3, pupil: 1.1, tear: 1 },
+  cry: { brow: -.2, worry: 1.4, open: .35, mouth: .45, smile: -1.3, pupil: 1.1, tear: 1.4, flush: .6 },
+  shock: { brow: 1.4, worry: .35, open: 1.45, mouth: .7, smile: 0, pupil: .45 },
+  surprise: { brow: 1.0, worry: .1, open: 1.25, mouth: .38, smile: .2, pupil: .7 },
+  joy: { brow: .45, worry: 0, open: .5, mouth: 0, smile: 1.6, pupil: 1.1, grin: 1, flush: .35 },
+  smile: { brow: .3, worry: 0, open: .62, mouth: 0, smile: 2, pupil: 1.05, flush: .25 },
+  fear: { brow: 1.0, worry: 1.3, open: 1.4, mouth: .4, smile: -.4, pupil: .5, sweat: 1 },
+  determined: { brow: -.9, worry: -.8, open: .66, mouth: 0, smile: -.3, pupil: 1, flush: .3 },
+  relief: { brow: .3, worry: .8, open: .28, mouth: 0, smile: 1.9, pupil: 1.1, tear: .7, flush: .3 },
+  strain: { brow: -.5, worry: .6, open: .32, mouth: 0, smile: -.7, pupil: .9, teeth: 1, flush: 1.4, sweat: 1 },
+  pain: { brow: -.3, worry: 1.1, open: .25, mouth: .3, smile: -1, pupil: .9, flush: 1, sweat: 1 },
+  awe: { brow: .8, worry: .4, open: 1.15, mouth: .16, smile: .5, pupil: .9, tear: .4 }
+};
+// emo(pose, name, t, k): pose with a face; k fades from the neutral face to the full feeling; t drives blinks, trembling and laughter
+function emo(pose, name, t = 0, k = 1) {
+  const E = EMO[name] || EMO.neutral, N = EMO.neutral, h = Object.assign({}, pose.head || {}), out = {};
+  for (const key of Object.keys(E)) { const nv = N[key] === undefined ? 0 : N[key]; out[key] = typeof E[key] === 'number' ? lerp(nv, E[key], k) : E[key]; }
+  const blink = (Math.sin(t * 1.3 + 2) > .985 || Math.sin(t * 2.9) > .996) ? .08 : 1; out.open = Math.max(.05, out.open * (name === 'strain' || name === 'pain' ? 1 : blink));
+  if (name === 'joy') out.rot = (h.rot || 0) + Math.sin(t * 9) * .03 * k;
+  if (name === 'cry') out.mouth = Math.max(.1, out.mouth + Math.sin(t * 9) * .12);
+  if (name === 'fear' || name === 'strain') out.worry += Math.sin(t * 17) * .08;
+  if (name === 'furious' || name === 'angry') out.brow += Math.sin(t * 7) * .06;
+  out.lx = (h.lx || 0) + Math.sin(t * .8) * (name === 'fear' ? 3 : .8);
+  if (k > .01 && (name === 'fear' || name === 'cry' || name === 'strain')) out.rot = (h.rot || 0) + Math.sin(t * 23) * .02 * k;
+  if (k > .01 && name === 'sad') out.rot = (h.rot || 0) + .12 * k;
+  if (name === 'shock' && k > .5) out.rot = (h.rot || 0) - .08 * k;
+  return Object.assign({}, pose, { head: Object.assign(h, out) });
 }

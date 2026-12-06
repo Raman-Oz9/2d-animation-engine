@@ -34,7 +34,7 @@ function sbFig(c, x, y, s, mode, outfit, o = {}) {
 function sbCU(c, t, o) {
   // o.y = where the HEAD CENTER sits on screen (head centre is ~754 units above the feet, times scale)
   const s = o.s || 3.8; c.save(); c.translate((o.x == null ? 540 : o.x) - (o.face || 1) * 58 * s, (o.y == null ? 830 : o.y) + 727 * s); c.rotate(o.tilt || 0);
-  const r = sbP(o.mode || 'arms', t, o.po || {}); puppet(c, 0, 0, s, r.pose, o.outfit, o.cool ? SB_COOL : SB_LOOK, o.face || 1); c.restore();
+  const r = sbP(o.mode || 'arms', t, o.po || {}); if (o.emo) r.pose = emo(r.pose, o.emo, t, o.k === undefined ? 1 : o.k); if (o.fx) o.fx(r.pose); puppet(c, 0, 0, s, r.pose, o.outfit, o.cool ? SB_COOL : SB_LOOK, o.face || 1); c.restore();
 }
 function sbRoom(c, t, o = {}) {
   const alarm = o.alarm == null ? .5 : o.alarm, pulse = .6 + .4 * Math.sin(t * 5);
