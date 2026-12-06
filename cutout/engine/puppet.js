@@ -99,6 +99,10 @@ function head(c, o, e, look) {
   const hairLook = { ...look, rimA: .28, rimW: 3 };
   // back hair
   cel(c, smooth([[-46, -38], [-55, -2], [-47, 30], [-34, 40], [-24, 10], [-22, -40]]), { base: o.hair[0], shade: o.hair[1], ...hairLook, depth: 9 });
+  if (o.long) { // long hair falling behind the shoulders, or a ponytail when ponytail is set
+    if (o.ponytail) { cel(c, smooth([[-44, -44], [-70, -30], [-96, 10], [-104, 70], [-86, 120], [-66, 80], [-66, 20], [-40, -10]]), { base: o.hair[0], shade: o.hair[1], ...hairLook, depth: 9 }); }
+    else cel(c, smooth([[-46, -50], [-66, -10], [-78, 50], [-74, 120], [-58, 170], [-20, 160], [-8, 100], [-22, 30], [-22, -40]]), { base: o.hair[0], shade: o.hair[1], ...hairLook, depth: 10 });
+  }
   const face = smooth([[-48, -34], [-30, -62], [8, -70], [42, -52], [52, -22], [50, -4], [57, 14], [49, 36], [38, 62], [14, 76], [-10, 70], [-32, 48], [-48, 16]]);
   cel(c, face, { base: SKIN[0], shade: SKIN[1], ...look, depth: 19 });
   c.save(); c.clip(face);

@@ -2,8 +2,8 @@
  "id": "nightshift",
  "title": "The Night Shift",
  "youtube": {
-  "title": "Why This Skyscraper Lights Up at 2 A.M. Every Night",
-  "description": "Every night at 2 a.m., a glass tower lights its windows in the same shape, and nobody will admit to doing it. A new night guard climbs the stairs to find out who is one floor ahead of her.\n\nA fictional story. Lorelit. Stories time tried to bury.\n\n#mystery #shortstory",
+  "title": "The Skyscraper That Draws a Heart Every Night at 2 A.M.",
+  "description": "Every night at 2 a.m., a glass tower lights up a heart. For six years, nobody could explain it. Then a new night guard climbed the stairs to find out who was one floor ahead of her.\n\nA fictional story. Lorelit. Stories time tried to bury.\n\n#mystery #shortstory",
   "tags": [
    "mystery story",
    "short story",
@@ -56,120 +56,29 @@
  "beats": [
   {
    "id": "hook",
-   "text": "Every night at two a.m., a glass tower lights its windows in the same shape. Nobody inside admits to doing it, and the cameras never catch who does.",
+   "text": "Every night at two a.m., a glass tower lights up a heart. For six years, nobody could explain it. The cameras saw nothing. The building was empty.",
    "tempo": 1.04
   },
   {
    "id": "setup",
-   "text": "Dana, the new night guard, checks the logs and the cameras. Every floor is empty. Every door is locked. Nothing makes sense."
+   "text": "Then a new night guard named Dana noticed something. The lights always began on the ninth floor. And the elevator never moved."
   },
   {
    "id": "esc",
-   "text": "On the third night, she climbs the stairs. Each floor she reaches, the lights have just gone dark. Someone is always one floor ahead."
+   "text": "So at one fifty-eight, she took the stairs. Every landing she reached, the lights above her went dark. Someone was always one floor ahead. She started to run."
   },
   {
    "id": "tense",
-   "text": "On the top floor, a cleaner named Rosa stands at the window, looking across the street at a children's hospital."
+   "text": "On the top floor, she found a cleaning cart. And a woman named Rosa, standing at the window, with her hand on a switch."
   },
   {
    "id": "reveal",
-   "text": "Her son is a patient there. He counts lights to sleep. So every night, Rosa switches on the windows, floor by floor, to draw him a heart."
+   "text": "Across the street was a children's hospital. Her son was a patient there. He could only sleep if he counted lights. So every night, Rosa built him a heart, one floor at a time."
   },
   {
    "id": "end",
-   "text": "Dana switched off the cameras and never filed a report. She told the day shift it was a wiring fault. Across the street, one small window blinked twice."
+   "text": "Dana stared at the cameras. Then she switched them off. The next night, she carried the cart. And across the street, one small window blinked twice."
   }
  ],
- "shots": [
-  [
-   "hook",
-   null,
-   "ns_tower"
-  ],
-  [
-   "hook",
-   "Nobody",
-   "ns_orbit"
-  ],
-  [
-   "setup",
-   null,
-   "ns_arrive"
-  ],
-  [
-   "setup",
-   "checks",
-   "ns_control"
-  ],
-  [
-   "setup",
-   "Every",
-   "ns_empty"
-  ],
-  [
-   "setup",
-   "Nothing",
-   "ns_face"
-  ],
-  [
-   "esc",
-   null,
-   "ns_stairs"
-  ],
-  [
-   "esc",
-   "Each",
-   "ns_dark"
-  ],
-  [
-   "esc",
-   "Someone",
-   "ns_ahead"
-  ],
-  [
-   "tense",
-   null,
-   "ns_top"
-  ],
-  [
-   "tense",
-   "looking",
-   "ns_gaze"
-  ],
-  [
-   "reveal",
-   null,
-   "ns_boy"
-  ],
-  [
-   "reveal",
-   "So",
-   "ns_switch"
-  ],
-  [
-   "reveal",
-   "floor",
-   "ns_heart"
-  ],
-  [
-   "end",
-   null,
-   "ns_off"
-  ],
-  [
-   "end",
-   "She",
-   "ns_face2"
-  ],
-  [
-   "end",
-   "Across",
-   "ns_blink",
-   {
-    "line1": "NOT A MYSTERY.",
-    "line2": "A GOODNIGHT.",
-    "after": "twice"
-   }
-  ]
- ]
+ "shots": []
 }
