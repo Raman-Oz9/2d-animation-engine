@@ -4,11 +4,14 @@ const SK3_PATCH = { x: -900, z: -1200 }, SK3_PANG = Math.atan2(-1200, -900);
 function k3env(m) {
   if (m === 'night') Object.assign(K3, { L: k3norm([.5, .5, .7]), FOG: [18, 28, 58], AMB: [.14, .18, .34], SUN: [.42, .52, .85], FD: 6000 });
   else if (m === 'under') Object.assign(K3, { L: k3norm([.15, .95, .1]), FOG: [8, 58, 74], AMB: [.34, .5, .55], SUN: [.55, .75, .65], FD: 650 });
+  else if (m === 'city') Object.assign(K3, { L: k3norm([.4, .55, .45]), FOG: [16, 20, 44], AMB: [.30, .34, .55], SUN: [.3, .38, .65], FD: 4200 });
+  else if (m === 'dim') Object.assign(K3, { L: k3norm([.2, .9, .2]), FOG: [10, 12, 22], AMB: [.45, .47, .62], SUN: [.3, .3, .4], FD: 3000 });
+  else if (m === 'room') Object.assign(K3, { L: k3norm([.25, .9, .2]), FOG: [20, 24, 36], AMB: [.85, .8, .75], SUN: [.5, .45, .4], FD: 3000 });
   else Object.assign(K3, { L: k3norm([.78, .2, -.5]), FOG: [214, 126, 96], AMB: [.30, .27, .42], SUN: [1.0, .72, .5], FD: 5200 });
 }
 function k3stand(c, cam, X, Y, Z, draw, sc) { const p = p3(cam, X, Y, Z); if (p.zc < P3.NEAR || !isFinite(p.x)) return; c.save(); c.translate(p.x, p.y); c.scale(p.k * sc, p.k * sc * lerp(1, .85, cam.top)); draw(c); c.restore(); }
 function k3drawFaces(c, cam, faces, lit, stroke = .8) {
-  const fs = faces.filter(f => f.n[0] * (cam.pos[0] - f.m[0]) + f.n[1] * (cam.pos[1] - f.m[1]) + f.n[2] * (cam.pos[2] - f.m[2]) > 0).map(f => ({ f, z: Math.hypot(f.m[0] - cam.pos[0], f.m[1] - cam.pos[1], f.m[2] - cam.pos[2]) })).sort((p, q) => q.z - p.z);
+  const fs = faces.filter(f => f.n[0] * (cam.pos[0] - f.m[0]) + f.n[1] * (cam.pos[1] - f.m[1]) + f.n[2] * (cam.pos[2] - f.m[2]) > 0).map(f => ({ f, z: Math.hypot(f.m[0] - cam.pos[0], f.m[1] - cam.pos[1], f.m[2] - cam.pos[2]) - (f.zb || 0) })).sort((p, q) => q.z - p.z);
   for (const { f } of fs) { const col = k3shade(f, cam, lit); k3poly(c, cam, f.p, `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`, 1, stroke); }
 }
 function k3rod(p0, p1, r, col) {
