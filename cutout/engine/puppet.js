@@ -199,6 +199,11 @@ function head(c, o, e, look) {
     line(c, [[-49, -48], [2, -60], [52, -50]], '#0c0e16', 11);
     cel(c, smooth([[6, -50, 1], [50, -50], [74, -38, 1], [40, -39], [8, -42, 1]]), { base: '#12141c', ...look, lw: 4 });
     fill(c, circle(26, -68, 7), '#e8c25a');
+  } else if (o.helm) { // Macedonian bronze helmet: low dome, brim, small front peak (Boeotian / Phrygian type)
+    cel(c, smooth([[-54, -30], [-58, -64], [-36, -86], [6, -94], [46, -82], [58, -56], [52, -34, 1], [-4, -46], [-46, -30, 1]]), { base: '#a68646', shade: '#5a4420', ...look, depth: 12 });
+    cel(c, poly([[-64, -40], [70, -36], [74, -28], [-60, -32]]), { base: '#8a6c34', shade: '#4a3818', ...look, depth: 4, lw: 3.5 });
+    cel(c, poly([[48, -70], [84, -44], [52, -44]]), { base: '#a68646', shade: '#5a4420', ...look, depth: 3, lw: 3 });
+    if (o.crest) cel(c, smooth([[-30, -90], [-12, -112], [24, -114], [44, -96], [10, -100]]), { base: o.crest, shade: '#401010', ...look, depth: 5, lw: 3 });
   } else if (o.pickel) { // German spiked helmet, side view
     cel(c, smooth([[-52, -40, 1], [-60, -86], [-30, -114], [10, -122], [50, -106], [60, -72], [54, -42, 1], [2, -50]]), { base: '#3a3b44', shade: '#15161c', ...look, depth: 14 });
     cel(c, smooth([[8, -46, 1], [56, -46], [84, -34, 1], [44, -36], [10, -40, 1]]), { base: '#14151c', ...look, lw: 4 });
@@ -237,7 +242,7 @@ function head(c, o, e, look) {
 function torsoPath(o, sway, lean = 0) {
   if (o.style === 'tunic') {
     const hang = ([x, y, k]) => { const a = -lean * .85, cs = Math.cos(a), sn = Math.sin(a), ry = y + 366; return k === undefined ? [x * cs - ry * sn, -366 + x * sn + ry * cs] : [x * cs - ry * sn, -366 + x * sn + ry * cs, k]; };
-    return smooth([[-30, -612], [32, -612], [72, -578], [66, -490], [52, -412], ...[[70 + sway, -300], [86 + sway * 1.4, -176, 1], [4 + sway, -160], [-80 + sway * 1.4, -178, 1], [-64, -300]].map(hang), [-50, -412], [-66, -520], [-68, -578]]);
+    return smooth([[-30, -612], [32, -612], [72, -578], [66, -490], [52, -412], ...(o.short ? [[68 + sway, -352], [76 + sway * 1.2, -290, 1], [4 + sway, -280], [-70 + sway * 1.2, -292, 1], [-60, -352]] : [[70 + sway, -300], [86 + sway * 1.4, -176, 1], [4 + sway, -160], [-80 + sway * 1.4, -178, 1], [-64, -300]]).map(hang), [-50, -412], [-66, -520], [-68, -578]]);
   }
   if (o.style === 'shirt') return smooth([[-30, -612], [32, -612], [74, -580], [70, -500], [52, -420], [56, -352, 1], [-52, -352, 1], [-50, -430], [-70, -520], [-70, -578]]);
   const len = o.style === 'oilskin' ? 56 : 0;
@@ -252,6 +257,8 @@ function torso(c, o, look, sway, lean) {
     line(c, [[28, -402], [44 + sway, -300], [36 + sway, -252]], o.sash, 15);
     line(c, [[-22, -380], [-38 + sway, -186]], o.coat[1], 6, .85, false); line(c, [[34, -250], [48 + sway, -178]], o.coat[1], 6, .85, false);
     line(c, [[-76 + sway, -196], [84 + sway, -194]], o.sash, 7, .8, false);
+    if (o.pter) { for (let k = 0; k < 7; k++) { const x0 = -64 + k * 19 + sway * .5; cel(c, poly([[x0, -404], [x0 + 18, -404], [x0 + 20 + sway * .2, -286], [x0 + 1, -284]]), { base: k % 2 ? o.pter[0] : o.pter[1], shade: o.pter[1], ...look, depth: 3, lw: 2.5 }); } line(c, [[-60, -404], [62, -406]], o.pter[1], 9, 1, false); }
+    if (o.trim) line(c, [[-70 + sway, -296], [76 + sway, -292]], o.trim, 8, .95, false);
   } else if (o.style === 'shirt' && o.skin) {
     line(c, [[8, -600], [12, -350]], o.coat[1], 5);
     line(c, [[-56, -356], [60, -356]], '#241610', 22, 1, false);
