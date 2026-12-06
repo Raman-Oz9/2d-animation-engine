@@ -45,7 +45,15 @@ function line(c, pts, color, w, alpha = 1, curved = true) {
 }
 // Cel-shaded cutout piece: soft paper shadow, ink edge, flat base, core shadow away
 // from the light and a rim on the lit side.
+const DOODLE = !!+new URLSearchParams(location.search).get('doodle');
+// doodle mode: flat marker colour, fat wobbly double outline that re-boils 8 times a second, no shading
+function celDoodle(c, path, o) {
+  const q = Math.floor((typeof FILM_T === 'number' ? FILM_T : 0) * 8), j = k => (hash(q * 7 + k + (o.base.length * 3)) - .5) * 5, lw = Math.max(4, (o.lw === undefined ? 5 : o.lw) * 1.5);
+  c.save(); c.fillStyle = o.base; c.translate(j(1), j(2)); c.fill(path); c.restore();
+  c.save(); c.strokeStyle = '#1a1a1e'; c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = lw; c.translate(j(3), j(4)); c.stroke(path); c.lineWidth = lw * .6; c.translate(j(5) * .8, j(6) * .8); c.stroke(path); c.restore();
+}
 function cel(c, path, o) {
+  if (DOODLE) return celDoodle(c, path, o);
   const L = o.light || [-0.8, -0.6], ink = o.ink === undefined ? '#0a0d14' : o.ink, lw = o.lw === undefined ? 5 : o.lw;
   c.save();
   if (o.drop) { c.save(); c.translate(-L[0] * o.drop, -L[1] * o.drop); fill(c, path, '#000000', 0.28); c.restore(); }

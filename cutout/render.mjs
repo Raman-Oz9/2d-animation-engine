@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const story = process.env.STORY || 'flannan';
 const scale = +process.env.SCALE || 4 / 3; // 1440x2560 by default
-const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}&scale=${scale}`;
+const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}&scale=${scale}${process.env.DOODLE ? '&doodle=1' : ''}`;
 const browser = await playwright.chromium.launch();
 const errors = [];
 async function openPage() {
