@@ -5,8 +5,8 @@
 // Stairwell cutaway: 1 m = 230 px, person s=.48 (Hp 398); flight rise 1.6 m = 368 px; step 17 cm.
 'use strict';
 Object.assign(OUTFITS, {
-  nsDana: Object.assign({}, OUTFITS.skKeeper, { coat: ['#2b3f66', '#141f38'], cap: ['#1c2a44', '#0c1424'], hair: ['#2a1a14', '#120a06'], skin: [['#d9a07a', '#a8694c']][0], scarf: null }),
-  nsRosa: Object.assign({}, OUTFITS.pxB, { coat: ['#2f8f8c', '#154a48'], cap: null, bare: true, hair: ['#1a1210', '#0a0806'], skin: ['#b07a58', '#7a4a32'], scarf: ['#d9a42c', '#6a4a08'] }),
+  nsDana: Object.assign({}, OUTFITS.skKeeper, { coat: ['#2b3f66', '#141f38'], cap: ['#1c2a44', '#0c1424'], hair: ['#2a1a14', '#120a06'], skin: ['#d9a07a', '#a8694c'], scarf: null, woman: true, long: true, ponytail: true }),
+  nsRosa: Object.assign({}, OUTFITS.pxB, { coat: ['#2f8f8c', '#154a48'], cap: null, bare: true, hair: ['#1a1210', '#0a0806'], skin: ['#b07a58', '#7a4a32'], scarf: ['#d9a42c', '#6a4a08'], woman: true, long: true }),
   nsBoy: Object.assign({}, OUTFITS.pxB, { coat: ['#8ec5ff', '#4a7ab0'], cap: null, bare: true, hair: ['#5a3a24', '#2a1a10'], skin: ['#e6b896', '#b8795e'], scarf: null })
 });
 const NS_GLASS = ['#1a2c52', '#0c1630'], NS_LIT = '#ffd27a', NS_WIN = '#0b1430';
