@@ -1,0 +1,84 @@
+{
+ "id": "alexander",
+ "title": "The Helmet of Water",
+ "youtube": {
+  "title": "Alexander the Great Poured Out the Only Water His Army Had",
+  "description": "In 325 BC, Alexander the Great marched his army through the Gedrosian Desert, where thousands died of thirst. When scouts brought him one helmet of water, he did something his men never forgot. The account comes from the ancient historian Arrian.\n\nLorelit. Stories time tried to bury.\n\n#history #alexanderthegreat",
+  "tags": [
+   "alexander the great",
+   "ancient history",
+   "gedrosian desert",
+   "history shorts",
+   "history story",
+   "arrian",
+   "macedonian army",
+   "leadership story",
+   "storytime"
+  ]
+ },
+ "voice": "am_eric",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "In 325 B.C., Alexander the Great led his army into the Gedrosian Desert. It would be the deadliest march of his life. Men were dying of thirst by the hundreds."
+  },
+  {
+   "id": "setup",
+   "text": "The sand burned through their sandals. Every well was dry. By noon the army could barely stand, and Alexander was suffering as much as any of them."
+  },
+  {
+   "id": "esc",
+   "text": "Then a few scouts found a tiny spring hidden in a gully. They filled a helmet with water, carried it for miles, and knelt before their king."
+  },
+  {
+   "id": "tense",
+   "text": "Alexander took the helmet. Thousands of parched soldiers watched in silence. Every eye followed his hands."
+  },
+  {
+   "id": "reveal",
+   "text": "He thanked the scouts. Then he lifted the helmet high, and poured every drop onto the sand."
+  },
+  {
+   "id": "end",
+   "text": "Nobody complained again. The soldiers said it felt as if they had all drunk. A king who would not drink while his men were thirsty, is a king they would follow anywhere."
+  }
+ ],
+ "shots": []
+}
