@@ -96,7 +96,7 @@
   ],
   [
    "hook",
-   "toilets",
+   "job",
    "jh_clean",
    {},
    "flash"
@@ -117,7 +117,21 @@
   ],
   [
    "setup",
-   "dishes",
+   "knife",
+   "jh_scars",
+   {},
+   "flash"
+  ],
+  [
+   "setup",
+   "survived",
+   "jh_surv",
+   {},
+   "dissolve"
+  ],
+  [
+   "setup",
+   "washed",
    "jh_dishes",
    {},
    "dissolve"
@@ -190,8 +204,8 @@
    "Telling",
    "jh_final",
    {
-    "line1": "TELLING THE TRUTH ALMOST ENDED HIM.",
-    "line2": "IT SAVED HIM.",
+    "line1": "IT NEARLY ENDED HIM.",
+    "line2": "THE TRUTH SAVED HIM.",
     "after": "saved"
    },
    "dip"

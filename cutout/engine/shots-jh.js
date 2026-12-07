@@ -2,7 +2,7 @@
 'use strict';
 const jhBase = OUTFITS.pxD;
 Object.assign(OUTFITS, {
-  jhMan: Object.assign({}, jhBase, { style: 'suit', coat: ['#1b1b20', '#07070a'], shirtCol: '#111116', tie: null, legs: ['#22222a', '#0c0c10'], boot: ['#0c0c0e', '#020203'], cap: null, hair: ['#2a2a30', '#0c0c10'], skin: ['#dcae82', '#a07048'], glasses: true, beard: null, scarf: null }),
+  jhMan: Object.assign({}, jhBase, { style: 'suit', coat: ['#2e2e38', '#08080c'], shirtCol: '#111116', tie: null, legs: ['#22222a', '#0c0c10'], boot: ['#0c0c0e', '#020203'], cap: null, hair: ['#2a2a30', '#0c0c10'], skin: ['#dcae82', '#a07048'], glasses: true, beard: null, scarf: null }),
   jhKid: Object.assign({}, jhBase, { style: 'shirt', coat: ['#e6e2d4', '#a8a38c'], legs: ['#2c3450', '#10162a'], boot: ['#2a2018', '#100a06'], cap: null, hair: ['#0e0c0c', '#040404'], skin: ['#e2b684', '#a67e52'], glasses: false, beard: null, scarf: null }),
   jhTeen: Object.assign({}, jhBase, { style: 'shirt', coat: ['#e8e2d0', '#a8a088'], legs: ['#2a2a32', '#101016'], boot: ['#1a1410', '#0a0806'], cap: ['#f6f2e6', '#c8c2ac'], hair: ['#0e0c0c', '#040404'], skin: ['#e2b684', '#a67e52'], glasses: true, beard: null, scarf: null }),
   jhRoom: Object.assign({}, jhBase, { style: 'shirt', coat: ['#6a6e78', '#363a44'], legs: ['#2a2e3a', '#10121a'], boot: ['#1a1410', '#0a0806'], cap: null, hair: ['#1a1410', '#08060a'], skin: ['#c8966a', '#8a5a3c'], glasses: false, beard: null, scarf: null }),
@@ -21,7 +21,8 @@ function jhRoom(g, t, o = {}) {
 }
 function jhWindow(g, x, y, w, h, night = 1) { cel(g, box(x - w / 2 - 14, y - 14, w + 28, h + 28, 4), { base: '#5a4630', shade: '#2a1e12', light: [-.5, -.8], depth: 6, lw: 5 }); fill(g, box(x - w / 2, y, w, h), night ? '#10182c' : '#a8c8e8'); line(g, [[x, y], [x, y + h]], '#2a1e12', 6, 1, false); line(g, [[x - w / 2, y + h / 2], [x + w / 2, y + h / 2]], '#2a1e12', 6, 1, false); if (night) for (let i = 0; i < 9; i++) fill(g, circle(x - w / 2 + 14 + hash(i) * (w - 28), y + 14 + hash(i + 3) * (h - 28), 2), '#e0e8ff', .7); }
 function jhBars(g, x, y, w, h) { for (let k = 0; k <= 5; k++) line(g, [[x - w / 2 + k * w / 5, y], [x - w / 2 + k * w / 5, y + h]], '#1a1a20', 9, 1, false); line(g, [[x - w / 2, y + h * .5], [x + w / 2, y + h * .5]], '#1a1a20', 7, 1, false); }
-function jhSchool(g, t, x, base, o = {}) { // stone school, 2 storeys, grand doors; width 900
+function jhSchool(g, t, x, base, o = {}) { g.save(); g.translate(x, base); g.scale(1.5, 1.5); g.translate(-x, -base); jhSchool0(g, t, x, base, o); g.restore(); }
+function jhSchool0(g, t, x, base, o = {}) { // stone school, 2 storeys; scaled 1.5x so the door is 2.1 m
   const bars = o.bars || 0, dark = o.dark || 0;
   cel(g, box(x - 450, base - 620, 900, 620, 6), { base: dark ? '#6a625a' : '#c8bca0', shade: '#6a5e4a', light: [-.5, -.8], depth: 12, lw: 6 });
   cel(g, poly([[x - 480, base - 620], [x, base - 820], [x + 480, base - 620]]), { base: '#6a4a3a', shade: '#32201a', light: [-.5, -.8], depth: 10, lw: 6 });
@@ -51,13 +52,13 @@ function jhRefl(g, x, y, w, h, a) { g.save(); g.globalAlpha = a; g.fillStyle = v
 const jhC = (c, t, d, K) => bxCam(t, K);
 // ---- BEAT hook ----
 function jh_kid(c, t, d, T) { // kentucky: boy walks to the big school; camera descends from the roof to him
-  const tk = T.at('Kentucky'), hx = lerp(120, 540, ease(seg(t, .2, d - .3))), cam = bxCam(t, [[0, 540, 900, .85], [tk + .2, 540, 1100, 1.1], [d, 540 + (hx - 540) * .5, 1290, 2.0]]);
+  const tk = T.at('Kentucky'), hx = lerp(120, 540, ease(seg(t, .2, d - .3))), cam = bxCam(t, [[0, 540, 760, .7], [tk + .2, 540, 1000, .9], [d, 540 + (hx - 540) * .5, 1260, 1.6]]);
   bxWorld(c, cam, t, { mode: 'dawn', noRow: true, lamps: false, mid: g => { jhSchool(g, t, 540, BX_G, { sign: 'BOYS PREP' }); bx_hillfence(g); jhPer(g, hx, BX_G + 40, .47, bxE('march', t, 'awe', .8, { wph: t * 1.2 }), 'jhKid', 1); cel(g, box(hx - 62, BX_G - 120, 48, 70, 6), { base: '#7a5a32', shade: '#3a2410', light: [-.5, -.8], depth: 4, lw: 4 }); } }); shade(c, .06);
   chip(c, bxWin(t, tk - .1, d), 'KENTUCKY', '#ffd890', 330, 120);
 }
 function bx_hillfence(g) { for (let x = -500; x < 1700; x += 90) { line(g, [[x, BX_G + 30], [x, BX_G - 70]], '#3a2a1c', 8, 1, false); } line(g, [[-500, BX_G - 40], [1700, BX_G - 40]], '#3a2a1c', 7, 1, false); }
 function jh_fancy(c, t, d, T) { // the school turns into a reform school
-  const tf = T.at('fancy'), tr = T.at('reform'), flip = ease(seg(t, tr - .1, tr + .5)), cam = bxCam(t, [[0, 540, 1290, 2.0], [tf, 540, 1260, 1.8], [tr - .2, 540, 1120, 1.25], [d, 540, 1060, 1.15]]);
+  const tf = T.at('fancy'), tr = T.at('reform'), flip = ease(seg(t, tr - .1, tr + .5)), cam = bxCam(t, [[0, 540, 1280, 1.7], [tf, 540, 1250, 1.55], [tr - .3, 540, 1050, .95], [d, 540, 960, .8]]);
   bxWorld(c, cam, t, { mode: 'dusk', noRow: true, lamps: false, mid: g => { jhSchool(g, t, 540, BX_G, { sign: 'BOYS PREP', sign2: 'REFORM SCHOOL', flip, bars: flip, dark: flip }); jhPer(g, 540, BX_G + 50, .47, bxE('watch', t, flip > .4 ? 'fear' : 'awe', 1, { ph: 2 }), 'jhKid', 1); } }); shade(c, .08);
   chip(c, bxWin(t, tf - .1, tr - .1), 'FANCY?', '#ffd890', 330, 120); chip(c, bxWin(t, tr - .1, d), 'REFORM SCHOOL', '#ff8a70', 330, 100);
 }
@@ -151,9 +152,9 @@ function jh_city(c, t, d, T) { // trillions: nighttime city, light rays, giant c
   c.save(); fxRays(c, t, 540, -80, .35); c.restore(); chip(c, bxWin(t, tt - .2, d), 'TRILLIONS', '#76c442', 330, 150); if (t > tt) fxSlam(c, 'WORTH TRILLIONS', 540, 560, t - tt, 96, '#76c442');
 }
 function jh_stage(c, t, d, T) { // black leather jacket walks onto the stage
-  const ts = T.at('stage'), tj = T.at('jacket'), hx = lerp(260, 540, ease(seg(t, .1, ts + .6))), cam = bxCam(t, [[0, 540, 1250, 1.4], [ts, 540, 1190, 1.6], [tj - .2, 540, 1150, 1.8], [d, 540, 1130, 1.9]]);
+  const ts = T.at('stage'), tj = T.at('jacket'), hx = lerp(260, 540, ease(seg(t, .1, ts + .6))), cam = bxCam(t, [[0, 540, 1290, 1.4], [ts, 540, 1250, 1.7], [tj - .2, 540, 1210, 1.9], [d, 540, 1200, 2.05]]);
   bxView(c, cam, g => { g.fillStyle = vgrad(g, 300, 1900, [[0, '#06060a'], [1, '#10141c']]); g.fillRect(-900, 300, 3000, 1900);
-    cel(g, box(70, 560, 940, 520, 14), { base: '#0a1a10', shade: '#020a04', light: [-.5, -.8], depth: 10, lw: 6 }); fill(g, box(90, 580, 900, 480), '#0e2a16'); glow(g, 540, 820, 600, '118,196,66', .5); bxText(g, 'NVIDIA', 540, 860, 140, '#76c442'); line(g, [[200, 960], [880, 960]], '#76c442', 5, .6, false);
+    cel(g, box(70, 640, 940, 520, 14), { base: '#0a1a10', shade: '#020a04', light: [-.5, -.8], depth: 10, lw: 6 }); fill(g, box(90, 660, 900, 480), '#0e2a16'); glow(g, 540, 900, 700, '118,196,66', .55); bxText(g, 'NVIDIA', 540, 940, 150, '#76c442'); line(g, [[200, 1040], [880, 1040]], '#76c442', 5, .6, false);
     cel(g, box(-900, BX_G, 3000, 40, 4), { base: '#1c1c24', shade: '#08080c', light: [-.5, -.8], depth: 4, lw: 4 }); for (let i = 0; i < 26; i++) { const x = -300 + i * 70, y = BX_G + 90 + (i % 3) * 22; fill(g, oval(x, y, 38, 56), '#06060a'); fill(g, circle(x, y - 70, 24), '#06060a'); }
     const cone = g.createLinearGradient(540, 200, 540, BX_G); cone.addColorStop(0, 'rgba(255,250,235,.38)'); cone.addColorStop(1, 'rgba(255,250,235,.05)'); g.fillStyle = cone; g.beginPath(); g.moveTo(480, 200); g.lineTo(600, 200); g.lineTo(820, BX_G); g.lineTo(260, BX_G); g.fill();
     jhPer(g, hx, BX_G, .62, Object.assign(bxE('march', t, 'smile', 1, { wph: t * 1.3 }), t > ts + .8 ? { handF: [90, -460] } : {}), 'jhMan', 1); });

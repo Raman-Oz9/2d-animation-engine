@@ -44,8 +44,8 @@ function faceCU(c, t, x, y, s, who, p = {}, look = CU_LOOK) {
     if (o.crest) { c.save(); c.translate(-330, 700); cel(c, circle(0, 0, 54), { base: '#f1ece0', shade: '#b8b2a2', ...L, depth: 8, lw: 4 }); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU - Math.PI / 2; fill(c, circle(Math.cos(a) * 20, Math.sin(a) * 20, 15), o.kimono[1]); } c.restore(); }
   }
   if (!p.noBody && !o.kimono) {
-    cel(c, poly([[-142, 318], [-6, 440], [-76, 486], [-186, 358]]), { base: '#f2ede2', shade: '#b9b2a4', ...L, depth: 20, lw: 5 });
-    cel(c, poly([[142, 318], [6, 440], [76, 486], [186, 358]]), { base: '#f2ede2', shade: '#b9b2a4', ...L, depth: 20, lw: 5 });
+    cel(c, poly([[-142, 318], [-6, 440], [-76, 486], [-186, 358]]), { base: o.shirtCol || '#f2ede2', shade: o.shirtCol ? '#05050a' : '#b9b2a4', ...L, depth: 20, lw: 5 });
+    cel(c, poly([[142, 318], [6, 440], [76, 486], [186, 358]]), { base: o.shirtCol || '#f2ede2', shade: o.shirtCol ? '#05050a' : '#b9b2a4', ...L, depth: 20, lw: 5 });
     if (o.bow) {
       cel(c, smooth([[-6, 440], [-110, 402, 1], [-104, 500, 1], [-6, 462]]), { base: o.tie[0], shade: o.tie[1], ...L, depth: 24, lw: 5 });
       cel(c, smooth([[6, 440], [110, 402, 1], [104, 500, 1], [6, 462]]), { base: o.tie[0], shade: o.tie[1], ...L, depth: 24, lw: 5 });
