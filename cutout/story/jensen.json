@@ -92,21 +92,21 @@
    "fancy",
    "jh_fancy",
    {},
-   "dissolve"
+   "push"
   ],
   [
    "hook",
    "job",
    "jh_clean",
    {},
-   "flash"
+   "whip"
   ],
   [
    "setup",
    null,
    "jh_name",
    {},
-   "dip"
+   "whip"
   ],
   [
    "setup",
@@ -127,28 +127,28 @@
    "survived",
    "jh_surv",
    {},
-   "dissolve"
+   "whip"
   ],
   [
    "setup",
    "washed",
    "jh_dishes",
    {},
-   "dissolve"
+   "push"
   ],
   [
    "setup",
    "booth",
    "jh_booth",
    {},
-   "push"
+   "whip"
   ],
   [
    "esc",
    null,
    "jh_days",
    {},
-   "dip"
+   "push"
   ],
   [
    "esc",
@@ -159,38 +159,38 @@
   ],
   [
    "esc",
-   "flew",
+   "Huang",
    "jh_japan",
    {},
    "whip"
   ],
   [
    "esc",
-   "truth",
+   "boss",
    "jh_truth",
    {},
-   "dissolve"
+   "whip"
   ],
   [
    "tense",
    null,
    "jh_fear",
    {},
-   "dip"
+   "push"
   ],
   [
    "reveal",
    null,
    "jh_check",
    {},
-   "flash"
+   "push"
   ],
   [
    "end",
    null,
    "jh_city",
    {},
-   "dip"
+   "whip"
   ],
   [
    "end",

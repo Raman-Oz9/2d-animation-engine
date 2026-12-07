@@ -69,13 +69,15 @@ function jh_scars(c, t, d, T) { // insert shot: the forearm, camera glides up it
   const skin = { base: '#cf9a6c', shade: '#86563a', light: [-.5, -.8], depth: 16, lw: 7 };
   jhFar(c, cam, g => { g.fillStyle = vgrad(g, 300, 2000, [[0, '#2a2218'], [1, '#0a0806']]); g.fillRect(-1600, 0, 4200, 2400); glow(g, 540, 1200, 900, '255,200,140', .25); for (let i = 0; i < 12; i++) fill(g, circle(100 + hash(i) * 880, 400 + hash(i + 4) * 1400, 3 + hash(i + 9) * 4), '#ffe8c0', .3); });
   jhMid(c, cam, g => {
-    const arm = smooth([[400, 1850], [380, 1500], [380, 1100], [360, 780], [720, 780], [700, 1100], [690, 1500], [670, 1850]], true, 1 / 6);
+    g.save(); g.translate(540, 1300); g.rotate(.2); g.translate(-540, -1300);
+    const arm = smooth([[455, 1850], [420, 1600], [378, 1250], [360, 950], [372, 780], [716, 780], [728, 950], [694, 1250], [662, 1600], [636, 1850]], true, 1 / 6);
     cel(g, arm, skin); fill(g, box(420, 800, 40, 1000), 'rgba(255,230,190,.2)'); fill(g, box(640, 800, 30, 1000), 'rgba(40,16,8,.18)');
     for (let i = 0; i < 90; i++) { const hx = 420 + hash(i) * 240, hy = 820 + hash(i + 1) * 1000; line(g, [[hx, hy], [hx + 8, hy - 5]], 'rgba(60,34,20,.4)', 2, 1, false); }
     const sc = bxWin(t, .1, d, .3, .1);
     g.save(); g.globalAlpha = sc; for (const [x0, y0, x1, y1] of [[430, 1000, 640, 1090], [450, 1130, 650, 1160], [430, 1230, 630, 1350], [460, 1400, 650, 1440], [440, 1520, 620, 1640]]) { const pts = []; for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push([lerp(x0, x1, u) + Math.sin(u * 25 + y0) * 4, lerp(y0, y1, u) + Math.cos(u * 19 + x0) * 4]); } line(g, pts, '#5a1814', 17, 1, true); line(g, pts.map(p => [p[0], p[1] - 3]), '#c05a4a', 9, 1, true); line(g, pts.map(p => [p[0], p[1] - 5]), '#f4cdb8', 4, .9, true); for (let k = 1; k < 9; k++) { const mx = lerp(x0, x1, k / 9), my = lerp(y0, y1, k / 9); line(g, [[mx - 8, my - 18], [mx + 8, my + 16]], '#5a1814', 4, 1, false); } } g.restore();
     const fist = smooth([[420, 1820], [400, 1900], [370, 2010], [400, 2120], [470, 2190], [610, 2190], [690, 2120], [720, 2010], [680, 1900], [660, 1820]], true, 1 / 6); cel(g, fist, skin); for (let k = 0; k < 4; k++) { line(g, [[424 + k * 72, 1990], [434 + k * 72, 2120]], '#6a3e28', 5, 1, true); fill(g, circle(446 + k * 72, 1990, 26), '#d8a878', .6); } cel(g, oval(700, 1930, 34, 70, .4), { base: '#cf9a6c', shade: '#86563a', light: [-.5, -.8], depth: 6, lw: 5 });
-    cel(g, box(350, 700, 400, 150, 24), { base: '#6a6e78', shade: '#363a44', light: [-.5, -.8], depth: 10, lw: 6 }); for (let i = 0; i < 5; i++) line(g, [[370 + i * 16, 720], [380 + i * 18, 830]], 'rgba(0,0,0,.25)', 3, 1, false); });
+    line(g, [[520, 880], [500, 1500]], 'rgba(90,50,30,.28)', 6, 1, true); line(g, [[620, 900], [600, 1480]], 'rgba(255,230,190,.18)', 10, 1, true); fill(g, oval(430, 1700, 20, 40, .1), 'rgba(110,60,90,.22)');
+    cel(g, smooth([[340, 700], [760, 700], [770, 830], [740, 880], [360, 880], [330, 830]]), { base: '#6a6e78', shade: '#363a44', light: [-.5, -.8], depth: 12, lw: 6 }); for (let i = 0; i < 6; i++) line(g, [[372 + i * 62, 720], [366 + i * 62, 860]], 'rgba(0,0,0,.28)', 4, 1, true); line(g, [[350, 872], [750, 872]], 'rgba(0,0,0,.35)', 5, 1, false); g.restore(); });
   shade(c, .1); chip(c, bxWin(t, .15, d), 'KNIFE SCARS', '#ff9070', 330, 130);
 }
 function jh_surv(c, t, d, T) { // he survived: the boy breathes out

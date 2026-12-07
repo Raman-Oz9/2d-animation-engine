@@ -2,7 +2,7 @@
 'use strict';
 const jhBase = OUTFITS.pxD;
 Object.assign(OUTFITS, {
-  jhMan: Object.assign({}, jhBase, { style: 'suit', coat: ['#2e2e38', '#08080c'], shirtCol: '#111116', tie: null, legs: ['#22222a', '#0c0c10'], boot: ['#0c0c0e', '#020203'], cap: null, hair: ['#2a2a30', '#0c0c10'], skin: ['#dcae82', '#a07048'], glasses: true, beard: null, scarf: null }),
+  jhMan: Object.assign({}, jhBase, { leather: true, style: 'suit', coat: ['#2e2e38', '#08080c'], shirtCol: '#111116', tie: null, legs: ['#22222a', '#0c0c10'], boot: ['#0c0c0e', '#020203'], cap: null, hair: ['#2a2a30', '#0c0c10'], skin: ['#dcae82', '#a07048'], glasses: true, beard: null, scarf: null }),
   jhKid: Object.assign({}, jhBase, { style: 'shirt', coat: ['#e6e2d4', '#a8a38c'], legs: ['#2c3450', '#10162a'], boot: ['#2a2018', '#100a06'], cap: null, hair: ['#0e0c0c', '#040404'], skin: ['#e2b684', '#a67e52'], glasses: false, beard: null, scarf: null }),
   jhTeen: Object.assign({}, jhBase, { style: 'shirt', coat: ['#e8e2d0', '#a8a088'], legs: ['#2a2a32', '#101016'], boot: ['#1a1410', '#0a0806'], cap: ['#f6f2e6', '#c8c2ac'], hair: ['#0e0c0c', '#040404'], skin: ['#e2b684', '#a67e52'], glasses: true, beard: null, scarf: null }),
   jhRoom: Object.assign({}, jhBase, { style: 'shirt', coat: ['#6a6e78', '#363a44'], legs: ['#2a2e3a', '#10121a'], boot: ['#1a1410', '#0a0806'], cap: null, hair: ['#1a1410', '#08060a'], skin: ['#c8966a', '#8a5a3c'], glasses: false, beard: null, scarf: null }),
@@ -132,7 +132,7 @@ function jh_truth(c, t, d, T) { // the meeting: Jensen stands, boss seated; came
 // ---- BEAT tense ----
 function jh_fear(c, t, d, T) {
   const td = T.at('die'), u = ease(seg(t, 0, d));
-  bxBack(c, t, 'dark'); sbCU(c, t, { x: 540, y: lerp(900, 880, u), s: lerp(3.1, 3.7, u), mode: 'arms', outfit: 'jhMan', face: 1, emo: t > td - .3 ? 'fear' : 'strain', k: 1, tilt: Math.sin(t * 20) * .004 * u, po: { ph: 2 }, fx: p => { p.head.sweat = 1; } });
+  bxBack(c, t, 'dark'); sbCU(c, t, { x: 540, y: lerp(900, 880, u), s: lerp(3.1, 3.7, u), mode: 'arms', outfit: 'jhMan', face: 1, emo: t > td - .3 ? 'worry' : 'neutral', k: .9, tilt: Math.sin(t * 20) * .004 * u, po: { ph: 2 }, fx: p => { p.head.sweat = 1; } });
   c.save(); c.fillStyle = `rgba(0,0,0,${.5 * ease(seg(t, td - .1, d))})`; c.fillRect(0, 0, W, H); c.restore(); shade(c, .12); chip(c, bxWin(t, T.at('expected') - .1, d), 'HE EXPECTED IT TO END', '#ff9070', 330, 84);
 }
 // ---- BEAT reveal ----

@@ -280,7 +280,10 @@ function torso(c, o, look, sway, lean) {
     for (let i = 0; i < 2; i++) fill(c, circle(20, -418 + i * 50, 7), '#0c0e14');
     line(c, [[22, -440], [26 + sway, -262]], '#090c14', 4, .8);
     line(c, [[-60, -372], [-24, -362]], '#090c14', 5, .8, false); line(c, [[44, -362], [68, -372]], '#090c14', 5, .8, false);
-    line(c, [[40, -540], [62, -546]], '#f2ede2', 7, .9, false);
+    if (o.leather) { // black leather jacket: zip, glossy highlight streaks, chest-pocket zip, collar stand
+      line(c, [[8, -536], [13, -300]], '#c4c8d2', 3, .9, false); for (let y = -520; y < -310; y += 14) line(c, [[4, y], [13, y + 3]], '#8a8e9a', 2, .7, false); cel(c, circle(14, -300, 7), { base: '#d8dce6', shade: '#7a7e8a', ...look, depth: 2, lw: 2 });
+      line(c, [[-52, -586], [-38, -478]], 'rgba(205,215,255,.5)', 11, 1, false); line(c, [[-44, -470], [-40, -400]], 'rgba(205,215,255,.28)', 7, 1, false); line(c, [[44, -572], [36, -492]], 'rgba(205,215,255,.34)', 8, 1, false); line(c, [[-30, -420], [-12, -418]], '#aab0bc', 3, .8, false);
+    } else line(c, [[40, -540], [62, -546]], '#f2ede2', 7, .9, false);
   } else if (o.style === 'shirt') {
     line(c, [[8, -600], [12, -350]], '#6f808c', 4);
     for (let y = -560; y < -360; y += 48) fill(c, circle(18, y, 4.5), '#54616b');
