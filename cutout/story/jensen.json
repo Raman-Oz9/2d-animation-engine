@@ -1,0 +1,96 @@
+{
+ "id": "jensen",
+ "title": "The Jacket",
+ "youtube": {
+  "title": "The CEO Who Cleaned Toilets at Nine",
+  "description": "At nine, Jensen Huang was sent to a Kentucky school he thought was fancy. It was a reform school. Years later, from a Denny's booth, he started Nvidia, then nearly lost it in a Tokyo meeting where he told the truth.\n\nLorelit. Stories time tried to bury.\n\n#nvidia #truestory",
+  "tags": [
+   "jensen huang",
+   "nvidia",
+   "nvidia story",
+   "dennys",
+   "sega",
+   "ceo story",
+   "true story",
+   "startup story",
+   "leather jacket",
+   "storytime"
+  ]
+ },
+ "voice": "am_eric",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    45,
+    52,
+    57,
+    60
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "At nine years old, he was sent to a school in Kentucky that he thought was fancy. It was a reform school. And his job there? Cleaning the toilets."
+  },
+  {
+   "id": "setup",
+   "text": "His name is Jensen Huang. His roommate was seventeen, covered in knife scars. He survived it, then washed dishes at Denny's. Years later, in a Denny's booth in San Jose, he and two friends started Nvidia."
+  },
+  {
+   "id": "esc",
+   "text": "Three years in, they were thirty days from bankruptcy. The chip they built for Sega's game console would not work. Huang flew to Japan, and told Sega's boss the truth. Then he asked to be paid anyway."
+  },
+  {
+   "id": "tense",
+   "text": "He expected his company to die in that room."
+  },
+  {
+   "id": "reveal",
+   "text": "Instead, Sega's boss invested five million dollars. Just enough to survive."
+  },
+  {
+   "id": "end",
+   "text": "Today, Nvidia is worth trillions. The boy who cleaned toilets still walks onto every stage in the same black leather jacket. Telling the truth almost ended him. It saved him."
+  }
+ ],
+ "shots": [
+  [
+   "hook",
+   null,
+   "bx_crate"
+  ]
+ ],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
