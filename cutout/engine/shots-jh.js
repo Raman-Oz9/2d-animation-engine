@@ -74,7 +74,7 @@ function jh_name(c, t, d, T) { // adult Jensen, centred on a dark stage with a s
   const tn = T.at('Jensen'), u = ease(seg(t, 0, d)), cam = bxCam(t, [[0, 540, 1240, 1.6], [tn + .3, 540, 1230, 2.1], [d, 540, 1220, 2.4]]);
   bxView(c, cam, g => { jhRoom(g, t, { wall: ['#16161e', '#06060a'], floor: ['#16161c', '#050508'], plank: 200 }); glow(g, 540, 1000, 700, '120,170,255', .22); glow(g, 540, 700, 500, '118,196,66', .12);
     jhPer(g, 540, BX_G, .62, Object.assign(bxE('watch', t, 'smile', 1, { ph: 1 }), { handF: [60, -420] }), 'jhMan', 1); });
-  shade(c, .06); chip(c, bxWin(t, tn - .1, d), 'JENSEN HUANG', '#ffffff', 330, 130); const s = T.at('Huang'); if (t > s) fxSlam(c, 'JENSEN HUANG', 540, 520, t - s, 130, '#76c442');
+  shade(c, .06); const s = T.at('Huang'); if (t > s) fxSlam(c, 'JENSEN HUANG', 540, 330, t - s, 100, '#76c442');
 }
 function jh_room(c, t, d, T) { // dorm: big roommate; camera glides to his arm for the scars
   const tr = T.at('roommate'), ts = T.at('scars'), cam = bxCam(t, [[0, 540, 1250, 1.05], [tr, 600, 1250, 1.2], [ts - .3, 760, 1230, 1.5], [ts + .5, 800, 1270, 2.2], [d, 800, 1270, 2.3]]);
