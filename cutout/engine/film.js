@@ -78,6 +78,7 @@ const Film = (() => {
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'screen'; c.globalAlpha = .24; c.drawImage(bloomB, 0, 0, canvas.width, canvas.height); c.restore();
   }
   function grade(frame) {
+    if (story && story.flat) return;
     // warm light from above, cool shadow below
     c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .2;
     c.fillStyle = vgrad(c, 0, H, [[0, '#ffb878'], [.5, '#808080'], [1, '#30508c']]); c.fillRect(0, 0, W, H); c.restore();

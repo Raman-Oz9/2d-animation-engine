@@ -73,7 +73,53 @@
   [
    "hook",
    null,
-   "dd_test"
+   "dd_hook"
+  ],
+  [
+   "hook",
+   "climbed",
+   "dd_climb"
+  ],
+  [
+   "hook",
+   "water",
+   "dd_supplies"
+  ],
+  [
+   "hook",
+   "Then",
+   "dd_nail"
+  ],
+  [
+   "tense",
+   null,
+   "dd_shout"
+  ],
+  [
+   "tense",
+   "Every",
+   "dd_voices"
+  ],
+  [
+   "tense",
+   "One",
+   "dd_cough"
+  ],
+  [
+   "end",
+   null,
+   "dd_rise"
+  ],
+  [
+   "end",
+   "sang",
+   "dd_sing",
+   {
+    "line1": "HE MAILED HIMSELF",
+    "line2": "TO FREEDOM.",
+    "after": "freedom"
+   }
   ]
- ]
+ ],
+ "flat": true
 }
