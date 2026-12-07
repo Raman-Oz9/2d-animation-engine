@@ -74,7 +74,7 @@ function bxInside(g, x, y, o = {}) {
   if (!o.dark) for (const hx of [-80, 0, 80]) { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(hx, -Hh / 2, hx + 60, Hh / 2); gr.addColorStop(0, 'rgba(255,230,170,.55)'); gr.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(hx - 3, -Hh / 2); g.lineTo(hx + 3, -Hh / 2); g.lineTo(hx + 70, Hh / 2); g.lineTo(hx + 30, Hh / 2); g.fill(); g.restore(); }
   if (o.items) { cel(g, smooth([[-W / 2 + 14, Hh / 2 - 4, 1], [-W / 2 + 6, Hh / 2 - 50], [-W / 2 + 30, Hh / 2 - 84], [-W / 2 + 70, Hh / 2 - 60], [-W / 2 + 74, Hh / 2 - 4, 1]]), { base: '#b89a6a', shade: '#6a5030', light: [-.5, -.8], depth: 6, lw: 4 }); fill(g, box(-W / 2 + 28, Hh / 2 - 94, 20, 14), '#6a4a28'); for (let k = 0; k < 3; k++) cel(g, oval(W / 2 - 50 + k * 16, Hh / 2 - 12 - k * 2, 14, 8), { base: '#d8b878', shade: '#8a6a38', light: [-.5, -.8], depth: 3, lw: 3 }); line(g, [[W / 2 - 30, Hh / 2 - 40], [W / 2 - 80, Hh / 2 - 26]], '#8a8a94', 5, 1, false); fill(g, box(W / 2 - 34, Hh / 2 - 44, 16, 10), '#6a4a28'); }
   g.restore(); g.restore();
-  bxFolded(g, x, y, Object.assign({}, o, { rot }));
+  if (!o.noFolded) bxFolded(g, x, y, Object.assign({}, o, { rot }));
 }
 
 function bx_emotest(c, t, d, T) {
