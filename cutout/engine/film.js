@@ -153,6 +153,7 @@ const Film = (() => {
     if (next && next.enter === 'dip') dark(ease(seg(t, next.start - .18, next.start)));
     // the wave's white-out dissolves into the next shot
     if (shot.name === 'run') { c.fillStyle = `rgba(232,247,246,${1 - easeOut(seg(local, 0, .45))})`; c.fillRect(0, 0, W, H); }
+    if (typeof fxPost === 'function') fxPost(c, t, shot, next, story);
     captions(t, shot);
   }
   return { init, render };

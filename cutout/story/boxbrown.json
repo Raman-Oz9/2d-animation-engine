@@ -100,12 +100,16 @@
   [
    "hook",
    "Then",
-   "bx_nail"
+   "bx_nail",
+   {},
+   "flash"
   ],
   [
    "setup",
    null,
-   "bx_richmond"
+   "bx_richmond",
+   {},
+   "dip"
   ],
   [
    "setup",
@@ -120,37 +124,51 @@
   [
    "setup",
    "Ship",
-   "bx_map"
+   "bx_map",
+   {},
+   "push"
   ],
   [
    "esc",
    null,
-   "bx_label"
+   "bx_label",
+   {},
+   "dissolve"
   ],
   [
    "esc",
    "Nobody",
-   "bx_toss"
+   "bx_toss",
+   {},
+   "flash"
   ],
   [
    "esc",
    "thrown",
-   "bx_journey"
+   "bx_journey",
+   {},
+   "whip"
   ],
   [
    "esc",
    "twice",
-   "bx_upside"
+   "bx_upside",
+   {},
+   "flash"
   ],
   [
    "esc",
    "For",
-   "bx_hang"
+   "bx_hang",
+   {},
+   "dip"
   ],
   [
    "tense",
    null,
-   "bx_still"
+   "bx_still",
+   {},
+   "dissolve"
   ],
   [
    "tense",
@@ -160,22 +178,30 @@
   [
    "tense",
    "One",
-   "bx_cough"
+   "bx_cough",
+   {},
+   "flash"
   ],
   [
    "reveal",
    null,
-   "bx_office"
+   "bx_office",
+   {},
+   "dip"
   ],
   [
    "reveal",
    "crowd",
-   "bx_crowd"
+   "bx_crowd",
+   {},
+   "push"
   ],
   [
    "reveal",
    "They",
-   "bx_pry"
+   "bx_pry",
+   {},
+   "flash"
   ],
   [
    "reveal",
@@ -185,12 +211,16 @@
   [
    "end",
    null,
-   "bx_rise"
+   "bx_rise",
+   {},
+   "dissolve"
   ],
   [
    "end",
    "sang",
-   "bx_sing"
+   "bx_sing",
+   {},
+   "dissolve"
   ],
   [
    "end",
@@ -200,7 +230,13 @@
     "line1": "HE MAILED HIMSELF",
     "line2": "TO FREEDOM.",
     "after": "freedom"
-   }
+   },
+   "dip"
   ]
- ]
+ ],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
 }

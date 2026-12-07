@@ -4,11 +4,8 @@ const bxP = (m, t, o) => mdPose(m, t, o || {}).pose;
 const bxE = (m, t, e, k, o) => emo(bxP(m, t, o), e, t, k === undefined ? 1 : k);
 const bxWin = (t, a, b, fi = .25, fo = .3) => easeOut(seg(t, a, a + fi)) * (1 - seg(t, b - fo, b));
 const bxPer = (g, x, y, s, pose, out, face) => puppet(g, x, y, s, pose, out, MD_LOOK, face);
-function bxCam(t, K) {
-  if (t <= K[0][0]) return nsCamO(K[0][1], K[0][2], K[0][3], K[0][4] || 0);
-  for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (t <= b[0]) { const u = ease(seg(t, a[0], b[0])); return nsCamO(lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u), lerp(a[4] || 0, b[4] || 0, u)); } }
-  const L = K[K.length - 1]; return nsCamO(L[1], L[2], L[3], L[4] || 0);
-}
+function bxCam(t, K) { const r = camKeys(t, K.map(k => [k[0], k[1], k[2], k[3], k[4] || 0])); r.alive = true; return r; }
+function bxAlive(cam, t) { if (cam.alive) return cam; const g = SHOT.u - .5; return { x: cam.x + (SHOT.dir * 40 * g + (noise(FILM_T * .55 + 3) - .5) * 9) / cam.z, y: cam.y + (-12 * g + (noise(FILM_T * .47 + 41) - .5) * 9) / cam.z, z: cam.z * (1 + .032 * SHOT.u + (noise(FILM_T * .31 + 7) - .5) * .006), r: (cam.r || 0) + SHOT.dir * .007 * g, alive: true }; }
 function bxView(c, cam, fn) { c.save(); c.translate(540, 960); c.rotate(cam.r || 0); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y); fn(c); c.restore(); }
 Object.assign(OUTFITS, { bxSil: Object.assign({}, OUTFITS.pxB, { style: 'peacoat', coat: ['#0c0c12', '#050508'], legs: ['#0c0c12', '#050508'], boot: ['#050508', '#020204'], cap: null, tophat: true, hair: ['#050508', '#020204'], skin: ['#17171f', '#0a0a10'], beard: null, scarf: null }) });
 const bxMulC = (h, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(h.substr(i, 2), 16) * k))).toString(16).padStart(2, '0')).join('');
@@ -35,6 +32,7 @@ function bxRow(g, t, m, o) {
   for (let i = -6; i < 10; i++) { const x = i * 500 - 300, h = 760 + hash(i * 3) * 300, p = pal[((i % 4) + 4) % 4]; bxFacade(g, x, BX_G - h, 460, h, { base: [bxMulC(p[0], M.dim), bxMulC(p[1], M.dim)], seed: i * 5, rows: Math.floor(h / 340), cols: 2, lit: (r, k) => lit && hash(i * 9 + r * 3 + k) > .45 }); bxDoor(g, x + 230, BX_G, 160, 300); }
 }
 function bxWorld(c, cam, t, o = {}) {
+  cam = bxAlive(cam, t);
   const m = o.mode || 'day', M = BX_MODE[m];
   d25(c, cam, 1, [
     { z: .25, lock: BX_G, fn: g => bxSky(g, m, t) },
@@ -101,11 +99,11 @@ function bx_crate(c, t, d, T) {
   chip(c, bxWin(t, T.at('1849') - .1, T.at('man') - .1), '1849', '#ffd890', 330, 150); chip(c, bxWin(t, T.at('mailed') - .1, d), 'MAILED HIMSELF', '#ffd890', 330, 96);
 }
 function bx_climb(c, t, d, T) {
-  const tb = T.at('box'), tf = T.at('feet'), u = ease(seg(t, .1, 1.1)), hx = lerp(400, 700, u), enter = ease(seg(t, tf + .3, d - .1));
-  const cam = bxCam(t, [[0, hx + 40, 1180, 1.25], [tb, 860, 1280, 1.5], [tf + .2, 800, 1230, 1.45], [d, 840, 1250, 1.35]]);
+  const tb = T.at('box'), tf = T.at('feet'), u = ease(seg(t, .1, 1.1)), hx = lerp(480, 700, u), enter = ease(seg(t, tf + .3, d - .1));
+  const cam = bxCam(t, [[0, 600, 1200, 1.2], [tb, 800, 1270, 1.4], [tf + .3, 800, 1240, 1.45], [d, 840, 1260, 1.4]]);
   bxWorld(c, cam, t, { mode: 'dusk', lampX: [-100, 1200], mid: g => {
     fill(g, oval(860, BX_G + 6, 190, 16), 'rgba(0,0,0,.4)'); bxOpenBack(g, 860, BX_G, { lid: 1.9 });
-    const hx2 = lerp(700, 800, enter), sink = enter * 150, pose = t < tf + .3 ? bxE('watch', t, 'determined', 1, { ph: 1 }) : bxE('kneel', t, 'fear', .8, { ph: 1 });
+    const hx2 = lerp(hx, 800, enter), sink = enter * 150, pose = t < tf + .3 ? bxE('watch', t, 'determined', 1, { ph: 1 }) : bxE('kneel', t, 'fear', .8, { ph: 1 });
     g.save(); g.beginPath(); g.rect(-3000, -3000, 9000, 3000 + BX_G - 4 - (enter > 0 ? 0 : -400)); g.clip(); bxPer(g, hx2, BX_G + sink, .62, t < tf ? bxE('march', t, 'determined', 1, { wph: t * 1.4 }) : pose, 'bxHenry', 1); g.restore();
     bxCrate(g, 860, BX_G, { label: false });
     const a = bxWin(t, T.at('three') - .1, d, .3, .1); if (a > 0) { g.save(); g.globalAlpha = a; line(g, [[722, BX_G - 276], [998, BX_G - 276]], '#ffd890', 5, 1, false); line(g, [[722, BX_G - 290], [722, BX_G - 262]], '#ffd890', 5, 1, false); line(g, [[998, BX_G - 290], [998, BX_G - 262]], '#ffd890', 5, 1, false); bxText(g, '3 FT', 860, BX_G - 296, 56, '#ffd890'); g.restore(); }
@@ -113,7 +111,7 @@ function bx_climb(c, t, d, T) {
 }
 function bx_supplies(c, t, d, T) {
   const tw = T.at('water'), tb = T.at('biscuits'), tt = T.at('tool'), th = T.at('holes');
-  const cam = bxCam(t, [[0, 540, 1390, 2.3], [tw + .1, 500, 1410, 2.6], [tb, 580, 1420, 2.6], [tt, 590, 1400, 2.7], [th + .2, 540, 1390, 2.4]]);
+  const cam = bxCam(t, [[0, 540, 1400, 2.4], [tw + .05, 450, 1450, 4.2], [tb, 640, 1478, 4.2], [tt, 625, 1462, 4.4], [th + .2, 540, 1390, 2.5]]);
   const item = (g, x, y, r, a) => { if (a > 0) glow(g, x, y, r, '255,230,160', .5 * a); };
   bxWorld(c, cam, t, { mode: 'night', noRow: false, mid: g => { fill(g, oval(540, BX_G + 6, 190, 16), 'rgba(0,0,0,.4)'); bxInside(g, 540, BX_G, { items: true, mood: 'calm', t, dark: t < th - .2 }); item(g, 480, 1450, 90, bxWin(t, tw, tb, .2, .2)); item(g, 600, 1488, 70, bxWin(t, tb, tt, .2, .2)); item(g, 620, 1450, 70, bxWin(t, tt, th, .2, .2)); } });
   shade(c, .08); chip(c, bxWin(t, tw - .1, tb - .1), 'WATER', '#a8e4ff', 330, 120); chip(c, bxWin(t, tb - .1, tt - .1), 'A FEW BISCUITS', '#ffd890', 330, 96); chip(c, bxWin(t, tt - .1, d), 'TO DRILL AIR HOLES', '#ffd890', 330, 84);
@@ -131,7 +129,7 @@ function bx_nail(c, t, d, T) {
   chip(c, bxWin(t, S[0] - .1, d), 'NAILED SHUT', '#ff9070', 330, 120);
 }
 function bx_richmond(c, t, d, T) {
-  const tr = T.at('Richmond'), cam = bxCam(t, [[0, 560, 1200, 1.75], [tr - .5, 600, 1180, 1.25], [tr + .6, 660, 1050, .9], [d, 700, 1030, .85]]);
+  const tr = T.at('Richmond'), cam = bxCam(t, [[0, 540, 1180, 1.7], [tr - .6, 520 + 70 * (tr - .6), 1150, 1.2], [tr + .5, 520 + 70 * (tr + .5), 1000, .95], [d, 520 + 70 * d, 1000, .9]]);
   const hx = 520 + t * 70;
   bxWorld(c, cam, t, { mode: 'dusk', lampX: [300, 1100], mid: g => {
     bxFacade(g, 900, BX_G - 700, 520, 700, { base: ['#6a3a30', '#3a1c16'], rows: 2, cols: 2, seed: 4 }); cel(g, box(960, BX_G - 640, 400, 70, 4), { base: '#e8dcc0', shade: '#a89c80', light: [-.5, -.8], depth: 3, lw: 4 }); bxText(g, 'TOBACCO WORKS', 1160, BX_G - 590, 50, '#2a1a10');
@@ -142,7 +140,7 @@ function bx_richmond(c, t, d, T) {
   chip(c, bxWin(t, tr - .1, d, .3, .15), 'RICHMOND, VIRGINIA', '#ffd890', 330, 84);
 }
 function bx_sold(c, t, d, T) {
-  const ts = T.at('sold'), ta = T.at('away'), cam = bxCam(t, [[0, 620, 1180, 1.9], [ts, 620, 1190, 2.1], [ta + .1, 400, 1210, 1.35], [d, 420, 1240, 1.15]]);
+  const ts = T.at('sold'), ta = T.at('away'), cam = bxCam(t, [[0, 560, 1200, 1.3], [ts, 620, 1170, 1.8], [ta + .1, 380, 1210, 1.2], [d, 430, 1230, 1.1]]);
   const wx = lerp(280, -600, ease(seg(t, ts - .2, d)));
   bxWorld(c, cam, t, { mode: 'dusk', lampX: [100, 1100], mid: g => {
     bxWagon(g, wx, BX_G, t, { run: seg(t, ts - .2, d) > 0 ? 1 : .3 });
@@ -171,13 +169,13 @@ function bxMapDraw(g, t, p) {
   return pos;
 }
 function bx_map(c, t, d, T) {
-  const p = ease(seg(t, .3, d - .15)), tm = T.at('three'); let pos = [480, 1560];
+  const tP = T.at('Philadelphia'), p = ease(seg(t, .3, tP + .25)), tm = T.at('three'); let pos = [480, 1560];
   c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const probe = c.canvas ? null : null;
   const R = [[480, 1560], [700, 640]]; const pp = (() => { let q; bxView(c, nsCamO(0, 0, 1), g => { }); return null; })();
   // position first (cheap pass in an offscreen-free way): compute along the polyline by evaluating the same function on a throwaway context
   const cam0 = bxCam(t, [[0, 520, 1500, 1.5], [d, 640, 760, 1.5]]);
   bxView(c, cam0, g => { pos = bxMapDraw(g, t, p); });
-  const cam = nsCamO(lerp(520, pos[0], .9), lerp(1500, pos[1], .95) + 40, 1.5 + .15 * Math.sin(p * 3));
+  const wd = ease(seg(t, tP + .3, tm + .5)), cam = bxAlive(nsCamO(lerp(pos[0], 590, wd), lerp(pos[1] + 30, 1100, wd), lerp(1.5, .95, wd)));
   bxView(c, cam, g => { bxMapDraw(g, t, p); g.save(); g.translate(pos[0], pos[1] - 40); g.rotate(Math.sin(t * 8) * .06); g.scale(.4, .4); bxCrate(g, 0, 0, { label: false }); g.restore(); glow(g, pos[0], pos[1], 140, '255,200,120', .3); });
   shade(c, .1); chip(c, bxWin(t, tm - .15, d, .3, .1), '300 MILES', '#a02a22', 330, 130);
 }
@@ -203,7 +201,7 @@ function bx_journey(c, t, d, T) {
     if (t < tr + .08) return [lerp(SX[0], SX[1], b), BX_G - 330 + (270 - 330 + 330 - 270) * 0 - Math.sin(b * Math.PI) * 240 + b * 70, b];
     return [lerp(SX[1], SX[2], c2), BX_G - 270 - Math.sin(c2 * Math.PI) * 240 + c2 * 140, c2];
   })();
-  const cx = pos[0], cy = pos[1], cam = nsCamO(cx, cy + 90, 1.0, Math.sin(t * 3) * .02);
+  const cx = pos[0], cy = pos[1], cam = nsCamO(cx, cy + 70, 1.3, Math.sin(t * 3) * .02);
   bxWorld(c, cam, t, { mode: 'day', ground: g => { bxCobbles(g, BX_G, t); g.save(); g.beginPath(); g.rect(1250, BX_G - 600, 1400, 1400); g.clip(); bxRails(g, BX_G, t); g.restore(); g.save(); g.beginPath(); g.rect(2650, BX_G - 600, 2000, 1400); g.clip(); bxWater(g, BX_G, t); g.restore(); fill(g, box(2600, BX_G - 10, 80, 30), '#4a3018'); }, mid: g => {
     bxWagon(g, SX[0] - 110, BX_G, t, { run: t < tw + .5 ? .6 : 0 }); bxTrain(g, SX[1] - 100, BX_G, t, { run: t > tr - .3 ? .8 : .1 }); bxBoat(g, SX[2], BX_G + 120, t);
     bxPer(g, 300 - 140, BX_G + 20, .62, Object.assign(bxE('watch', t, 'smile', .8, { ph: 1 }), { handF: [100, -300 - Math.sin(seg(t, 0, tw) * Math.PI) * 200] }), 'bxWorker', 1);
@@ -220,7 +218,7 @@ function bx_upside(c, t, d, T) {
 function bx_hang(c, t, d, T) {
   const th = T.at('hung'), te = T.at('eyes'), tb = T.at('burning'), tx = T.at('burst'), u = ease(seg(t, 0, d)), ka = clamp(seg(t, th, tx));
   bxBack(c, t, 'dark'); c.save(); c.translate(540, 960); c.rotate(Math.PI); c.translate(-540, -960);
-  sbCU(c, t, { x: 540, y: 960 + 20, s: lerp(3.0, 4.3, u), mode: 'arms', outfit: 'bxHenry', face: 1, tilt: Math.sin(t * 20) * .004 * ka, emo: ka > .55 ? 'pain' : 'strain', k: lerp(.6, 1, ka), po: { ph: 3 }, fx: p => { p.head.flush = ka; p.head.sweat = ka > .3 ? 1 : 0; p.head.tear = ka > .5 ? 1 : 0; } }); c.restore();
+  sbCU(c, t, { x: 540, y: 960 + 20, s: lerp(2.4, 3.4, u), mode: 'arms', outfit: 'bxHenry', face: 1, tilt: Math.sin(t * 20) * .004 * ka, emo: ka > .55 ? 'pain' : 'strain', k: lerp(.6, 1, ka), po: { ph: 3 }, fx: p => { p.head.flush = ka; p.head.sweat = ka > .3 ? 1 : 0; p.head.tear = ka > .5 ? 1 : 0; } }); c.restore();
   c.save(); c.globalCompositeOperation = 'multiply'; const g = c.createRadialGradient(540, 960, 200, 540, 960, 1100); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, `rgba(${255 - ka * 90},${255 - ka * 230},${255 - ka * 230},1)`); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
   const pul = Math.max(0, Math.sin(t * (6 + ka * 6))) * ka * .35; if (pul > 0) { c.save(); c.globalCompositeOperation = 'lighter'; fill(c, box(0, 0, W, H), `rgba(160,0,0,${pul * .4})`); c.restore(); } shade(c, .12);
   chip(c, bxWin(t, th - .1, te - .1), 'HUNG BY HIS HEAD', '#ff9070', 330, 100); chip(c, bxWin(t, te - .05, d, .2, .05), 'EYES BURNING', '#ff6a5a', 330, 100);
@@ -231,11 +229,11 @@ function bx_still(c, t, d, T) {
   shade(c, .16); chip(c, bxWin(t, ts - .1, tm - .1), 'NO SOUND', '#ffd890', 330, 130); chip(c, bxWin(t, tm - .1, d), 'NO MOVEMENT', '#ffd890', 330, 110);
 }
 function bx_voices(c, t, d, T) {
-  const t1 = T.at('Every'), t2 = T.at('voice'), t3 = T.at('outside'), te = T.at('end'), cam = bxCam(t, [[0, 640, 1260, 1.25], [t2, 560, 1250, 1.35], [d, 600, 1250, 1.45]]);
+  const t1 = T.at('Every'), t2 = T.at('voice'), t3 = T.at('outside'), te = T.at('end'), cam = bxCam(t, [[0, 640, 1300, 1.6], [t2, 640, 1320, 1.8], [d, 640, 1300, 1.9]]);
   const man = (g, t0, t1x, y, s, o, ph) => { const u = seg(t, t0, t1x), x = lerp(-300, 1500, u); if (u <= 0 || u >= 1) return; bxPer(g, x, y, s, bxP('march', t, { wph: t * 1.3 + ph }), 'bxSil', 1); glow(g, x - 60, y - 340 * s, 180, '255,200,120', .15); };
   bxWorld(c, cam, t, { mode: 'night', lampX: [200, 1000], mid: g => {
     fill(g, oval(640, BX_G + 6, 190, 16), 'rgba(0,0,0,.4)'); bxCrate(g, 640, BX_G); glow(g, 640, BX_G - 160, 380, '255,200,120', .12);
-    man(g, t1 - .4, t1 + 1.1, BX_G - 20, .48, 0, 1); man(g, t2 - .3, t2 + 1.3, BX_G + 20, .55, 0, 3); man(g, t3 - .3, t3 + 1.5, BX_G + 40, .62, 0, 5);
+    man(g, t1 - .4, t1 + 1.1, BX_G - 20, .6, 0, 1); man(g, t2 - .3, t2 + 1.3, BX_G + 20, .68, 0, 3); man(g, t3 - .3, t3 + 1.5, BX_G + 40, .76, 0, 5);
   } }); shade(c, .16);
   const h = Math.max(0, 1 - Math.abs(t - te) / .25); if (h > 0) { c.save(); c.globalCompositeOperation = 'lighter'; fill(c, box(0, 0, W, H), `rgba(160,10,10,${.18 * h})`); c.restore(); }
 }
@@ -263,7 +261,7 @@ function bxCrowd(g, t, o = {}) {
   for (const [x, out, face, e, ph, sc] of spec) { const y = BX_G - (.62 - sc) * 200, ex = o.emo && o.emo[out] || e; bxPer(g, x, y, sc, (o.pose && o.pose[out]) || bxE('watch', t, ex, .9, { ph }), out, face); }
 }
 function bx_crowd(c, t, d, T) {
-  const tb = T.at('crowbar'), cam = bxCam(t, [[0, 560, 1220, 1.0], [tb - .3, 520, 1250, 1.3], [tb + .3, 440, 1300, 2.6], [d, 420, 1300, 2.9]]);
+  const tb = T.at('crowbar'), cam = bxCam(t, [[0, 540, 1240, 1.5], [tb - .3, 500, 1260, 1.8], [tb + .3, 430, 1300, 2.8], [d, 425, 1300, 3.0]]);
   bxWorld(c, cam, t, { mode: 'dawn', noRow: false, lampX: [-100, 1100], mid: g => {
     fill(g, oval(540, BX_G + 6, 190, 16), 'rgba(0,0,0,.35)'); cel(g, box(380, BX_G - 90, 320, 26, 4), { base: '#6a4a2a', shade: '#2a1a0c', light: [-.5, -.8], depth: 5, lw: 4 }); bxCrate(g, 540, BX_G - 90, { label: false, nails: 5 });
     const pose = { bxMcKim: Object.assign(bxE('watch', t, 'determined', 1, { ph: 0 }), { handF: [150, -330] }) }; bxCrowd(g, t, { pose }); bxBar(g, 330 + 150 * .62, BX_G - 330 * .62, -.45, 176);
