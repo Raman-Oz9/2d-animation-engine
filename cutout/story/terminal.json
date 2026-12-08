@@ -1,0 +1,87 @@
+{
+ "id": "terminal",
+ "title": "The Terminal",
+ "youtube": {
+  "title": "The Man Who Lived in an Airport",
+  "description": "For 18 years, Mehran Nasseri lived inside Paris Charles de Gaulle airport, a refugee with no papers and nowhere to go. Hollywood later made a film loosely inspired by his life.\n\nLorelit. Stories time tried to bury.\n\n#truestory #mystery",
+  "tags": [
+   "mehran karimi nasseri",
+   "the terminal true story",
+   "man who lived in an airport",
+   "charles de gaulle",
+   "true story",
+   "storytime",
+   "history"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    45,
+    52,
+    57,
+    60
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "For eighteen years, a man lived inside a Paris airport. He was not a worker. He was not a traveller. He just could not leave."
+  },
+  {
+   "id": "setup",
+   "text": "His name was Mehran Nasseri, a refugee from Iran. In 1988, his refugee papers were reportedly stolen at a Paris train station. Without papers, no country would let him in. And France could not send him anywhere."
+  },
+  {
+   "id": "esc",
+   "text": "So he stayed at Charles de Gaulle airport. He slept on a red bench in Terminal One, surrounded by boxes of magazines. He showered in the staff facilities, studied economics, and wrote in his diary. The staff called him Lord Alfred. Travellers stopped to stare. And the years went by."
+  },
+  {
+   "id": "tense",
+   "text": "Then a famous film heard about him."
+  },
+  {
+   "id": "reveal",
+   "text": "Hollywood made The Terminal, loosely inspired by his story. But in two thousand six, he was taken to hospital, and his life at the airport came to an end."
+  },
+  {
+   "id": "end",
+   "text": "Years later, he was free to go anywhere. And he came back. In November two thousand twenty-two, he died in the airport that had been his home."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
