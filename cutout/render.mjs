@@ -36,7 +36,7 @@ async function openPage() {
   const page = await browser.newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(url);
-  await page.waitForFunction(() => window.__FILM_READY__ === true, null, { timeout: 60000 })
+  await page.waitForFunction(() => window.__FILM_READY__ === true && window.__THREE_READY__ === true, null, { timeout: 60000 })
     .catch(() => { throw new Error('film failed to start: ' + errors.join(' | ')); });
   return page;
 }

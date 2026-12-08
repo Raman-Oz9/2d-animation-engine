@@ -68,7 +68,7 @@ function vv_record(c, t, d, T) { // the height she fell, against Everest; the ca
     cel(g, poly([[-100, g0], [320, evy + 60], [380, evy], [440, evy + 30], [880, g0]]), { base: '#7a86a2', shade: '#3a4262', light: [-.5, -.8], depth: 14, lw: 7 }); fill(g, poly([[300, evy + 110], [380, evy], [455, evy + 36], [410, evy + 96], [360, evy + 66], [330, evy + 120]]), '#f4f8ff'); fill(g, box(-1600, g0, 4200, 500), '#2a3250');
     bxText(g, 'EVEREST', 490, evy + 70, 66, '#ffffff', 'left'); bxText(g, '8,849 m', 490, evy + 140, 84, '#cfe6ff', 'left'); line(g, [[440, evy], [480, evy + 6]], 'rgba(255,255,255,.6)', 3, 1, false); g.save(); g.setLineDash([22, 18]); line(g, [[1000, g0], [1000, tophm]], '#ffd890', 8, 1, false); g.restore(); line(g, [[800, tophm], [1040, tophm]], '#ffd890', 8, 1, false); bxText(g, '10,160 m', 1040, tophm + 130, 100, '#ffd890', 'right'); fill(g, circle(1000, lerp(tophm, g0, 1 - k), 18), '#fff');
     g.save(); g.translate(1000, tophm - 110); vvJet(g, 0, 0, .46, -.1, { parts: vvPieces(.5, 0) }); g.restore(); });
-  shade(c, .06); chip(c, bxWin(t, th - .15, d, .2), 'HIGHEST FALL EVER SURVIVED', '#ffd890', 1290, 62); mgStamp(c, Math.min(1, seg(t, .2, .8)) * Math.max(0, Math.min(1, (d - t) / .3)), 0, 'World record', 'No parachute');
+  shade(c, .06); chip(c, bxWin(t, th - .15, d, .2), 'HIGHEST FALL EVER SURVIVED', '#ffd890', 1290, 62);
 }
 function vv_final(c, t, d, T) { // quiet portrait, end card
   const u = ease(seg(t, 0, d)), tf = T.at('saved');

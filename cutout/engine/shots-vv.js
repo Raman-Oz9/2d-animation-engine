@@ -61,7 +61,7 @@ function vv_sky(c, t, d, T) { // the tail section tumbling out of the sky; camer
     for (let i = 0; i < 16; i++) { const u = (t * .8 + i / 16) % 1; line(g, [[120 + i * 55, ty - 500 - u * 600], [120 + i * 55, ty - 400 - u * 600]], 'rgba(255,255,255,.35)', 4, 1, false); } });
   jhLayer(c, cam, 1.5, g => { g.save(); g.filter = 'blur(6px)'; for (let i = 0; i < 6; i++) { const u = (t * .9 + i / 6) % 1; fill(g, oval(100 + i * 180, 2200 - u * 2200, 200, 30), 'rgba(255,255,255,.3)'); } g.restore(); });
   shade(c, .06); const m = Math.round(10160 * ease(seg(t, 0, d)));
-  chip(c, bxWin(t, tp - .1, tl - .1, .2, .2), 'NO PARACHUTE', '#ff9a80', 330, 104); mgStamp(c, Math.min(1, seg(t, .2, .8)) * Math.max(0, Math.min(1, (d - t) / .3)), 0, '1972', 'Czechoslovakia');
+  chip(c, bxWin(t, tp - .1, tl + .5, .2, .2), 'NO PARACHUTE', '#ff9a80', 330, 104); mgStamp(c, Math.min(1, seg(t, .2, .8)) * Math.max(0, Math.min(1, (d - t) / .3)), 0, '1972', 'Czechoslovakia');
   c.save(); c.textAlign = 'right'; c.font = '64px Anton'; c.fillStyle = 'rgba(255,255,255,.9)'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.fillText(m.toLocaleString('en-US') + ' m', 1030, 1680); c.restore();
 }
 function vvTerminal(g, t) { // dusk apron: far sky, runway, terminal strip
