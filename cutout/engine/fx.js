@@ -72,4 +72,5 @@ function fxPost(c, t, shot, next, story) {
   // warm leak sweeps in on each new shot, plus a slow ambient one
   fxLeak(c, t, (F.leak === undefined ? .22 : F.leak) * (.35 + .65 * cutIn) * (shot.leak === undefined ? 1 : shot.leak), F.leakHue);
   fxDust(c, t, F.dust === undefined ? .16 : F.dust);
+  if (typeof mgGrain === "function") mgGrain(c, t);
 }

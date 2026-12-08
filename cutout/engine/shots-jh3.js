@@ -147,7 +147,7 @@ function jh_city3(c, t, d, T) { // night skyline; camera rises up the tower whil
     if (pts.length > 2) { g.save(); g.beginPath(); g.moveTo(pts[0][0], 1500); for (const p of pts) g.lineTo(p[0], p[1]); g.lineTo(pts[pts.length - 1][0], 1500); g.closePath(); const ar = g.createLinearGradient(0, 300, 0, 1500); ar.addColorStop(0, 'rgba(118,196,66,.35)'); ar.addColorStop(1, 'rgba(118,196,66,0)'); g.fillStyle = ar; g.fill(); g.restore(); line(g, pts, 'rgba(118,196,66,.4)', 26, 1, true); line(g, pts, '#b8f080', 9, 1, true); const e = pts[pts.length - 1]; fill(g, circle(e[0], e[1], 18), '#fff'); glow(g, e[0], e[1], 160, '150,230,90', .7); }
   });
   jhFore(c, cam, g => { for (let i = 0; i < 9; i++) fill(g, circle(-100 + hash(i) * 1300, 300 + ((hash(i + 3) * 1600 - t * 40 * (1 + i % 3) + 4000) % 1600), 14 + hash(i + 6) * 36), i % 2 ? '#ffe2a0' : '#9be07a', .22); });
-  shade(c, .06); chip(c, bxWin(t, tt - .2, d), 'TRILLIONS', '#76c442', 330, 150); if (t > tt) fxSlam(c, 'WORTH TRILLIONS', 540, 560, t - tt, 96, '#76c442');
+  shade(c, .06); if (t > tt) fxSlam(c, 'WORTH TRILLIONS', 540, 420, t - tt, 96, '#76c442');
 }
 
 {
