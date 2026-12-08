@@ -81,7 +81,7 @@ function vv_final(c, t, d, T) { // quiet portrait, end card
     vv_sky: S(vv_sky, (T, d) => [amb(d, .08), ['whoosh', 0, .12], ['whoosh', d * .5, .1], ['rise', 0, .08, 0, d], ['hit', T.at('parachute'), .2]]),
     vv_plane: S(vv_plane, (T, d) => [amb(d, .07), ['shimmer', .1, .1]]),
     vv_name: S(vv_name, (T, d) => [amb(d, .08), ['rise', 0, .06, 0, d], ['hit', .6, .12]]),
-    vv_roster: S(vv_roster, (T, d) => [amb(d, .06), ['clunk', T.at('mixed') + .3, .1], ['scratch', T.at('mixed') + .5, .08]]),
+    vv_roster: S(vv_roster, (T, d) => [amb(d, .06), ['clunk', T.at('mixed') + .3, .1], ['scratch', T.at('mixed') + .5, .08, 0, .6]]),
     vv_board: S(vv_board, (T, d) => [amb(d, .06), ['step', .3, .1], ['step', .75, .1], ['step', 1.2, .1], ['rise', 0, .06, 0, d]]),
     vv_cruise: S(vv_cruise, (T, d) => [amb(d, .08), ['wash', 0, .08, 0, d], ['rise', 0, .08, 0, d]]),
     vv_hold: S(vv_hold, (T, d) => [amb(d, .05), hrt(d, .22), ['crash', T.at('exploded'), .34], ['thunder', T.at('exploded'), .24]]),
