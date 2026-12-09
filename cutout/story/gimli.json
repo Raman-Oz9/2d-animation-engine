@@ -78,27 +78,121 @@
   [
    "hook",
    null,
-   "vv_sky"
+   "gl_cruise"
+  ],
+  [
+   "hook",
+   "Boeing",
+   "gl_dead",
+   {},
+   "cut"
+  ],
+  [
+   "hook",
+   "Sixty-nine",
+   "gl_cabin"
+  ],
+  [
+   "hook",
+   "nearest",
+   "gl_toofar"
   ],
   [
    "setup",
-   null,
-   "vv_sky"
+   "July",
+   "gl_route"
+  ],
+  [
+   "setup",
+   "had",
+   "gl_metric"
+  ],
+  [
+   "setup",
+   "fuel",
+   "gl_calc"
+  ],
+  [
+   "setup",
+   "jet",
+   "gl_depart"
+  ],
+  [
+   "setup",
+   "less",
+   "gl_tank"
   ],
   [
    "esc",
-   null,
-   "vv_sky"
+   "Over",
+   "gl_glide"
+  ],
+  [
+   "esc",
+   "Captain",
+   "gl_pearson"
+  ],
+  [
+   "esc",
+   "co-pilot",
+   "gl_quintal"
+  ],
+  [
+   "esc",
+   "remembered",
+   "gl_remember",
+   {},
+   "dissolve"
+  ],
+  [
+   "esc",
+   "But",
+   "gl_track"
+  ],
+  [
+   "esc",
+   "Families",
+   "gl_crowd"
   ],
   [
    "reveal",
-   null,
-   "vv_sky"
+   "Pearson",
+   "gl_controls"
+  ],
+  [
+   "reveal",
+   "dropped",
+   "gl_slip"
+  ],
+  [
+   "reveal",
+   "nose",
+   "gl_land"
+  ],
+  [
+   "reveal",
+   "short",
+   "gl_stop"
   ],
   [
    "end",
-   null,
-   "vv_sky"
+   "All",
+   "gl_safe"
+  ],
+  [
+   "end",
+   "repaired",
+   "gl_years"
+  ],
+  [
+   "end",
+   "more",
+   "gl_final",
+   {
+    "line1": "NO FUEL. NO ENGINES.",
+    "line2": "ALL 69 LIVED.",
+    "after": "years"
+   }
   ]
  ],
  "fx": {
