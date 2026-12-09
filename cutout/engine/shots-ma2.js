@@ -46,8 +46,8 @@ function ma_settle(c, t, d, T) { // so he stayed: he puts the suitcase down and 
 }
 function ma_sleep(c, t, d, T) { // slept on a red bench in Terminal One, boxes around him
   const cam = bxCam(t, [[0, 700, 1100, 1.2], [d, 580, 1250, 1.7]]);
-  maHall(c, cam, t, g => { maBoxes(g, 160, BX_G); maBoxes(g, 820, BX_G); maBench(g, 540, BX_G);
-    g.save(); g.translate(740, BX_G - 190); g.rotate(-1.5708); maPer(g, 0, 0, .6, Object.assign(bxE('watch', t, 'relief', .3, { ph: 1 }), { handF: [40, -250], handB: [10, -240] }), 'maM', -1); g.restore(); cel(g, box(420, BX_G - 268, 260, 78, 22), { base: '#5a6a8a', shade: '#262e48', light: [-.5, -.8], depth: 6, lw: 5 }); // blanket/coat
+  maHall(c, cam, t, g => { maBoxes(g, 100, BX_G); maBoxes(g, 960, BX_G); maBench(g, 540, BX_G, { n: 5 });
+    const surf = BX_G - 160, hx = 600; glLie(g, t, hx, surf, .6, 'maM', 1, { emo: 'relief', k: .3, ph: 1, hf: [30, -300], hb: [14, -280] }); blanketDraw(g, hx - 40, hx + 240, surf, .6, ['#5a6a8a', '#262e48'], 100);
     for (let i = 0; i < 3; i++) { const u = (((t * .4 + i / 3) % 1) + 1) % 1; g.save(); g.globalAlpha = Math.sin(u * 3.14) * .9; bxText(g, 'Z', 380 - u * 50, BX_G - 400 - u * 210, 70 + u * 40, '#cfe0ff'); g.restore(); } }, { night: 1, board: false, crowdNear: 2, crowdFar: 3 });
   shade(c, .06); const dk = Math.max(0, Math.min(1, (d - t) / .3)); mgStamp(c, Math.min(1, seg(t, .2, .8)) * dk, 0, 'Terminal 1', 'The red bench'); chip(c, maWin(t, .3, d), 'RED BENCH', '#ff9a80', 330, 120);
 }

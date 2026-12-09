@@ -23,10 +23,11 @@ function maArch(g, t, o = {}) {
   for (let i = 0; i < 9; i++) { const x = -1200 + i * 520; fill(g, box(x, 420, 70, BX_G - 420), night ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.18)'); }
 }
 function maFloor(g, night) { g.fillStyle = vgrad(g, BX_G, BX_G + 520, [[0, night ? '#2c3040' : '#9a9ca6'], [1, night ? '#0c0e18' : '#4a4c58']]); g.fillRect(-2800, BX_G, 7000, 700); line(g, [[-2800, BX_G], [4200, BX_G]], 'rgba(0,0,0,.35)', 6, 1, false); for (let i = 0; i < 26; i++) line(g, [[-2800 + i * 280, BX_G], [-2800 + i * 280 - (i - 10) * 40, BX_G + 520]], 'rgba(0,0,0,.12)', 3, 1, false); for (const y of [BX_G + 110, BX_G + 260, BX_G + 420]) line(g, [[-2800, y], [4200, y]], 'rgba(0,0,0,.1)', 3, 1, false); }
-function maBench(g, x, base, o = {}) { // the famous red plastic bench: three moulded seats on a steel frame
-  for (const lx of [-170, 170]) { line(g, [[x + lx, base - 142], [x + lx - 14, base]], '#6a707c', 12, 1, false); line(g, [[x + lx, base - 142], [x + lx + 14, base]], '#6a707c', 12, 1, false); }
-  line(g, [[x - 190, base - 110], [x + 190, base - 110]], '#6a707c', 10, 1, false);
-  for (let i = -1; i <= 1; i++) { cel(g, box(x + i * 124 - 56, base - 160, 112, 30, 12), { base: '#c8281e', shade: '#6a0e0a', light: [-.5, -.8], depth: 5, lw: 4 }); cel(g, box(x + i * 124 - 56, base - 290, 112, 120, 14), { base: '#d4301f', shade: '#740e0a', light: [-.5, -.8], depth: 6, lw: 4 }); fill(g, box(x + i * 124 - 40, base - 276, 80, 14), 'rgba(255,255,255,.22)'); }
+function maBench(g, x, base, o = {}) { // the famous red plastic bench: moulded seats on a steel frame (o.n = number of seats)
+  const n = o.n || 3, half = n * 62 + 4;
+  for (const lx of [-half + 20, half - 20]) { line(g, [[x + lx, base - 142], [x + lx - 14, base]], '#6a707c', 12, 1, false); line(g, [[x + lx, base - 142], [x + lx + 14, base]], '#6a707c', 12, 1, false); }
+  line(g, [[x - half, base - 110], [x + half, base - 110]], '#6a707c', 10, 1, false);
+  for (let k = 0; k < n; k++) { const i = k - (n - 1) / 2; cel(g, box(x + i * 124 - 56, base - 160, 112, 30, 12), { base: '#c8281e', shade: '#6a0e0a', light: [-.5, -.8], depth: 5, lw: 4 }); cel(g, box(x + i * 124 - 56, base - 290, 112, 120, 14), { base: '#d4301f', shade: '#740e0a', light: [-.5, -.8], depth: 6, lw: 4 }); fill(g, box(x + i * 124 - 40, base - 276, 80, 14), 'rgba(255,255,255,.22)'); }
 }
 function maBoxes(g, x, base) { // cardboard boxes of magazines and newspapers
   const bx = (px, py, w, h, c, s) => { cel(g, box(px, py - h, w, h, 4), { base: c, shade: s, light: [-.5, -.8], depth: 4, lw: 4 }); line(g, [[px + w / 2, py - h], [px + w / 2, py]], 'rgba(0,0,0,.25)', 4, 1, false); fill(g, box(px + 8, py - h + 8, w - 16, 10), 'rgba(255,255,255,.2)'); };
@@ -58,8 +59,8 @@ function maHall(c, cam, t, fn, o = {}) {
   if (nt) { c.save(); c.fillStyle = 'rgba(6,10,30,.2)'; c.fillRect(0, 0, W, H); c.restore(); }
 }
 const maSit = (t, ph, e, hf) => Object.assign(emo(sbP('sit', t, { ph }).pose, e, t, .9), hf ? { handF: hf } : {});
-function maMeh(g, t, x, base, e, o = {}) { // Mehran seated on the bench
-  maPer(g, x, base - 30, .6, o.pose || maSit(t, 3, e, o.hf || [150, -330 + Math.sin(t * 2.4) * 6]), 'maM', o.face === undefined ? 1 : o.face);
+function maMeh(g, t, x, base, e, o = {}) { // Mehran seated ON the bench: hips on the cushion (top = base - 160), feet on the floor
+  const fl = base + 8; glSit(g, t, x, fl, .6, 'maM', o.face === undefined ? 1 : o.face, { noSeat: true, h: (fl - (base - 160)) / .6, emo: e, ph: 3, k: .9, hf: o.hf, lean: o.lean == null ? .08 : o.lean });
 }
 // ---------- hook ----------
 function ma_hall(c, t, d, T) { // eighteen years: wide atrium, camera glides down to the man on the bench
