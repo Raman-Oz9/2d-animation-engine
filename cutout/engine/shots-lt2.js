@@ -122,7 +122,7 @@ function lt_final(c, t, d, T) { // two old friends on the porch, the light on
 Object.assign(SHOT_LIBRARY, {
   lt_cheer: { draw: lt_cheer, cues: (T, d) => [['wash', 0, .06, 0, d], ['scratch', .3, .08, 0, 1.4]] },
   lt_flower: { draw: lt_flower, cues: (T, d) => [['wash', 0, .06, 0, d], ['shimmer', .3, .12], ['clunk', 1.2, .08], ['hit', 1.7, .1]] },
-  lt_peace: { draw: lt_peace, cues: (T, d) => [['wash', 0, .08, 0, d], ['chime', .2, .12], ['chime', .6, .1], ['birds', 0, .08, 0, d]] },
+  lt_peace: { draw: lt_peace, cues: (T, d) => [['wash', 0, .08, 0, d], ['shimmer', .2, .12], ['shimmer', .6, .1], ['birds', 0, .08, 0, d]] },
   lt_return: { draw: lt_return, cues: (T, d) => [['wash', 0, .08, 0, d], ['step', .3, .08], ['step', .8, .08], ['shimmer', 1.2, .1]] },
   lt_wait: { draw: lt_wait, cues: (T, d) => [['wash', 0, .08, 0, d], ['heart', 0, .1, 0, d]] },
   lt_months: { draw: lt_months, cues: (T, d) => [['wash', 0, .08, 0, d], ['scratch', .2, .1, 0, d - .3], ['rise', 0, .08, 0, d]] },
