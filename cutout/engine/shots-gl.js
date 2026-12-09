@@ -29,13 +29,11 @@ function glCockpit(c, cam, t, o = {}) { // o.dark 0..1 panel dead; o.alarm; o.px
     const al = o.alarm || 0; for (let k = 0; k < 6; k++) { const lit = al > 0 && (k < 2 ? (Math.sin(t * 14 + k) > -.2) : Math.sin(t * 7 + k) > .3); fill(g, circle(1140 + k * 56, 1440, 14), lit ? '#ff3a2a' : '#3a1a1a'); if (lit) glow(g, 1140 + k * 56, 1440, 70, '255,60,40', .55 * al); }
     // pedestal + throttle levers
     cel(g, poly([[640, 1500], [1060, 1500], [1000, 1380], [700, 1380]]), { base: '#2a3242', shade: '#10141e', light: [-.5, -.8], depth: 8, lw: 5 }); line(g, [[800, 1380], [830, 1250]], '#8a92a0', 14, 1, false); line(g, [[880, 1380], [910, 1250]], '#8a92a0', 14, 1, false); fill(g, circle(830, 1246, 18), '#c8202a'); fill(g, circle(910, 1246, 18), '#c8202a');
-    // seats and floor
+    // floor, then the seats with the pilots resting on them (hips on the cushion, feet on the floor)
     cel(g, box(-200, 1500, 1800, 300, 4), { base: '#14182a', shade: '#080a14', light: [-.5, -.8], depth: 6, lw: 5 });
-    for (const sx of [680, 440]) { cel(g, box(sx - 110, 1280, 70, 260, 14), { base: '#2a3040', shade: '#10141e', light: [-.5, -.8], depth: 6, lw: 5 }); cel(g, box(sx - 120, 1360, 270, 40, 10), { base: '#2a3040', shade: '#10141e', light: [-.5, -.8], depth: 6, lw: 5 }); }
-    // pilots: captain (front), first officer (behind, slightly higher)
     const eP = o.ep || 'worry', eQ = o.eq || 'worry';
-    glPer(g, 440, 1420, .62, Object.assign(emo(sbP('sit', t, { ph: 3 }).pose, eQ, t, .9), { handF: [200, -250 + Math.sin(t * 2) * 8], handB: [160, -290] }), 'glQ', 1, false);
-    glPer(g, 680, 1420, .62, Object.assign(emo(sbP('sit', t, { ph: 1 }).pose, eP, t, .9), { handF: o.hf || [210 + Math.sin(t * 1.5) * 8, -280], handB: [170, -250] }), 'glP', 1, false);
+    glSit(g, t, 440, 1500, .62, 'glQ', 1, { h: 205, back: 400, arm: true, col: ['#2a3040', '#10141e'], emo: eQ, ph: 3, hf: [190, -510], hb: [175, -490], lean: .1 });
+    glSit(g, t, 680, 1500, .62, 'glP', 1, { h: 205, back: 400, arm: true, col: ['#2a3040', '#10141e'], emo: eP, ph: 1, hf: o.hf || [190 + Math.sin(t * 1.5) * 6, -520], hb: [172, -500], lean: .1 });
     // yoke
     line(g, [[700, 1330], [790, 1180]], '#6a7282', 12, 1, false); cel(g, oval(796, 1176, 18, 46), { base: '#2a3040', shade: '#0e121c', light: [-.5, -.8], depth: 4, lw: 4 });
     if (dark > 0) { g.save(); g.fillStyle = `rgba(4,6,12,${.45 * dark})`; g.fillRect(-900, 200, 3000, 1800); g.restore(); }
@@ -57,13 +55,15 @@ function gl_dead(c, t, d, T) { // 'silent': cockpit lights go out, engine panel 
   glCockpit(c, cam, t, { dark: dk * .8, alarm: al, ep: dk > .3 ? 'fear' : 'worry', eq: dk > .3 ? 'shock' : 'worry' }); shade(c, .08);
   fxSlam(c, 'SILENCE', 540, 330, t - ts, 124, '#ffd890');
 }
-function gl_cabin(c, t, d, T) { // 69 people: a cutaway of the cabin, the count ticks up
-  const cam = bxCam(t, [[0, 0, 1180, 1.0], [d, 1080, 1180, 1.0]]), n = Math.round(69 * ease(seg(t, .15, d - .1)));
+function gl_cabin(c, t, d, T) { // 69 people: cutaway cabin, everyone seated properly, the count ticks up
+  const cam = bxCam(t, [[0, 100, 1300, 1.0], [d, 1000, 1300, 1.0]]), n = Math.round(69 * ease(seg(t, .15, d - .1))), FL = 1560, sc = .6;
   bxView(c, cam, g => {
-    g.fillStyle = vgrad(g, 600, 1600, [[0, '#d8dee8'], [1, '#aab2c2']]); g.fillRect(-300, 700, 2000, 800); fill(g, box(-300, 1530, 2000, 120), '#6a7282'); fill(g, box(-300, 700, 2000, 40), '#f4f6fa');
-    for (let i = 0; i < 7; i++) { const wx = -140 + i * 280; cel(g, box(wx, 860, 110, 150, 50), { base: '#cfd6e2', shade: '#8a92a2', light: [-.5, -.8], depth: 3, lw: 4 }); fill(g, box(wx + 12, 872, 86, 126), '#2a3a6a'); glow(g, wx + 55, 940, 90, '255,190,130', .25); }
-    const outs = ['glM', 'glW', 'glK', 'glG', 'glX', 'glT', 'glM'], emos = ['worry', 'neutral', 'smile', 'worry', 'sad', 'neutral', 'worry'];
-    for (let i = 0; i < 7; i++) { const x = -60 + i * 280; cel(g, box(x - 60, 1180, 56, 300, 12), { base: '#2a4a8a', shade: '#10224a', light: [-.5, -.8], depth: 5, lw: 5 }); cel(g, box(x - 70, 1360, 250, 34, 8), { base: '#2a4a8a', shade: '#10224a', light: [-.5, -.8], depth: 5, lw: 5 }); glPer(g, x + 70, 1380, .6, Object.assign(emo(sbP('sit', t, { ph: i }).pose, emos[i], t, .8), { handF: [90, -170] }), outs[i], 1, false); }
+    g.fillStyle = vgrad(g, 900, FL, [[0, '#d8dee8'], [1, '#aab2c2']]); g.fillRect(-300, 930, 2400, FL - 930); fill(g, box(-300, FL, 2400, 160), '#4a5262'); fill(g, box(-300, FL, 2400, 8), '#8a92a2'); fill(g, box(-300, 930, 2400, 36), '#f4f6fa');
+    fill(g, box(-300, FL - 40, 2400, 40), 'rgba(40,50,70,.35)');
+    const O = ['glM', 'glW', 'glK', 'glG', 'glX', 'glT', 'glM', 'glW'], E = ['worry', 'neutral', 'smile', 'worry', 'sad', 'neutral', 'worry', 'neutral'];
+    for (let i = 0; i < 8; i++) { const x = -60 + i * 290, kid = i === 2; if (i % 2 === 0 || true) { cel(g, box(x + 92, FL - 1.2 * 294 * sc - 70, 100, 150, 46), { base: '#cfd6e2', shade: '#8a92a2', light: [-.5, -.8], depth: 3, lw: 4 }); fill(g, box(x + 102, FL - 1.2 * 294 * sc - 58, 80, 126), '#2a3a6a'); glow(g, x + 142, FL - 1.2 * 294 * sc, 90, '255,190,130', .22); }
+      if (kid) glSit(g, t, x, FL, .4, O[i], 1, { h: 215 * sc / .4, back: 390 * sc / .4, d: 230, emo: 'smile', ph: i, col: ['#2a4a8a', '#10224a'] });
+      else glSit(g, t, x, FL, sc, O[i], 1, { h: 215, back: 390, d: 230, emo: E[i], ph: i, col: ['#2a4a8a', '#10224a'], lean: i === 4 ? .2 : .05 }); }
   }); shade(c, .06);
   chip(c, glWin(t, .15, d), n + ' ON BOARD', '#ffd890', 330, 108);
 }
