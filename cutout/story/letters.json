@@ -77,27 +77,134 @@
   [
    "hook",
    null,
-   "vv_sky"
+   "lt_porch"
+  ],
+  [
+   "hook",
+   "letter",
+   "lt_letters"
+  ],
+  [
+   "hook",
+   "had",
+   "lt_photo"
   ],
   [
    "setup",
-   null,
-   "vv_sky"
+   "Nineteen",
+   "lt_village"
+  ],
+  [
+   "setup",
+   "village",
+   "lt_postoffice"
+  ],
+  [
+   "setup",
+   "held",
+   "lt_telegram"
+  ],
+  [
+   "setup",
+   "He",
+   "lt_drawer"
+  ],
+  [
+   "setup",
+   "So",
+   "lt_write"
+  ],
+  [
+   "setup",
+   "Cheerful",
+   "lt_cheer"
+  ],
+  [
+   "setup",
+   "pressed",
+   "lt_flower"
   ],
   [
    "esc",
-   null,
-   "vv_sky"
+   "war",
+   "lt_peace"
+  ],
+  [
+   "esc",
+   "Other",
+   "lt_return"
+  ],
+  [
+   "esc",
+   "Agnes",
+   "lt_wait"
+  ],
+  [
+   "esc",
+   "And",
+   "lt_months"
+  ],
+  [
+   "esc",
+   "heavier",
+   "lt_heavy"
   ],
   [
    "reveal",
-   null,
-   "vv_sky"
+   "When",
+   "lt_died"
+  ],
+  [
+   "reveal",
+   "Harold",
+   "lt_walk"
+  ],
+  [
+   "reveal",
+   "kitchen",
+   "lt_kitchen"
+  ],
+  [
+   "reveal",
+   "In",
+   "lt_drawer2"
+  ],
+  [
+   "reveal",
+   "Opened",
+   "lt_letter2"
+  ],
+  [
+   "reveal",
+   "Dated",
+   "lt_dated"
   ],
   [
    "end",
-   null,
-   "vv_sky"
+   "She",
+   "lt_known",
+   {},
+   "dissolve"
+  ],
+  [
+   "end",
+   "And",
+   "lt_reply"
+  ],
+  [
+   "end",
+   "so",
+   "lt_deliver"
+  ],
+  [
+   "end",
+   "Some",
+   "lt_final",
+   {
+    "line1": "TWO PEOPLE.",
+    "line2": "ONE KIND LIE.",
+    "after": "choose"
+   }
   ]
  ],
  "fx": {

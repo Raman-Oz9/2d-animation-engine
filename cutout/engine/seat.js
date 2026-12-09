@@ -15,8 +15,8 @@ function seatDraw(g, x, floorY, s, face, o = {}) {
   const h = o.h || 215, d = o.d || 220, bk = o.back == null ? 360 : o.back, col = o.col || ['#2a4a8a', '#10224a'], rec = o.recline || .08;
   g.save(); g.translate(x, floorY); g.scale(s * (face || 1), s);
   const st = { light: [-.5, -.8], depth: 6, lw: 6 };
-  cel(g, box(-8, -h + 40, 16, h - 40, 4), Object.assign({ base: '#5a6272', shade: '#262c38' }, st)); // pedestal / leg
-  cel(g, box(-62, -h + 34, 130, 14, 3), Object.assign({ base: '#5a6272', shade: '#262c38' }, st));
+  if (o.pedestal) { cel(g, box(-8, -h + 40, 16, h - 40, 4), Object.assign({ base: '#5a6272', shade: '#262c38' }, st)); cel(g, box(-62, -h + 34, 130, 14, 3), Object.assign({ base: '#5a6272', shade: '#262c38' }, st)); }
+  else { const lc = o.legcol || ['#6a4a2c', '#2a1a0c']; for (const lx of [-74, d - 96]) { cel(g, box(lx, -h + 30, 18, h - 30, 3), Object.assign({ base: lc[0], shade: lc[1] }, st)); } cel(g, box(-72, -h * .45, d - 100, 12, 3), Object.assign({ base: lc[0], shade: lc[1] }, st)); }
   if (bk > 0) { g.save(); g.translate(-72, -h); g.rotate(-rec); cel(g, smooth([[-26, 0], [30, 0], [34, -bk * .9], [24, -bk], [-18, -bk], [-30, -bk * .9]], true, 1 / 10), Object.assign({ base: col[0], shade: col[1] }, st)); g.restore(); }
   cel(g, smooth([[-80, -h + 6], [-80, -h - 8], [d - 70, -h - 8], [d - 50, -h + 4], [d - 56, -h + 34], [-70, -h + 40]], true, 1 / 8), Object.assign({ base: col[0], shade: col[1] }, st)); // cushion: top at -h
   if (o.arm) cel(g, box(-60, -h - 78, 130, 20, 8), Object.assign({ base: '#8a92a2', shade: '#3a4252' }, st));

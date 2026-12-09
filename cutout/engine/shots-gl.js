@@ -32,8 +32,8 @@ function glCockpit(c, cam, t, o = {}) { // o.dark 0..1 panel dead; o.alarm; o.px
     // floor, then the seats with the pilots resting on them (hips on the cushion, feet on the floor)
     cel(g, box(-200, 1500, 1800, 300, 4), { base: '#14182a', shade: '#080a14', light: [-.5, -.8], depth: 6, lw: 5 });
     const eP = o.ep || 'worry', eQ = o.eq || 'worry';
-    glSit(g, t, 440, 1500, .62, 'glQ', 1, { h: 205, back: 400, arm: true, col: ['#2a3040', '#10141e'], emo: eQ, ph: 3, hf: [190, -510], hb: [175, -490], lean: .1 });
-    glSit(g, t, 680, 1500, .62, 'glP', 1, { h: 205, back: 400, arm: true, col: ['#2a3040', '#10141e'], emo: eP, ph: 1, hf: o.hf || [190 + Math.sin(t * 1.5) * 6, -520], hb: [172, -500], lean: .1 });
+    glSit(g, t, 440, 1500, .62, 'glQ', 1, { pedestal: true, h: 205, back: 400, arm: true, col: ['#2a3040', '#10141e'], emo: eQ, ph: 3, hf: [190, -510], hb: [175, -490], lean: .1 });
+    glSit(g, t, 680, 1500, .62, 'glP', 1, { pedestal: true, h: 205, back: 400, arm: true, col: ['#2a3040', '#10141e'], emo: eP, ph: 1, hf: o.hf || [190 + Math.sin(t * 1.5) * 6, -520], hb: [172, -500], lean: .1 });
     // yoke
     line(g, [[700, 1330], [790, 1180]], '#6a7282', 12, 1, false); cel(g, oval(796, 1176, 18, 46), { base: '#2a3040', shade: '#0e121c', light: [-.5, -.8], depth: 4, lw: 4 });
     if (dark > 0) { g.save(); g.fillStyle = `rgba(4,6,12,${.45 * dark})`; g.fillRect(-900, 200, 3000, 1800); g.restore(); }
@@ -62,8 +62,8 @@ function gl_cabin(c, t, d, T) { // 69 people: cutaway cabin, everyone seated pro
     fill(g, box(-300, FL - 40, 2400, 40), 'rgba(40,50,70,.35)');
     const O = ['glM', 'glW', 'glK', 'glG', 'glX', 'glT', 'glM', 'glW'], E = ['worry', 'neutral', 'smile', 'worry', 'sad', 'neutral', 'worry', 'neutral'];
     for (let i = 0; i < 8; i++) { const x = -60 + i * 290, kid = i === 2; if (i % 2 === 0 || true) { cel(g, box(x + 92, FL - 1.2 * 294 * sc - 70, 100, 150, 46), { base: '#cfd6e2', shade: '#8a92a2', light: [-.5, -.8], depth: 3, lw: 4 }); fill(g, box(x + 102, FL - 1.2 * 294 * sc - 58, 80, 126), '#2a3a6a'); glow(g, x + 142, FL - 1.2 * 294 * sc, 90, '255,190,130', .22); }
-      if (kid) glSit(g, t, x, FL, .4, O[i], 1, { h: 215 * sc / .4, back: 390 * sc / .4, d: 230, emo: 'smile', ph: i, col: ['#2a4a8a', '#10224a'] });
-      else glSit(g, t, x, FL, sc, O[i], 1, { h: 215, back: 390, d: 230, emo: E[i], ph: i, col: ['#2a4a8a', '#10224a'], lean: i === 4 ? .2 : .05 }); }
+      if (kid) glSit(g, t, x, FL, .4, O[i], 1, { pedestal: true, h: 215 * sc / .4, back: 390 * sc / .4, d: 230, emo: 'smile', ph: i, col: ['#2a4a8a', '#10224a'] });
+      else glSit(g, t, x, FL, sc, O[i], 1, { pedestal: true, h: 215, back: 390, d: 230, emo: E[i], ph: i, col: ['#2a4a8a', '#10224a'], lean: i === 4 ? .2 : .05 }); }
   }); shade(c, .06);
   chip(c, glWin(t, .15, d), n + ' ON BOARD', '#ffd890', 330, 108);
 }
