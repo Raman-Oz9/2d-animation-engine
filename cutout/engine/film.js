@@ -140,6 +140,11 @@ const Film = (() => {
       c.globalAlpha = 1;
     }
   }
+  function pkGrade(c, t) { // print grain + paper speckle + soft vignette
+    c.save(); c.setTransform(SCALE, 0, 0, SCALE, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .1; c.fillStyle = paperTex(c); c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const q = Math.floor(t * 8); for (let i = 0; i < 90; i++) { c.fillStyle = hash(i * 3 + q) > .5 ? 'rgba(255,245,220,.22)' : 'rgba(20,10,30,.18)'; c.fillRect(hash(i + q * 17) * W, hash(i * 5 + q * 29) * H, 2 + hash(i) * 4, 2 + hash(i + 1) * 3); }
+    const v = c.createRadialGradient(540, 960, 600, 540, 960, 1300); v.addColorStop(0, 'rgba(10,0,20,0)'); v.addColorStop(1, 'rgba(10,0,20,.45)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore();
+  }
   let PAPERPOST = null;
   function styleGrade(c, t) {
     c.save(); c.setTransform(SCALE, 0, 0, SCALE, 0, 0);
@@ -154,7 +159,7 @@ const Film = (() => {
     c.restore();
   }
   function render(t, fps = 30) {
-    const treal = t; if (STYLE === 'cut') t = Math.floor(t * 12 + 1e-6) / 12; // stop-motion cadence
+    const treal = t; if (STYLE === 'cut' || STYLE === 'clay') t = Math.floor(t * 12 + 1e-6) / 12; // stop-motion cadence
     FILM_T = t;
     let i = shots.findIndex(s => t >= s.start && t < s.end); if (i < 0) i = shots.length - 1;
     const shot = shots[i], next = shots[i + 1], local = t - shot.start;
@@ -167,7 +172,7 @@ const Film = (() => {
     if (next && next.enter === 'dip') dark(ease(seg(t, next.start - .18, next.start)));
     // the wave's white-out dissolves into the next shot
     if (shot.name === 'run') { c.fillStyle = `rgba(232,247,246,${1 - easeOut(seg(local, 0, .45))})`; c.fillRect(0, 0, W, H); }
-    if (STYLE) styleGrade(c, t);
+    if (STYLE === 'pk') pkGrade(c, t); else if (STYLE) styleGrade(c, t);
     if (typeof fxPost === 'function') fxPost(c, treal, shot, next, story);
     captions(treal, shot);
   }
