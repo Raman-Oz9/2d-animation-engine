@@ -36,10 +36,15 @@ const circle = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, TAU); re
 const oval = (x, y, rx, ry, rot = 0) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, rot, 0, TAU); return p; };
 const box = (x, y, w, h, r = 0) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
 
+const STYLE = new URLSearchParams(location.search).get('style') || '';
+let SILON = false; // silhouette mode: people drawn as solid black shapes
+const SIL_INK = '#04050a';
 function fill(c, path, color, alpha = 1) {
+  if (SILON) color = SIL_INK;
   c.save(); c.globalAlpha *= alpha; c.fillStyle = color; c.fill(path); c.restore();
 }
 function line(c, pts, color, w, alpha = 1, curved = true) {
+  if (SILON) color = SIL_INK;
   c.save(); c.globalAlpha *= alpha; c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
   c.stroke(curved && pts.length > 2 ? smooth(pts, false) : poly(pts, false)); c.restore();
 }
@@ -52,7 +57,39 @@ function celDoodle(c, path, o) {
   c.save(); c.fillStyle = o.base; c.translate(j(1), j(2)); c.fill(path); c.restore();
   c.save(); c.strokeStyle = '#1a1a1e'; c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = lw; c.translate(j(3), j(4)); c.stroke(path); c.lineWidth = lw * .6; c.translate(j(5) * .8, j(6) * .8); c.stroke(path); c.restore();
 }
+// paper-cut theatre: flat card, real drop shadow onto the layer behind, fibre texture, hand-cut wobble that holds 12 fps
+let PAPERTEX = null;
+function paperTex(c) {
+  if (PAPERTEX) return PAPERTEX;
+  const k = document.createElement('canvas'); k.width = k.height = 256; const g = k.getContext('2d'), im = g.createImageData(256, 256);
+  for (let i = 0; i < 65536; i++) { const v = 200 + hash(i * 3.7) * 55 - (hash(i * .31) > .93 ? 40 : 0); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  for (let i = 0; i < 160; i++) { g.strokeStyle = `rgba(90,70,40,${.05 + hash(i) * .08})`; g.lineWidth = 1; g.beginPath(); const x = hash(i + 1) * 256, y = hash(i + 2) * 256, a = hash(i + 3) * 6.28, l = 6 + hash(i + 4) * 22; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  return PAPERTEX = c.createPattern(k, 'repeat');
+}
+function celPaper(c, path, o) {
+  const q = Math.floor((typeof FILM_T === 'number' ? FILM_T : 0) * 12), j = k => (hash(q * 5 + k + o.base.length * 3) - .5) * 3.2;
+  const sc = (typeof SCALE === 'number' ? SCALE : 1);
+  c.save(); c.translate(j(1), j(2));
+  c.shadowColor = 'rgba(20,8,2,.8)'; c.shadowBlur = 10 * sc; c.shadowOffsetX = 10 * sc; c.shadowOffsetY = 16 * sc;
+  c.fillStyle = o.base; c.fill(path);
+  c.shadowColor = 'transparent'; c.shadowBlur = 0;
+  c.save(); c.clip(path);
+  if (o.shade) { const L = o.light || [-0.8, -0.6], m = new Path2D(); m.rect(-6000, -6000, 12000, 12000); m.addPath(path, new DOMMatrix().translate(L[0] * 10, L[1] * 10)); c.globalAlpha = .35; c.fillStyle = o.shade; c.fill(m, 'evenodd'); c.globalAlpha = 1; }
+  c.globalCompositeOperation = 'multiply'; c.globalAlpha = .34; c.fillStyle = paperTex(c); c.fill(path);
+  c.restore();
+  c.strokeStyle = 'rgba(255,244,215,.8)'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(path);
+  c.restore();
+}
+function celSil(c, path, o) {
+  const L = o.light || [-0.8, -0.6];
+  c.save(); c.fillStyle = SIL_INK; c.fill(path); c.clip(path);
+  const m = new Path2D(); m.rect(-6000, -6000, 12000, 12000); m.addPath(path, new DOMMatrix().translate(L[0] * 7, L[1] * 7));
+  c.globalAlpha = .75; c.fillStyle = '#ffb870'; c.fill(m, 'evenodd'); c.restore();
+}
 function cel(c, path, o) {
+  if (SILON) return celSil(c, path, o);
+  if (STYLE === 'paper') return celPaper(c, path, o);
   if (DOODLE) return celDoodle(c, path, o);
   const L = o.light || [-0.8, -0.6], ink = o.ink === undefined ? '#0a0d14' : o.ink, lw = o.lw === undefined ? 5 : o.lw;
   c.save();

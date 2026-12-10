@@ -140,7 +140,29 @@ const Film = (() => {
       c.globalAlpha = 1;
     }
   }
+  let PAPERPOST = null;
+  function styleGrade(c, t) {
+    c.save(); c.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    if (STYLE === 'paper') {
+      if (!PAPERPOST) {
+        const n = 9, tbl = Array.from({ length: n }, (_, i) => (i / (n - 1)).toFixed(3)).join(' ');
+        document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute"><filter id="ppost" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="${tbl}"/><feFuncG type="discrete" tableValues="${tbl}"/><feFuncB type="discrete" tableValues="${tbl}"/></feComponentTransfer></filter></svg>`);
+        PAPERPOST = document.createElement('canvas'); PAPERPOST.width = c.canvas.width; PAPERPOST.height = c.canvas.height;
+      }
+      const pg = PAPERPOST.getContext('2d'); pg.setTransform(1, 0, 0, 1, 0, 0); pg.filter = 'url(#ppost) saturate(1.05)'; pg.drawImage(c.canvas, 0, 0); pg.filter = 'none';
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = .7; c.drawImage(PAPERPOST, 0, 0); c.globalAlpha = 1; c.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      c.globalCompositeOperation = 'multiply'; c.globalAlpha = .12; c.fillStyle = paperTex(c); c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .35; const g = c.createRadialGradient(540, 1100, 80, 540, 1000, 1150); g.addColorStop(0, '#ffcf8a'); g.addColorStop(1, '#3a1c0a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const v = c.createRadialGradient(540, 960, 560, 540, 960, 1300); v.addColorStop(0, 'rgba(40,18,6,0)'); v.addColorStop(1, 'rgba(40,18,6,.55)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    } else if (STYLE === 'sil') {
+      c.globalCompositeOperation = 'color'; c.globalAlpha = .55; const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a4a9a'); g.addColorStop(.55, '#e8703a'); g.addColorStop(1, '#ffc060'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'soft-light'; c.globalAlpha = .8; c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const v = c.createRadialGradient(540, 960, 480, 540, 960, 1250); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    }
+    c.restore();
+  }
   function render(t, fps = 30) {
+    const treal = t; if (STYLE === 'paper') t = Math.floor(t * 12 + 1e-6) / 12; // stop-motion cadence
     FILM_T = t;
     let i = shots.findIndex(s => t >= s.start && t < s.end); if (i < 0) i = shots.length - 1;
     const shot = shots[i], next = shots[i + 1], local = t - shot.start;
@@ -153,8 +175,9 @@ const Film = (() => {
     if (next && next.enter === 'dip') dark(ease(seg(t, next.start - .18, next.start)));
     // the wave's white-out dissolves into the next shot
     if (shot.name === 'run') { c.fillStyle = `rgba(232,247,246,${1 - easeOut(seg(local, 0, .45))})`; c.fillRect(0, 0, W, H); }
-    if (typeof fxPost === 'function') fxPost(c, t, shot, next, story);
-    captions(t, shot);
+    if (STYLE) styleGrade(c, t);
+    if (typeof fxPost === 'function') fxPost(c, treal, shot, next, story);
+    captions(treal, shot);
   }
   return { init, render };
 })();

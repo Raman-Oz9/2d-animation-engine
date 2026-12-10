@@ -331,6 +331,7 @@ function collar(c, o, look, flap, calm) {
 // pose: {hip:[x,y], lean, footF:[x,y,rot], footB:[...], handF:[x,y], handB:[x,y],
 //        bendF, bendB, head:{rot, ...expression}, handKindF, held, heldB}
 function puppet(c, x, y, s, pose, outfit = 'moore', look = {}, facing = 1) {
+  if (STYLE === 'sil' && !SILON) { SILON = true; try { return puppet(c, x, y, s, pose, outfit, look, facing); } finally { SILON = false; } }
   const o = OUTFITS[outfit];
   SKIN = o.skin || PALE;
   // open: true three-quarter shoulders (near arm behind the chest, far arm ahead of it)

@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const story = process.env.STORY || 'flannan';
 const scale = +process.env.SCALE || 4 / 3; // 1440x2560 by default
-const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}&scale=${scale}${process.env.DOODLE ? '&doodle=1' : ''}`;
+const url = `http://127.0.0.1:${server.address().port}/film.html?story=${encodeURIComponent(story)}&scale=${scale}${process.env.DOODLE ? '&doodle=1' : ''}${process.env.STYLE ? '&style=' + process.env.STYLE : ''}`;
 const browser = await playwright.chromium.launch();
 const errors = [];
 async function openPage() {
@@ -57,12 +57,12 @@ try {
     const [out, audio] = args, fps = 30;
     const probe = await openPage();
     const info = await probe.evaluate(() => window.filmInfo); await probe.close();
-    const total = Math.ceil(info.duration * fps);
+    const [cs, ce] = (process.env.CLIP || '0,' + info.duration).split(',').map(Number), f0 = Math.floor(cs * fps), total = Math.ceil(ce * fps) - f0;
     const parts = Math.max(1, Math.min(4, os.cpus().length));
     const tmp = path.resolve(out + '.parts'); await mkdir(tmp, { recursive: true });
     let done = 0;
     await Promise.all(Array.from({ length: parts }, async (_, k) => {
-      const from = Math.floor(total * k / parts), to = Math.floor(total * (k + 1) / parts);
+      const from = f0 + Math.floor(total * k / parts), to = f0 + Math.floor(total * (k + 1) / parts);
       const page = await openPage();
       const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-tune', 'animation', '-crf', '19', '-pix_fmt', 'yuv420p', path.join(tmp, `p${k}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = from; f < to; f++) {
@@ -73,7 +73,7 @@ try {
     }));
     const list = path.join(tmp, 'list.txt');
     await writeFile(list, Array.from({ length: parts }, (_, k) => `file 'p${k}.mp4'`).join('\n'));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-ss', String(f0 / fps), '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out]);
     await rm(tmp, { recursive: true, force: true });
     console.log(`wrote ${out} (${total} frames)`);
   } else if (mode === 'info') {
