@@ -2,20 +2,22 @@
 'use strict';
 const W3V = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len: a => Math.hypot(a[0], a[1], a[2]),
   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lerp: (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] };
-const W3 = { ink: '#2c241d', paper: '#f1e8d4', F: 2000, cam: null, light: W3V.nrm([-.5, .8, -.35]) };
+const W3INK = true; const w3Grey = c => { const m = /#?([0-9a-f]{6})/i.exec(c); if (!m || !W3INK) return c; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = .3 * r + .59 * g + .11 * b, q = Math.round(l * .88 + 24); return `rgb(${q - 3},${q},${q + 4})`; };
+const W3 = { ink: W3INK ? '#1b1a1a' : '#2c241d', chr: false, paper: '#f1e8d4', F: 2000, cam: null, light: W3V.nrm([-.5, .8, -.35]) };
 const w3E = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 function w3Keys(T, K) { // K: [[t, tx,ty,tz, yaw,pitch,dist,roll]...] smooth-interpolated
   if (T <= K[0][0]) return K[0].slice(1); for (let i = 0; i < K.length - 1; i++) if (T <= K[i + 1][0]) { const u = w3E((T - K[i][0]) / (K[i + 1][0] - K[i][0])); return K[i].slice(1).map((v, j) => v + (K[i + 1][j + 1] - v) * u); } return K[K.length - 1].slice(1);
 }
 function w3SetCam(k) { const [tx, ty, tz, yaw, pit, dist, roll] = k, cp = Math.cos(pit), fwd = [Math.sin(yaw) * cp, -Math.sin(pit), Math.cos(yaw) * cp], right = [Math.cos(yaw), 0, -Math.sin(yaw)], up = W3V.cross(fwd, right), tg = [tx, ty, tz]; W3.cam = { pos: W3V.sub(tg, W3V.mul(fwd, dist)), fwd, right, up, roll: roll || 0, tg, dist }; }
 function w3P(p) { const c = W3.cam, d = W3V.sub(p, c.pos), z = W3V.dot(d, c.fwd); if (z < 25) return null; let x = W3V.dot(d, c.right) * W3.F / z, y = W3V.dot(d, c.up) * W3.F / z; if (c.roll) { const cs = Math.cos(c.roll), sn = Math.sin(c.roll); [x, y] = [x * cs - y * sn, x * sn + y * cs]; } return [540 + x, 960 - y, z, W3.F / z]; }
-const w3Haze = (col, z, amt = 1) => fvMix(col, '#e9e1cf', Math.max(0, Math.min(.72, (z - 500) / 4200)) * amt);
+const w3Haze = (col, z, amt = 1) => fvMix(col, W3INK ? '#e6e8ea' : '#e9e1cf', Math.max(0, Math.min(.72, (z - 500) / 4200)) * amt);
 function w3FillP(g, path, col, bb, o = {}) {
+  if (W3INK) { if (!W3.chr && typeof col === 'string' && col[0] === '#') col = w3Grey(col); else if (!W3.chr && /^rgb/.test(col)) col = w3Grey(col); o = Object.assign({}, o, { hatch: 0, lw: (o.lw || 2.4) * 1.3, flat: 1 }); }
   g.fillStyle = col; g.fill(path); const x0 = Math.max(bb[0], -60), y0 = Math.max(bb[1], -60), x1 = Math.min(bb[2], 1140), y1 = Math.min(bb[3], 1980); if (x1 <= x0 || y1 <= y0) return;
   const ha = o.hatch === undefined ? .5 : o.hatch;
   if (ha > .02) { g.save(); g.clip(path); const sp = o.sp || 7, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.hypot(x1 - x0, y1 - y0) / 2 + 2, L = o.L || [-.6, -.8], gr = g.createLinearGradient(cx + L[0] * r * .7, cy + L[1] * r * .7, cx - L[0] * r * .8, cy - L[1] * r * .8);
     gr.addColorStop(.3, 'rgba(44,36,29,0)'); gr.addColorStop(1, `rgba(44,36,29,${ha})`); g.strokeStyle = gr; g.lineWidth = o.hw || 1.4; g.beginPath(); const n = Math.min(160, Math.ceil(r * 2 / sp)); for (let i = -n / 2; i < n / 2; i++) { const c0 = cx + i * sp; g.moveTo(c0 - r * .6, cy + r * .6); g.lineTo(c0 + r * .6, cy - r * .6); } g.stroke(); g.restore(); }
-  if (o.noink) return; const lw = o.lw || 2.4; g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = W3.ink; g.lineWidth = lw; g.stroke(path); g.translate(1.3, -1.1); g.strokeStyle = 'rgba(44,36,29,.42)'; g.lineWidth = Math.max(.9, lw * .4); g.stroke(path); g.restore();
+  if (o.noink) return; const lw = o.lw || 2.4; g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = W3.ink; g.lineWidth = lw; g.stroke(path); if (!o.flat) { g.translate(1.3, -1.1); g.strokeStyle = 'rgba(44,36,29,.42)'; g.lineWidth = Math.max(.9, lw * .4); g.stroke(path); } g.restore();
 }
 function w3Clip(pts) { const c = W3.cam, zs = pts.map(p => W3V.dot(W3V.sub(p, c.pos), c.fwd)), out = [], n = pts.length; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], za = zs[i], zb = zs[(i + 1) % n], ia = za >= 25, ib = zb >= 25; if (ia) out.push(a); if (ia !== ib) out.push(W3V.lerp(a, b, (25 - za) / (zb - za))); } return out; }
 function w3Poly(g, pts3, col, o = {}) { const c0 = W3.cam; if (pts3.some(p => W3V.dot(W3V.sub(p, c0.pos), c0.fwd) < 25)) { pts3 = w3Clip(pts3); if (pts3.length < 3) return null; } const P = pts3.map(w3P); if (P.some(p => !p)) return null; const p = new Path2D(); P.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); const bb = fvBB(P); if (bb[2] < -80 || bb[0] > 1160 || bb[3] < -80 || bb[1] > 2000) return P; const k = P.reduce((a, q) => a + q[3], 0) / P.length; w3FillP(g, p, o.haze === false ? col : w3Haze(col, W3.F / k), bb, Object.assign({ lw: Math.max(1.3, Math.min(4.2, k * .55)) }, o)); return P; }
@@ -56,12 +58,13 @@ function w3Ground(g, T) {
   for (let i = 0; i < 230; i++) { const x = -165 + hash(i * 1.7) * 330, z = zc - 500 + hash(i * 2.9 + 4) * 1700, w = 22 + hash(i) * 14, l = 16 + hash(i + 2) * 10; const q = [[x, 0, z], [x + w, 0, z], [x + w, 0, z + l], [x, 0, z + l]]; w3Poly(g, q, hash(i + 9) > .5 ? '#cdbd98' : '#bfae88', { hatch: .22, sp: 5, lw: 1.5, haze: true }); }
 }
 function w3Sky(g, T) {
-  g.fillStyle = vgrad(g, 0, 1920, [[0, '#c9d6d4'], [.35, '#e4e6d8'], [.55, '#f2e9d2'], [1, '#e9dec3']]); g.fillRect(0, 0, W, H);
+  g.fillStyle = vgrad(g, 0, 1920, W3INK ? [[0, '#c4cad0'], [.4, '#dfe3e6'], [.6, '#eceeef'], [1, '#e2e4e6']] : [[0, '#c9d6d4'], [.35, '#e4e6d8'], [.55, '#f2e9d2'], [1, '#e9dec3']]); g.fillRect(0, 0, W, H);
   const hy = (w3P([W3.cam.tg[0], 0, W3.cam.tg[2] + 6000]) || [0, 1000])[1]; g.save(); g.strokeStyle = 'rgba(60,50,40,.35)'; g.lineWidth = 2; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = hash(i) * 1100 - 40 + T * 4 * (1 + i % 3), y = hy - 380 - hash(i + 3) * 520, w = 160 + hash(i + 8) * 200; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + w * .3, y - 26, x + w * .7, y - 26, x + w, y); g.stroke(); g.beginPath(); g.moveTo(x + 30, y + 14); g.bezierCurveTo(x + w * .4, y - 6, x + w * .6, y - 6, x + w - 30, y + 14); g.stroke(); } g.restore();
 }
 // ---- character ----
 function w3IK(A, B, l1, l2, pole) { const d0 = W3V.sub(B, A); let d = W3V.len(d0); d = Math.max(Math.abs(l1 - l2) + 1, Math.min(l1 + l2 - .5, d)); const u = W3V.nrm(d0), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); let pp = W3V.sub(pole, W3V.mul(u, W3V.dot(pole, u))); pp = W3V.nrm(pp); return W3V.add(W3V.add(A, W3V.mul(u, a)), W3V.mul(pp, h)); }
-function w3Person(g, pos, psi, P, C) {
+function w3Person(g, pos, psi, P, C) { const _r = W3.chr; W3.chr = true; try { return w3Person0(g, pos, psi, P, C); } finally { W3.chr = _r; } }
+function w3Person0(g, pos, psi, P, C) {
   const f = [Math.sin(psi), 0, Math.cos(psi)], r = [Math.cos(psi), 0, -Math.sin(psi)], up = [0, 1, 0], TH = 47, SH = 46, TL = 56, k = C.k || 1;
   const hipH = (P.hip || 90) * k, lean = P.lean === undefined ? .04 : P.lean, bw = (C.bw || 1);
   const hipC = W3V.add(pos, [0, hipH, 0]), tv = W3V.add(W3V.mul(up, Math.cos(lean)), W3V.mul(f, Math.sin(lean))), chestC = W3V.add(hipC, W3V.mul(tv, TL * k)), shC = W3V.add(hipC, W3V.mul(tv, (TL - 5) * k));
@@ -144,7 +147,7 @@ function w3World(g, T, extra) {
   (extra || []).forEach(e => items.push(e));
   items.sort((a, b) => b.z - a.z).forEach(it => it.fn());
 }
-function w3Grade(c, t) { c.save(); c.setTransform(SCALE, 0, 0, SCALE, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .14; c.fillStyle = c.createPattern(fvGain(), 'repeat'); c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const q = Math.floor(t * 8); for (let i = 0; i < 55; i++) { c.fillStyle = 'rgba(60,46,34,.35)'; c.beginPath(); c.arc(hash(i * 7 + q * 13) * W, hash(i * 3 + q * 31) * H, .7 + hash(i + q) * 1.4, 0, 6.3); c.fill(); } const v = c.createRadialGradient(540, 940, 560, 540, 960, 1300); v.addColorStop(0, 'rgba(70,50,30,0)'); v.addColorStop(1, 'rgba(70,50,30,.38)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }
+function w3Grade(c, t) { c.save(); c.setTransform(SCALE, 0, 0, SCALE, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = W3INK ? .07 : .14; c.fillStyle = c.createPattern(fvGain(), 'repeat'); c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; const q = Math.floor(t * 8); for (let i = 0; i < 55; i++) { c.fillStyle = W3INK ? 'rgba(40,40,40,.18)' : 'rgba(60,46,34,.35)'; c.beginPath(); c.arc(hash(i * 7 + q * 13) * W, hash(i * 3 + q * 31) * H, .7 + hash(i + q) * 1.4, 0, 6.3); c.fill(); } const v = c.createRadialGradient(540, 940, 560, 540, 960, 1300); v.addColorStop(0, 'rgba(70,50,30,0)'); v.addColorStop(1, W3INK ? 'rgba(40,44,50,.22)' : 'rgba(70,50,30,.38)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }
 // ---- continuous take: village street -> post office -> telegram (film time 5.72 .. 12.34) ----
 const W3C = { stick: true, hs: 1.75, k: 1, skin: '#f7f3e8', top: '#d9772b', sleeve: '#d9772b', pants: '#1f1b18', shoe: '#f4f0e6', cap: '#3b4a5e', glasses: false, bw: .62 };
 function w3Take(c, tg) {
