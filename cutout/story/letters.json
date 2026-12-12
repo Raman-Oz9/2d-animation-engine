@@ -1,0 +1,215 @@
+{
+ "id": "letters",
+ "title": "Forty Years of Letters",
+ "youtube": {
+  "title": "The Letters From a Dead Son",
+  "description": "A fictional story. For forty years, Agnes received a letter from her son every month. He had died in the war. Why did the letters never stop?\n\nLorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "twist ending",
+   "fiction",
+   "life lesson",
+   "emotional story"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    45,
+    52,
+    57,
+    60
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "For forty years, Agnes got a letter from her son every month. Her son had been dead since the war."
+  },
+  {
+   "id": "setup",
+   "text": "Nineteen forty-five. The village postmaster, Harold, held a telegram that said Thomas would never come home. He could not deliver it. So he wrote Thomas's letter himself. Cheerful. Warm. A pressed flower folded inside."
+  },
+  {
+   "id": "esc",
+   "text": "The war ended. Other sons came home. Agnes kept her porch light on. And Harold kept writing, month after month, each lie heavier than the last."
+  },
+  {
+   "id": "reveal",
+   "text": "When Agnes died, Harold, old and bent, walked into her kitchen to finally confess. In her drawer lay a letter from the war office. Opened. Worn soft from reading. Dated nineteen forty-five."
+  },
+  {
+   "id": "end",
+   "text": "She had known from the first month. And she wrote back every time, so he would always have something to deliver. Some kindnesses are lies that two people choose to carry."
+  }
+ ],
+ "shots": [
+  [
+   "hook",
+   null,
+   "lt_porch"
+  ],
+  [
+   "hook",
+   "letter",
+   "lt_letters"
+  ],
+  [
+   "hook",
+   "had",
+   "lt_photo"
+  ],
+  [
+   "setup",
+   "Nineteen",
+   "lt_village"
+  ],
+  [
+   "setup",
+   "village",
+   "lt_postoffice"
+  ],
+  [
+   "setup",
+   "held",
+   "lt_telegram"
+  ],
+  [
+   "setup",
+   "He",
+   "lt_drawer"
+  ],
+  [
+   "setup",
+   "So",
+   "lt_write"
+  ],
+  [
+   "setup",
+   "Cheerful",
+   "lt_cheer"
+  ],
+  [
+   "setup",
+   "pressed",
+   "lt_flower"
+  ],
+  [
+   "esc",
+   "war",
+   "lt_peace"
+  ],
+  [
+   "esc",
+   "Other",
+   "lt_return"
+  ],
+  [
+   "esc",
+   "Agnes",
+   "lt_wait"
+  ],
+  [
+   "esc",
+   "And",
+   "lt_months"
+  ],
+  [
+   "esc",
+   "heavier",
+   "lt_heavy"
+  ],
+  [
+   "reveal",
+   "When",
+   "lt_died"
+  ],
+  [
+   "reveal",
+   "Harold",
+   "lt_walk"
+  ],
+  [
+   "reveal",
+   "kitchen",
+   "lt_kitchen"
+  ],
+  [
+   "reveal",
+   "In",
+   "lt_drawer2"
+  ],
+  [
+   "reveal",
+   "Opened",
+   "lt_letter2"
+  ],
+  [
+   "reveal",
+   "Dated",
+   "lt_dated"
+  ],
+  [
+   "end",
+   "She",
+   "lt_known",
+   {},
+   "dissolve"
+  ],
+  [
+   "end",
+   "And",
+   "lt_reply"
+  ],
+  [
+   "end",
+   "so",
+   "lt_deliver"
+  ],
+  [
+   "end",
+   "Some",
+   "lt_final",
+   {
+    "line1": "TWO PEOPLE.",
+    "line2": "ONE KIND LIE.",
+    "after": "choose"
+   }
+  ]
+ ],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}

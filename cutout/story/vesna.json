@@ -1,0 +1,204 @@
+{
+ "id": "vesna",
+ "title": "The Fall",
+ "youtube": {
+  "title": "The Woman Who Fell 33,000 Feet",
+  "description": "In 1972, flight attendant Vesna Vulović fell ten kilometres out of the sky without a parachute, and lived. She was not even supposed to be on that plane.\n\nLorelit. Stories time tried to bury.\n\n#truestory #survival",
+  "tags": [
+   "vesna vulovic",
+   "vesna vulović",
+   "jat flight 367",
+   "highest fall survived",
+   "survival story",
+   "true story",
+   "plane crash survivor",
+   "storytime",
+   "history"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    45,
+    52,
+    57,
+    60
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "In 1972, a woman fell ten kilometres out of the sky. No parachute. And she lived. She was not even supposed to be on that plane."
+  },
+  {
+   "id": "setup",
+   "text": "Her name was Vesna Vulović, a flight attendant from Yugoslavia. Her airline mixed her up with another Vesna, and put her on the wrong flight."
+  },
+  {
+   "id": "esc",
+   "text": "Forty-six minutes after takeoff, a bomb exploded in the luggage hold. The plane broke apart at thirty-three thousand feet. Everyone else was lost. But Vesna was pinned inside the tail by a food cart."
+  },
+  {
+   "id": "tense",
+   "text": "It fell for ten kilometres."
+  },
+  {
+   "id": "reveal",
+   "text": "The tail crashed into a snowy forest. A villager named Bruno Honke, a former army medic, heard her screaming, and kept her alive."
+  },
+  {
+   "id": "end",
+   "text": "Her skull was fractured. Both legs were broken. She was paralyzed. Ten months later, she walked again. To this day, no one has fallen higher and survived. A mistake put her on that plane. A food cart saved her."
+  }
+ ],
+ "shots": [
+  [
+   "hook",
+   null,
+   "vv_sky"
+  ],
+  [
+   "hook",
+   "supposed",
+   "vv_plane",
+   {},
+   "dissolve"
+  ],
+  [
+   "setup",
+   null,
+   "vv_name",
+   {},
+   "push"
+  ],
+  [
+   "setup",
+   "mixed",
+   "vv_roster",
+   {},
+   "whip"
+  ],
+  [
+   "setup",
+   "put",
+   "vv_board",
+   {},
+   "push"
+  ],
+  [
+   "esc",
+   null,
+   "vv_cruise3",
+   {},
+   "dissolve"
+  ],
+  [
+   "esc",
+   "bomb",
+   "vv_hold",
+   {},
+   "push"
+  ],
+  [
+   "esc",
+   "broke",
+   "vv_break",
+   {},
+   "flash"
+  ],
+  [
+   "esc",
+   "pinned",
+   "vv_cart",
+   {},
+   "push"
+  ],
+  [
+   "tense",
+   null,
+   "vv_fall",
+   {},
+   "dip"
+  ],
+  [
+   "reveal",
+   "crashed",
+   "vv_forest",
+   {},
+   "whip"
+  ],
+  [
+   "reveal",
+   "villager",
+   "vv_honke",
+   {},
+   "push"
+  ],
+  [
+   "end",
+   null,
+   "vv_hosp",
+   {},
+   "dissolve"
+  ],
+  [
+   "end",
+   "Ten",
+   "vv_walk",
+   {},
+   "push"
+  ],
+  [
+   "end",
+   "To",
+   "vv_record",
+   {},
+   "push"
+  ],
+  [
+   "end",
+   "mistake",
+   "vv_final",
+   {
+    "line1": "A MISTAKE PUT HER",
+    "line2": "A CART SAVED HER.",
+    "after": "saved"
+   },
+   "dip"
+  ]
+ ],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}

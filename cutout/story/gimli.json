@@ -1,0 +1,203 @@
+{
+ "id": "gimli",
+ "title": "The Gimli Glider",
+ "youtube": {
+  "title": "The Jet That Ran Out of Fuel",
+  "description": "In 1983, a metric mix-up left an Air Canada Boeing 767 with less than half the fuel it needed. At 41,000 feet both engines died, and the pilot had to land it like a glider on a racetrack.\n\nLorelit. Stories time tried to bury.\n\n#truestory #aviation",
+  "tags": [
+   "gimli glider",
+   "air canada flight 143",
+   "boeing 767 ran out of fuel",
+   "true story",
+   "aviation",
+   "storytime",
+   "history"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    45,
+    52,
+    57,
+    60
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "At forty-one thousand feet, both engines of a Boeing seven-sixty-seven went silent. Sixty-nine people were on board. And the nearest airport was too far away."
+  },
+  {
+   "id": "setup",
+   "text": "July, nineteen eighty-three. Air Canada Flight one forty-three. Canada had just switched to metric, and the fuel was calculated in pounds instead of kilograms. The jet left Montreal with less than half the fuel it needed."
+  },
+  {
+   "id": "esc",
+   "text": "Over Ontario, the engines died. Captain Bob Pearson was a glider pilot. His co-pilot, Maurice Quintal, remembered an old air force base called Gimli. But it had become a racetrack. Families, cars and campers sat right beside the runway."
+  },
+  {
+   "id": "reveal",
+   "text": "Pearson crossed the controls and dropped the plane in a steep slip. The nose gear collapsed and scraped the jet to a stop, short of the crowd."
+  },
+  {
+   "id": "end",
+   "text": "All sixty-nine survived. The plane was repaired, and flew for twenty-five more years."
+  }
+ ],
+ "shots": [
+  [
+   "hook",
+   null,
+   "gl_cruise"
+  ],
+  [
+   "hook",
+   "Boeing",
+   "gl_dead",
+   {},
+   "cut"
+  ],
+  [
+   "hook",
+   "Sixty-nine",
+   "gl_cabin"
+  ],
+  [
+   "hook",
+   "nearest",
+   "gl_toofar"
+  ],
+  [
+   "setup",
+   "July",
+   "gl_route"
+  ],
+  [
+   "setup",
+   "had",
+   "gl_metric"
+  ],
+  [
+   "setup",
+   "fuel",
+   "gl_calc"
+  ],
+  [
+   "setup",
+   "jet",
+   "gl_depart"
+  ],
+  [
+   "setup",
+   "less",
+   "gl_tank"
+  ],
+  [
+   "esc",
+   "Over",
+   "gl_glide"
+  ],
+  [
+   "esc",
+   "Captain",
+   "gl_pearson"
+  ],
+  [
+   "esc",
+   "co-pilot",
+   "gl_quintal"
+  ],
+  [
+   "esc",
+   "remembered",
+   "gl_remember",
+   {},
+   "dissolve"
+  ],
+  [
+   "esc",
+   "But",
+   "gl_track"
+  ],
+  [
+   "esc",
+   "Families",
+   "gl_crowd"
+  ],
+  [
+   "reveal",
+   "Pearson",
+   "gl_controls"
+  ],
+  [
+   "reveal",
+   "dropped",
+   "gl_slip"
+  ],
+  [
+   "reveal",
+   "nose",
+   "gl_land"
+  ],
+  [
+   "reveal",
+   "short",
+   "gl_stop"
+  ],
+  [
+   "end",
+   "All",
+   "gl_safe"
+  ],
+  [
+   "end",
+   "repaired",
+   "gl_years"
+  ],
+  [
+   "end",
+   "more",
+   "gl_final",
+   {
+    "line1": "NO FUEL. NO ENGINES.",
+    "line2": "ALL 69 LIVED.",
+    "after": "years"
+   }
+  ]
+ ],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}

@@ -1,0 +1,282 @@
+{
+ "id": "boxbrown",
+ "title": "The Box",
+ "youtube": {
+  "title": "He Mailed Himself to Freedom in a Wooden Box",
+  "description": "In 1849, Henry Brown climbed into a wooden crate three feet long and shipped himself by express from Richmond, Virginia toward Philadelphia. The trip took about 27 hours, much of it upside down. This is the story of Henry \"Box\" Brown.\n\nLorelit. Stories time tried to bury.\n\n#history #truestory",
+  "tags": [
+   "henry box brown",
+   "mailed himself to freedom",
+   "underground railroad",
+   "1849",
+   "history shorts",
+   "true story",
+   "richmond virginia",
+   "philadelphia",
+   "abolitionist",
+   "storytime"
+  ]
+ },
+ "voice": "am_eric",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    40,
+    47,
+    52,
+    55
+   ],
+   [
+    38,
+    45,
+    50,
+    54
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "In 1849, a man mailed himself to freedom. He climbed into a wooden box just three feet long, with a little water, a few biscuits, and a tool to drill air holes. Then his friends nailed the lid shut."
+  },
+  {
+   "id": "setup",
+   "text": "Henry Brown was enslaved in Richmond, Virginia. His family had been sold away, and he had one plan left. Ship himself, by express, to Philadelphia, three hundred miles north."
+  },
+  {
+   "id": "esc",
+   "text": "The box was marked, this side up. Nobody listened. It was thrown onto a wagon, a train, and a steamboat, and twice it was turned upside down. For miles, he hung by his head, his eyes burning, certain they would burst."
+  },
+  {
+   "id": "tense",
+   "text": "He could not shout. He could not move. Every voice outside might be the end of him. One cough, one wrong sound, and the whole journey was over."
+  },
+  {
+   "id": "reveal",
+   "text": "Twenty-seven hours later, the box reached Philadelphia, where a small crowd waited with a crowbar. They pried off the lid. For a moment, nothing moved."
+  },
+  {
+   "id": "end",
+   "text": "Then Henry rose, smiled, and said, how do you do, gentlemen? He sang a hymn of thanks. And the world remembered him as Henry Box Brown, the man who mailed himself to freedom."
+  }
+ ],
+ "shots": [
+  [
+   "hook",
+   null,
+   "bx_crate",
+   {
+    "fxo": {
+     "rays": {
+      "x": 900,
+      "y": -100,
+      "a": 0.4
+     },
+     "vig": 0.5
+    }
+   }
+  ],
+  [
+   "hook",
+   "climbed",
+   "bx_climb"
+  ],
+  [
+   "hook",
+   "water",
+   "bx_supplies"
+  ],
+  [
+   "hook",
+   "Then",
+   "bx_nail",
+   {},
+   "flash"
+  ],
+  [
+   "setup",
+   null,
+   "bx_richmond",
+   {},
+   "dip"
+  ],
+  [
+   "setup",
+   "family",
+   "bx_sold"
+  ],
+  [
+   "setup",
+   "plan",
+   "bx_plan"
+  ],
+  [
+   "setup",
+   "Ship",
+   "bx_map",
+   {},
+   "push"
+  ],
+  [
+   "esc",
+   null,
+   "bx_label",
+   {},
+   "dissolve"
+  ],
+  [
+   "esc",
+   "Nobody",
+   "bx_toss",
+   {},
+   "flash"
+  ],
+  [
+   "esc",
+   "thrown",
+   "bx_journey",
+   {},
+   "whip"
+  ],
+  [
+   "esc",
+   "twice",
+   "bx_upside",
+   {},
+   "flash"
+  ],
+  [
+   "esc",
+   "For",
+   "bx_hang",
+   {
+    "fxo": {
+     "dolly": 0.03,
+     "vig": 0.6
+    }
+   },
+   "dip"
+  ],
+  [
+   "tense",
+   null,
+   "bx_still",
+   {
+    "fxo": {
+     "rack": {
+      "at": 0.2,
+      "dur": 1,
+      "k": 1,
+      "x": 540,
+      "y": 1250,
+      "r": 480
+     },
+     "vig": 0.6
+    }
+   },
+   "dissolve"
+  ],
+  [
+   "tense",
+   "Every",
+   "bx_voices"
+  ],
+  [
+   "tense",
+   "One",
+   "bx_cough",
+   {},
+   "flash"
+  ],
+  [
+   "reveal",
+   null,
+   "bx_office",
+   {},
+   "dip"
+  ],
+  [
+   "reveal",
+   "crowd",
+   "bx_crowd",
+   {},
+   "push"
+  ],
+  [
+   "reveal",
+   "They",
+   "bx_pry",
+   {},
+   "flash"
+  ],
+  [
+   "reveal",
+   "For",
+   "bx_hush"
+  ],
+  [
+   "end",
+   null,
+   "bx_rise",
+   {
+    "fxo": {
+     "flare": {
+      "sweep": true,
+      "a": 0.7,
+      "y": 420
+     },
+     "rays": {
+      "x": 540,
+      "y": -100,
+      "a": 0.5
+     }
+    }
+   },
+   "dissolve"
+  ],
+  [
+   "end",
+   "sang",
+   "bx_sing",
+   {},
+   "dissolve"
+  ],
+  [
+   "end",
+   "world",
+   "bx_final",
+   {
+    "line1": "HE MAILED HIMSELF",
+    "line2": "TO FREEDOM.",
+    "after": "freedom"
+   },
+   "dip"
+  ]
+ ],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}

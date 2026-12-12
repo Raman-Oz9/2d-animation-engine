@@ -1,0 +1,190 @@
+{
+ "id": "nightshift",
+ "title": "The Night Shift",
+ "youtube": {
+  "title": "The Skyscraper That Draws a Heart Every Night at 2 A.M.",
+  "description": "Every night at 2 a.m., a glass tower lights up a heart. For six years, nobody could explain it. Then a new night guard climbed the stairs to find out who was one floor ahead of her.\n\nA fictional story. Lorelit. Stories time tried to bury.\n\n#mystery #shortstory",
+  "tags": [
+   "mystery story",
+   "short story",
+   "night shift",
+   "skyscraper",
+   "modern story",
+   "fictional story",
+   "storytime",
+   "heartwarming"
+  ]
+ },
+ "voice": "am_eric",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    40,
+    47,
+    52,
+    55
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Every night at two a.m., a glass tower lights up a heart. For six years, nobody could explain it. The cameras saw nothing. The building was empty.",
+   "tempo": 1.04
+  },
+  {
+   "id": "setup",
+   "text": "Then a new night guard named Dana noticed something. The lights always began on the ninth floor. And the elevator never moved."
+  },
+  {
+   "id": "esc",
+   "text": "So at one fifty-eight, she took the stairs. Every landing she reached, the lights above her went dark. Someone was always one floor ahead. She started to run."
+  },
+  {
+   "id": "tense",
+   "text": "On the top floor, she found a cleaning cart. And a woman named Rosa, standing at the window, with her hand on a switch."
+  },
+  {
+   "id": "reveal",
+   "text": "Across the street was a children's hospital. Her son was a patient there. He could only sleep if he counted lights. So every night, Rosa built him a heart, one floor at a time."
+  },
+  {
+   "id": "end",
+   "text": "Dana stared at the cameras. Then she switched them off. The next night, she carried the cart. And across the street, one small window blinked twice."
+  }
+ ],
+ "shots": [
+  [
+   "hook",
+   null,
+   "ns_tower"
+  ],
+  [
+   "hook",
+   "For",
+   "ns_orbit"
+  ],
+  [
+   "hook",
+   "building",
+   "ns_hollow"
+  ],
+  [
+   "setup",
+   null,
+   "ns_arrive"
+  ],
+  [
+   "setup",
+   "noticed",
+   "ns_control"
+  ],
+  [
+   "setup",
+   "lights",
+   "ns_empty"
+  ],
+  [
+   "setup",
+   "elevator",
+   "ns_face"
+  ],
+  [
+   "esc",
+   null,
+   "ns_stairs"
+  ],
+  [
+   "esc",
+   "Every",
+   "ns_dark"
+  ],
+  [
+   "esc",
+   "Someone",
+   "ns_ahead"
+  ],
+  [
+   "esc",
+   "started",
+   "ns_run"
+  ],
+  [
+   "tense",
+   null,
+   "ns_top"
+  ],
+  [
+   "tense",
+   "standing",
+   "ns_rosa"
+  ],
+  [
+   "reveal",
+   null,
+   "ns_gaze"
+  ],
+  [
+   "reveal",
+   "Her",
+   "ns_boy"
+  ],
+  [
+   "reveal",
+   "So",
+   "ns_switch"
+  ],
+  [
+   "reveal",
+   "one",
+   "ns_heart"
+  ],
+  [
+   "end",
+   null,
+   "ns_off"
+  ],
+  [
+   "end",
+   "next",
+   "ns_cart"
+  ],
+  [
+   "end",
+   "across",
+   "ns_blink",
+   {
+    "line1": "NOT A MYSTERY.",
+    "line2": "A GOODNIGHT.",
+    "after": "twice"
+   }
+  ]
+ ]
+}

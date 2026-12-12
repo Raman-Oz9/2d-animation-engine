@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERLIGHT</title>
+<style>
+@font-face{font-family:Anton;src:url(./fonts/Anton-Regular.ttf)}
+@font-face{font-family:Crimson;font-weight:700;src:url(./fonts/CrimsonText-Bold.ttf)}
+body{margin:0;background:#04070c;display:flex;justify-content:center;align-items:center;min-height:100vh}
+canvas{width:min(100vw,56.25vh);aspect-ratio:9/16}
+</style>
+</head>
+<body>
+<canvas id="film" aria-label="AFTERLIGHT animated short"></canvas>
+<script src="./engine/core.js"></script>
+<script src="./engine/puppet.js"></script>
+<script src="./engine/puppet-front.js"></script>
+<script src="./engine/world.js"></script>
+<script src="./engine/shots.js"></script>
+<script src="./engine/shots-sea.js"></script>
+<script src="./engine/shots-valley.js"></script>
+<script src="./engine/shots-gold.js"></script>
+<script src="./engine/shots-roanoke.js"></script>
+<script src="./engine/closeups.js"></script>
+<script src="./engine/shots-eiffel.js"></script>
+<script src="./engine/shots-ronin.js"></script>
+<script src="./engine/shots-ronin2.js"></script>
+<script src="./engine/pitch3d.js"></script>
+<script src="./engine/shots-truce.js"></script>
+<script src="./engine/shots-truce3d.js"></script>
+<script src="./engine/shots-mm1.js"></script>
+<script src="./engine/shots-mm2.js"></script>
+<script src="./engine/shots-md.js"></script>
+<script src="./engine/shots-sub.js"></script>
+<script src="./engine/shots-ml.js"></script>
+<script src="./engine/shots-mh.js"></script>
+<script src="./engine/shots-mh2.js"></script>
+<script src="./engine/shots-px.js"></script>
+<script src="./engine/shots-25d.js"></script>
+<script src="./engine/shots-sk.js"></script>
+<script src="./engine/shots-ns.js"></script>
+<script src="./engine/shots-ns2.js"></script>
+<script src="./engine/shots-alx.js"></script>
+<script src="./engine/shots-bx.js"></script>
+<script src="./engine/shots-bx2.js"></script>
+<script type="module">import * as T from "./vendor/three.module.js"; window.THREE = T; window.__THREE_READY__ = true;</script>
+<script src="./engine/fx.js"></script>
+<script src="./engine/v3d.js"></script>
+<script src="./engine/mg.js"></script>
+<script src="./engine/shots-jh.js"></script>
+<script src="./engine/shots-jh2.js"></script>
+<script src="./engine/shots-jh3.js"></script>
+<script src="./engine/shots-jh4.js"></script>
+<script src="./engine/shots-vv.js"></script>
+<script src="./engine/shots-vv2.js"></script>
+<script src="./engine/shots-vv3.js"></script>
+<script src="./engine/shots-v3.js"></script>
+<script src="./engine/shots-ma.js"></script>
+<script src="./engine/shots-ma2.js"></script>
+<script src="./engine/shots-ma3.js"></script>
+<script src="./engine/seat.js"></script>
+<script src="./engine/shots-gl.js"></script>
+<script src="./engine/shots-gl2.js"></script>
+<script src="./engine/shots-lt.js"></script>
+<script src="./engine/shots-lt2.js"></script>
+<script src="./engine/style-new.js"></script>
+<script src="./engine/poster.js"></script>
+<script src="./engine/painted.js"></script>
+<script src="./engine/ink.js"></script>
+<script src="./engine/ink-scenes.js"></script>
+<script src="./engine/flat.js"></script>
+<script src="./engine/flat-scenes.js"></script>
+<script src="./engine/pp.js"></script>
+<script src="./engine/w3.js"></script>
+<script src="./engine/mg2.js"></script>
+<script src="./engine/doodle.js"></script>
+<script src="./engine/shots-dd.js"></script>
+<script src="./engine/shots-3d.js"></script>
+<script src="./engine/shots-3d2.js"></script>
+<script src="./engine/shots-3dp.js"></script>
+<script src="./engine/film.js"></script>
+<script>
+(async () => {
+  const id = new URLSearchParams(location.search).get('story') || 'flannan';
+  const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error('missing ' + url); return r.json(); };
+  const story = await json(`./story/${id}.json`), timing = await json(`./audio/${id}/timing.json`);
+  window.filmInfo = await Film.init(story, timing, document.getElementById('film'));
+  window.frameJPEG = (t, quality = 0.93) => { Film.render(t); return document.getElementById('film').toDataURL('image/jpeg', quality); };
+  window.__FILM_READY__ = true;
+  if (!navigator.webdriver) {
+    // Browser preview with narration: tap to play.
+    const voice = new Audio(`./audio/${id}/voice.wav`);
+    document.body.addEventListener('click', () => voice.paused ? voice.play() : voice.pause());
+    const loop = () => { Film.render(voice.currentTime || 0.6); requestAnimationFrame(loop); };
+    loop();
+  }
+})();
+</script>
+</body>
+</html>
