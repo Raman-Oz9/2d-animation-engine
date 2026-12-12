@@ -1,0 +1,63 @@
+{
+ "id": "route9",
+ "title": "The Last Passenger of Route 9",
+ "youtube": {
+  "title": "The Woman in the Yellow Raincoat Who Rode His Bus Every Night",
+  "description": "A fictional story. Every night at two fourteen, a woman in a yellow raincoat boards the last bus on Route nine. She never speaks. Why does she ride?\n\nLorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "twist ending",
+   "fiction",
+   "life lesson",
+   "emotional story",
+   "night bus"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [38, 45, 50, 53],
+   [34, 41, 46, 50],
+   [36, 43, 48, 52],
+   [38, 45, 50, 53]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Every night at two fourteen, a woman in a yellow raincoat boards Marcus's bus. It has not rained in weeks. Why does she ride?"
+  },
+  {
+   "id": "setup",
+   "text": "Marcus drives the last bus on Route nine. Her stop is a bent sign in the middle of nowhere. She steps on, drops exact change into the box, and sits right behind him. Never a word. At the end of the line, she steps off and vanishes into the dark."
+  },
+  {
+   "id": "esc",
+   "text": "Night after night, Marcus tries to catch her face in the mirror. The hood is always up. Eight months. Two hundred and forty rides. Then one night he looks down at the coins in the box. An old quarter. Nineteen ninety-eight. The same quarter, every single night."
+  },
+  {
+   "id": "reveal",
+   "text": "He knows that coin. Years ago he pressed it into a small hand outside a school bus and said, for luck. Then came the shouting. The slammed door. The daughter who stopped calling. Marcus pulls over. His hands shake. He does not turn around. Is the seat still warm, Lily?"
+  },
+  {
+   "id": "end",
+   "text": "A small voice answers. You never changed the route, Dad. He had driven it for eleven years, hoping she would come back. She had ridden it for eight months, hoping he would speak first. Sometimes the whole distance between two people is one sentence nobody wants to say first."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
