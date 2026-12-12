@@ -1,0 +1,83 @@
+{
+ "id": "table9",
+ "title": "The Last Seat at Table Nine",
+ "youtube": {
+  "title": "The Man Who Never Ate His Soup at Table Nine",
+  "description": "A fictional story. Every Friday at nine, a man in a grey suit orders one soup and never touches it. Why?\n\nLorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "emotional story",
+   "fiction",
+   "life lesson",
+   "heartwarming",
+   "restaurant story"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    41,
+    48,
+    52,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ],
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    52,
+    57
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Every Friday, at exactly nine, a man in a grey suit takes table nine at Rosa's. He orders one soup. He never touches it."
+  },
+  {
+   "id": "setup",
+   "text": "Chef Rosa notices on the fourth week. The soup comes back full, still steaming, as if time had skipped it. She tastes it herself. It is her mother's recipe. The one she never wrote down."
+  },
+  {
+   "id": "esc",
+   "text": "On the fifth Friday, she walks out of the kitchen and sits across from him. Who are you? she asks. He slides a small, faded photograph across the table. A girl at a stove, laughing, flour on her face. Rosa, at eight years old."
+  },
+  {
+   "id": "reveal",
+   "text": "I delivered vegetables to your mother's kitchen, he says. She fed me every day for a year, and never took a coin. I promised her I would find the girl, and taste the soup again before I died. His hands shake as he lifts the spoon. He takes one sip, and closes his eyes. That is the taste, he whispers. That is her."
+  },
+  {
+   "id": "end",
+   "text": "He is gone by the next Friday. The table stays empty, with one bowl on it. Rosa serves it anyway, every week, at nine. Kindness is a recipe too. It outlives the cook."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
