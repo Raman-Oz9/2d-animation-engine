@@ -149,15 +149,15 @@ function drawPuppet(P) {
     ctx.fillStyle = rgb(skin); ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.9; ctx.beginPath(); ctx.ellipse(fx, -0.03, fwid * (P.kind === 'marcus' ? 1.1 : 0.96), 0.215, 0, 0, 7); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.beginPath(); ctx.ellipse(fx, -0.03, fwid * (P.kind === 'marcus' ? 1.1 : 0.96), 0.215, 0, 0, 7); ctx.clip();
     const wl = ctx.createRadialGradient(fx, -0.02, 0.02, fx, -0.02, 0.32); wl.addColorStop(0, `rgba(255,190,110,${0.28 * lt})`); wl.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = wl; ctx.fillRect(-1, -1, 2, 2);
-    if (hood > 0.01) { const sg = ctx.createLinearGradient(0, 0.2, 0, -0.25); sg.addColorStop(0, `rgba(10,8,22,${0.12 * hood})`); sg.addColorStop(0.5, `rgba(10,8,22,${0.55 * hood})`); sg.addColorStop(1, `rgba(10,8,22,${0.8 * hood})`); ctx.fillStyle = sg; ctx.fillRect(-1, -1, 2, 2); }
+    if (hood > 0.01) { const sg = ctx.createLinearGradient(0, 0.2, 0, -0.25); sg.addColorStop(0, `rgba(10,8,22,${0.0 * hood})`); sg.addColorStop(0.45, `rgba(10,8,22,${0.22 * hood})`); sg.addColorStop(1, `rgba(10,8,22,${0.5 * hood})`); ctx.fillStyle = sg; ctx.fillRect(-1, -1, 2, 2); }
     ctx.restore();
     const ex = P.expr || {}; const wideE = ex.wide || 0, smile = ex.smile || 0, sad = ex.sad || 0, tear = ex.tear || 0;
     const blinkT = (P.t % 3.3); const blink = blinkT > 3.15 ? 1 - Math.abs((blinkT - 3.225) / 0.075) : 0; const op = 1 - clamp(blink, 0, 1) * 0.92 - (ex.closed || 0) * 0.9;
     const esz = 1 + 0.3 * wideE, look = ex.look || [0, 0];
     const eyeA = 1 - hood * 0.8; const csc = clamp(csh, 0.25, 1);
-    if (hood < 0.5) for (const sd of [-1, 1]) {
+    for (const sd of [-1, 1]) {
       const exx = fx + (-csh * sd * 0.075), ew = 0.044 * (1 + 0.15 * wideE) * csc * (P.kind === 'lily' ? 1.1 : 1), eh = 0.05 * (1 + 0.22 * wideE) * Math.max(0.05, op) * (P.kind === 'lily' ? 1.15 : 1), ey = 0.0;
-      ctx.globalAlpha = faceVis * (0.3 + 0.7 * eyeA);
+      ctx.globalAlpha = faceVis * (0.5 + 0.5 * eyeA);
       ctx.fillStyle = '#f4f0e6'; ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.beginPath(); ctx.ellipse(exx, ey, ew, Math.max(0.006, eh), 0, 0, 7); ctx.fill(); ctx.stroke();
       if (op > 0.25) { ctx.fillStyle = '#1a1018'; ctx.beginPath(); ctx.arc(exx + look[0] * csc, ey + look[1], 0.03, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,230,180,0.9)'; ctx.beginPath(); ctx.arc(exx + look[0] * csc + 0.009, ey + look[1] + 0.011, 0.008 * esz, 0, 7); ctx.fill(); }
       if (P.kind === 'lily') { ctx.strokeStyle = INK; ctx.lineWidth = lw * 1.4; ctx.beginPath(); ctx.moveTo(exx - ew, ey + 0.005); ctx.quadraticCurveTo(exx, ey + eh * 1.15 + 0.02, exx + ew, ey + 0.005); ctx.stroke(); }
@@ -173,7 +173,7 @@ function drawPuppet(P) {
     ctx.strokeStyle = INK; ctx.lineWidth = lw * 1.1; ctx.beginPath(); ctx.moveTo(fx - mw, my - 0.008 * smile + 0.014 * sad); ctx.quadraticCurveTo(fx, my + 0.02 * smile - 0.02 * sad - 0.006 + (ex.gasp ? -0.02 : 0), fx + mw, my - 0.008 * smile + 0.014 * sad); ctx.stroke();
     ctx.restore();
     // eyes hint when hood shadows face
-    if (hood > 0.5) { ctx.fillStyle = 'rgba(255,240,200,0.55)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + (-csh * sd * 0.075), 0.0, 0.011, 0, 7); ctx.fill(); } }
+    if (hood > 5) { ctx.fillStyle = 'rgba(255,240,200,0.55)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + (-csh * sd * 0.075), 0.0, 0.011, 0, 7); ctx.fill(); } }
   }
   // headwear
   if (P.kind === 'lily' && hood > 0.01) {
