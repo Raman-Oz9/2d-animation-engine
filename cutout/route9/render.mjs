@@ -1,0 +1,26 @@
+// usage: node render.mjs <frames "all" | "12,300,..." > <outdir> [shard i/n]
+import { createRequire } from 'module';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const timing = JSON.parse(fs.readFileSync(path.join(here, '../audio/route9/timing.json'), 'utf8'));
+fs.writeFileSync(path.join(here, 'timing.js'), 'window.TIMING=' + JSON.stringify(timing) + ';');
+const [, , spec, out, shard] = process.argv;
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+page.on('pageerror', e => console.log('PAGEERR', e.message));
+page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+await page.goto('file://' + path.join(here, 'index.html'));
+await page.evaluate(() => document.fonts.load('40px Anton'));
+const dur = await page.evaluate(() => window.R9_DURATION);
+const total = Math.ceil(dur * 30);
+let frames = spec === 'all' ? Array.from({ length: total }, (_, i) => i) : spec.split(',').map(Number);
+if (shard) { const [i, n] = shard.split('/').map(Number); frames = frames.filter(f => f % n === i); }
+for (const fr of frames) {
+  const d = await page.evaluate(f => { renderFrame(f); return getJpeg(); }, fr);
+  fs.writeFileSync(path.join(out, `f${String(fr).padStart(5, '0')}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+}
+console.log('done', frames.length, 'frames of', total);
+await browser.close();
