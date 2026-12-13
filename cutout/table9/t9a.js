@@ -168,12 +168,19 @@ function drawWindow(t) {
   box(RX0 - 0.06, 0.86, -3.45, RX0 + 0.05, 0.92, 3.45, [40, 30, 30], {}); box(RX0 - 0.06, 2.88, -3.45, RX0 + 0.05, 2.94, 3.45, [40, 30, 30], {});
   drawGlow([RX0 + 0.2, 1.8, 0], 5.5, [255, 60, 96], 0.2 * ST.flick);
 }
-function chair(x, z, face) { // face: +1 / -1 along z (direction the sitter looks)
+function chairSeat(x, z) {
   const c = [96, 54, 40];
-  box(x - 0.24, 0.43, z - 0.24, x + 0.24, 0.5, z + 0.24, c, {});
-  const bz = z - face * 0.23; for (const sx of [-0.22, 0.22]) box(x + sx - 0.025, 0.5, bz - 0.025, x + sx + 0.025, 0.92, bz + 0.025, c, {}); box(x - 0.24, 0.8, bz - 0.025, x + 0.24, 0.9, bz + 0.025, c, {});
-  for (const dx of [-0.21, 0.21]) for (const dz of [-0.21, 0.21]) box(x + dx - 0.02, 0, z + dz - 0.02, x + dx + 0.02, 0.43, z + dz + 0.02, [60, 36, 30], { noink: true });
+  box(x - 0.25, 0.43, z - 0.25, x + 0.25, 0.5, z + 0.25, c, {});
+  box(x - 0.2, 0.5, z - 0.2, x + 0.2, 0.53, z + 0.2, [104, 40, 44], {});   // red cushion so the seat reads
+  for (const dx of [-0.22, 0.22]) for (const dz of [-0.22, 0.22]) box(x + dx - 0.02, 0, z + dz - 0.02, x + dx + 0.02, 0.43, z + dz + 0.02, [60, 36, 30], { noink: true });
 }
+function chairBack(x, z, face, hgt) { // hgt: full (0.98) when it sits behind the sitter, low when it is between camera and sitter
+  const c = [96, 54, 40], bz = z - face * 0.24;
+  for (const sx of [-0.22, 0.22]) box(x + sx - 0.025, 0.5, bz - 0.025, x + sx + 0.025, hgt, bz + 0.025, c, {});
+  box(x - 0.24, hgt - 0.1, bz - 0.025, x + 0.24, hgt, bz + 0.025, c, {});
+  if (hgt > 0.9) box(x - 0.22, hgt - 0.32, bz - 0.018, x + 0.22, hgt - 0.24, bz + 0.018, c, {});
+}
+function chair(x, z, face) { chairSeat(x, z); chairBack(x, z, face, 0.98); }
 function table(x, z, w, d, cloth) {
   box(x - 0.06, 0, z - 0.06, x + 0.06, 0.68, z + 0.06, [50, 40, 40], { noink: true });
   box(x - 0.3, 0, z - 0.3, x + 0.3, 0.03, z + 0.3, [50, 40, 40], { noink: true });
@@ -230,8 +237,34 @@ function drawKitchen(t, cooking) {
   box(0.3, 0.95, bz + 0.25, 4.7, 1.0, bz + 0.95, [190, 196, 202], {});    // top
   box(0.8, 0, bz + 3.7, 4.2, 0.95, bz + 4.3, STEEL, {});               // stove
   box(0.8, 2.1, bz + 3.4, 4.2, 2.5, bz + 4.3, [120, 126, 132], {});    // hood
+  box(0.75, 2.5, bz + 3.6, 4.25, CEIL, bz + 4.2, [110, 116, 122], {});  // flue
   for (let i = 0; i < 4; i++) { const x = 1.2 + i * 0.85; box(x - 0.01, 1.9, bz + 4.2, x + 0.01, 2.1, bz + 4.3, [60, 60, 66], { noink: true }); box(x - 0.15, 1.45, bz + 4.1, x + 0.15, 1.9, bz + 4.3, [170, 120, 70], {}); }
   box(1.6, 0.95, bz + 3.8, 2.4, 1.15, bz + 4.2, [60, 62, 70], {});      // big pot
+  box(2.9, 0.95, bz + 3.8, 3.6, 1.02, bz + 4.2, [40, 40, 46], {});      // pan
+  // fridge, shelf with jars, ticket rail, plate stack, steel prep table
+  box(-2.8, 0, bz + 3.0, -1.7, 2.1, bz + 4.2, [170, 176, 182], {}); box(-2.2, 1.2, bz + 2.97, -2.15, 1.5, bz + 3.0, [60, 60, 66], { noink: true });
+  box(-0.4, 1.4, bz + 4.2, 0.8, 1.45, bz + 4.4, [110, 80, 54], {});
+  for (let i = 0; i < 7; i++) box(-0.35 + i * 0.17, 1.45, bz + 4.2, -0.35 + i * 0.17 + 0.11, 1.68 + (i % 3) * 0.04, bz + 4.34, [[200, 80, 60], [220, 180, 70], [100, 150, 80]][i % 3], { noink: true });
+  box(0.9, 1.95, bz + 0.45, 3.9, 2.0, bz + 0.5, [60, 60, 66], { noink: true });
+  for (let i = 0; i < 5; i++) box(1.0 + i * 0.55, 1.78, bz + 0.45, 1.14 + i * 0.55, 1.95, bz + 0.5, [240, 236, 220], {});
+  for (let i = 0; i < 6; i++) box(3.7, 1.0 + i * 0.035, bz + 0.5, 4.2, 1.035 + i * 0.035, bz + 0.9, [236, 232, 224], {});
+  box(-0.6, 0, bz + 1.6, 0.6, 0.9, bz + 2.4, STEEL, {});
   drawGlow([2.0, 0.98, bz + 3.7], 1.2, [255, 140, 50], cooking ? 0.7 : 0.3);
   drawGlow([2.5, 2.2, bz + 2.2], 4, [255, 236, 196], 0.18);
+}
+function drawDecor() {
+  const fr = (x, y, z, w, h, col, axis) => { if (axis === 'x') { box(RX1 - 0.07, y, z - w / 2, RX1 - 0.02, y + h, z + w / 2, [40, 26, 22], {}); box(RX1 - 0.095, y + 0.05, z - w / 2 + 0.05, RX1 - 0.07, y + h - 0.05, z + w / 2 - 0.05, col, { noink: true }); } };
+  fr(0, 1.6, -4.5, 0.8, 0.6, [196, 150, 90], 'x'); fr(0, 1.7, -2.6, 0.5, 0.7, [90, 130, 120], 'x'); fr(0, 1.6, -0.6, 0.9, 0.6, [200, 110, 90], 'x'); fr(0, 1.6, 1.6, 0.6, 0.6, [210, 190, 120], 'x'); fr(0, 1.7, 3.8, 0.8, 0.5, [120, 100, 150], 'x');
+  box(RX1 - 0.4, 1.9, -2.0, RX1 - 0.02, 2.0, 4.8, WOOD, {});                                  // wall shelf
+  for (let i = 0; i < 9; i++) box(RX1 - 0.3, 2.0, -1.8 + i * 0.7, RX1 - 0.16, 2.28 + (i % 2) * 0.1, -1.68 + i * 0.7, [[70, 120, 90], [150, 90, 50], [190, 170, 120]][i % 3], {});
+  box(RX1 - 0.45, 0, 4.8, RX1 - 0.05, 0.5, 5.7, [92, 64, 44], {}); box(RX1 - 0.35, 0.5, 5.0, RX1 - 0.15, 1.0, 5.5, [60, 130, 70], {}); // plant
+  box(RX0 + 0.1, 1.2, RZ1 - 0.1, RX0 + 1.9, 2.5, RZ1 - 0.05, [30, 36, 34], {});             // menu board on the back wall
+  for (let i = 0; i < 5; i++) box(RX0 + 0.3, 2.2 - i * 0.22, RZ1 - 0.13, RX0 + 1.1 + (i % 3) * 0.2, 2.25 - i * 0.22, RZ1 - 0.1, [230, 226, 210], { noink: true });
+  box(1.6, 0, RZ0 + 0.2, 4.0, 1.0, RZ0 + 0.9, [92, 52, 40], {}); box(1.6, 1.0, RZ0 + 0.2, 4.0, 1.05, RZ0 + 0.9, [196, 190, 176], {}); // host stand
+  box(-0.4, 1.0, RZ0, 0.6, 2.2, RZ0 + 0.05, [150, 200, 220], { noink: true }); // front glass door
+}
+function tableProps(x, z) { // salt, pepper, napkin box, small candle on a table
+  const c = [236, 232, 224]; box(x - 0.34, 0.72, z - 0.30, x - 0.30, 0.8, z - 0.26, c, {}); box(x - 0.28, 0.72, z - 0.30, x - 0.24, 0.8, z - 0.26, [60, 60, 66], {});
+  box(x + 0.3, 0.72, z - 0.32, x + 0.37, 0.77, z - 0.27, [190, 150, 90], {});
+  box(x - 0.02, 0.72, z - 0.02, x + 0.02, 0.74, z + 0.02, [255, 214, 140], { em: [255, 214, 140], emk: 0.9, noink: true }); drawGlow([x, 0.78, z], 0.5, [255, 190, 110], 0.5 * ST.flick);
 }

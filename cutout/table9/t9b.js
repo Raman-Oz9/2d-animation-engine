@@ -130,8 +130,8 @@ function drawPuppet(P) {
   ctx.save(); ctx.translate(hc[0] + (-sn * 0.0), hc[1]); ctx.rotate(tilt);
   const hood = isF ? (P.hood === undefined ? 1 : P.hood) : 0;
   const skin = tone(pal.skin), hairc = tone(pal.hair);
-  const faceVis = clamp((csh + 0.05) / 0.25, 0, 1);
-  const fx = -snh * 0.14, fwid = 0.2 * clamp(0.3 + csh * 0.75, 0.2, 1);
+  const faceVis = clamp((csh + 0.14) / 0.08, 0, 1); const dirn = -Math.sign(snh) || 1, eyeSh = dirn * 0.04 * clamp(1 - Math.abs(csh) * 2.5, 0, 1);
+  const fx = -snh * 0.14, fwid = 0.2 * clamp(0.3 + csh * 0.75, 0.55, 1);
   // lily hair back + hood roll
   if (isF) {
     ctx.fillStyle = rgb(hairc); ctx.strokeStyle = INK; ctx.lineWidth = lw;
@@ -152,8 +152,8 @@ function drawPuppet(P) {
     const esz = 1 + 0.3 * wideE, look = ex.look || [0, 0];
     const eyeA = 1 - hood * 0.8; const csc = clamp(csh, 0.25, 1);
     for (const sd of [-1, 1]) {
-      if (Math.abs(csh) < 0.4 && sd === 1) continue;
-      const exx = fx + (-csh * sd * 0.075), ew = 0.044 * (1 + 0.15 * wideE) * csc * (isF ? 1.1 : 1), eh = 0.05 * (1 + 0.22 * wideE) * Math.max(0.05, op) * (isF ? 1.15 : 1), ey = 0.0;
+      if (Math.abs(csh) < 0.3 && sd === (dirn > 0 ? -1 : 1)) continue;
+      const exx = fx + eyeSh + (-csh * sd * 0.075), ew = 0.044 * (1 + 0.15 * wideE) * csc * (isF ? 1.1 : 1), eh = 0.05 * (1 + 0.22 * wideE) * Math.max(0.05, op) * (isF ? 1.15 : 1), ey = 0.0;
       ctx.globalAlpha = faceVis * (0.5 + 0.5 * eyeA);
       ctx.fillStyle = '#f4f0e6'; ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.beginPath(); ctx.ellipse(exx, ey, ew, Math.max(0.006, eh), 0, 0, 7); ctx.fill(); ctx.stroke();
       if (op > 0.25) { ctx.fillStyle = '#1a1018'; ctx.beginPath(); ctx.arc(exx + look[0] * csc, ey + look[1], 0.03, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,230,180,0.9)'; ctx.beginPath(); ctx.arc(exx + look[0] * csc + 0.009, ey + look[1] + 0.011, 0.008 * esz, 0, 7); ctx.fill(); }
@@ -165,10 +165,11 @@ function drawPuppet(P) {
       ctx.globalAlpha = faceVis;
     }
     ctx.strokeStyle = 'rgba(80,40,30,0.8)'; ctx.lineWidth = lw * 0.9; ctx.beginPath(); ctx.moveTo(fx - snh * 0.03, -0.01); ctx.quadraticCurveTo(fx - snh * 0.06 - 0.02, -0.07, fx - snh * 0.03 + 0.012, -0.075); ctx.stroke();
+    if (Math.abs(csh) < 0.55) { const nb = clamp(1 - Math.abs(csh) * 1.8, 0, 1), nx0 = fx + dirn * fwid * 0.95; ctx.fillStyle = rgb(skin); ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.9; ctx.beginPath(); ctx.moveTo(nx0, 0.02); ctx.quadraticCurveTo(nx0 + dirn * 0.09 * nb, -0.045, nx0, -0.075); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     const mw = 0.055 * csc * (1 + 0.5 * Math.max(0, smile)), my = isM ? -0.155 : -0.13;
     if (isM) { const cc = csc; ctx.fillStyle = rgb([205, 205, 208]); ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.beginPath(); ctx.moveTo(fx - 0.09 * cc, -0.105); ctx.quadraticCurveTo(fx - 0.04 * cc, -0.14, fx, -0.115); ctx.quadraticCurveTo(fx + 0.04 * cc, -0.14, fx + 0.09 * cc, -0.105); ctx.quadraticCurveTo(fx + 0.05 * cc, -0.085, fx, -0.095); ctx.quadraticCurveTo(fx - 0.05 * cc, -0.085, fx - 0.09 * cc, -0.105); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(20,16,20,0.9)'; ctx.lineWidth = lw * 1.2; for (const sd of [-1, 1]) { if (Math.abs(csh) < 0.4 && sd === 1) continue; ctx.beginPath(); ctx.ellipse(fx + (-csh * sd * 0.075), 0.0, 0.062 * cc, 0.058, 0, 0, 7); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(fx - 0.013 * cc, 0.0); ctx.lineTo(fx + 0.013 * cc, 0.0); ctx.stroke(); }
-    ctx.strokeStyle = INK; ctx.lineWidth = lw * 1.1; ctx.beginPath(); ctx.moveTo(fx - mw, my - 0.008 * smile + 0.014 * sad); ctx.quadraticCurveTo(fx, my + 0.02 * smile - 0.02 * sad - 0.006 + (ex.gasp ? -0.02 : 0), fx + mw, my - 0.008 * smile + 0.014 * sad); ctx.stroke();
+      ctx.strokeStyle = 'rgba(20,16,20,0.9)'; ctx.lineWidth = lw * 1.2; for (const sd of [-1, 1]) { if (Math.abs(csh) < 0.3 && sd === (dirn > 0 ? -1 : 1)) continue; ctx.beginPath(); ctx.ellipse(fx + eyeSh + (-csh * sd * 0.075), 0.0, 0.062 * cc, 0.058, 0, 0, 7); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(fx + eyeSh - 0.013 * cc, 0.0); ctx.lineTo(fx + eyeSh + 0.013 * cc, 0.0); ctx.stroke(); }
+    ctx.strokeStyle = INK; ctx.lineWidth = lw * 1.1; ctx.beginPath(); ctx.moveTo(fx + eyeSh * 1.3 - mw, my - 0.008 * smile + 0.014 * sad); ctx.quadraticCurveTo(fx + eyeSh * 1.3, my + 0.02 * smile - 0.02 * sad - 0.006 + (ex.gasp ? -0.02 : 0), fx + eyeSh * 1.3 + mw, my - 0.008 * smile + 0.014 * sad); ctx.stroke();
     ctx.restore();
     // eyes hint when hood shadows face
     if (hood > 5) { ctx.fillStyle = 'rgba(255,240,200,0.55)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + (-csh * sd * 0.075), 0.0, 0.011, 0, 7); ctx.fill(); } }

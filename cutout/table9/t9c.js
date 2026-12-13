@@ -142,11 +142,19 @@ function renderScene(t) {
   ST.t = t; ST.flick = 0.97 + 0.03 * Math.sin(t * 3) + (hsh(Math.floor(t * 9)) > 0.985 ? -0.3 : 0);
   directCamera(t);
   ctx.fillStyle = '#0a0710'; ctx.fillRect(0, 0, W, H);
-  drawFloor(); drawShell(); drawWindow(t); clock(t); drawKitchen(t, t < 21);
+  drawFloor(); drawShell(); drawDecor(); drawWindow(t); clock(t); drawKitchen(t, t < 21);
   const items = []; const add = (c, r, f) => items.push({ d: distTo(c) - r, f });
   add([-2.4, 0.4, 0], 0.7, () => table(-2.4, 0, 1.0, 1.1, true)); add([2.2, 0.4, 2.0], 0.7, () => table(2.2, 2.0, 0.9, 0.9, false)); add([2.2, 0.4, -3.0], 0.7, () => table(2.2, -3.0, 0.9, 0.9, false));
-  add([-2.4, 0.4, 1.18], 0.3, () => chair(-2.4, 0.95, -1)); add([-2.4, 0.4, -1.18], 0.3, () => chair(-2.4, -0.95, 1));
+  const M = manState(t), R = rosaState(t);
+  // sitters' chairs: seat always under the sitter, back behind the sitter when we see them from the front, low rail when we see them from behind
+  for (const [cz, face, S] of [[0.95, -1, M], [-0.95, 1, R]]) {
+    const sd = distTo([-2.4, 0.9, cz]), front = (CAM.C[2] - cz) * face > 0;
+    items.push({ d: sd + 0.02, f: () => chairSeat(-2.4, cz) });
+    items.push({ d: sd + (front ? 0.45 : -0.45), f: () => chairBack(-2.4, cz, face, front ? 0.98 : 0.78) });
+  }
   for (const [cx, cz] of [[2.2, 1.0], [2.2, 3.0], [2.2, -4.0], [2.2, -2.0]]) add([cx, 0.4, cz], 0.3, () => chair(cx, cz, cz > 2.0 || (cz > -3 && cz < 0) ? -1 : 1));
+  add([2.2, 0.8, 2.0], 0.9, () => tableProps(2.2, 2.0)); add([2.2, 0.8, -3.0], 0.9, () => tableProps(2.2, -3.0));
+  add([-2.4, 0.8, 0], 0.9, () => tableProps(-2.4, 0.0));
   add([-2.4, 2.0, 0], 0.4, () => pendant(-2.4, 0, 2.05)); add([2.2, 2.1, 2.0], 0.4, () => pendant(2.2, 2.0, 2.15)); add([2.2, 2.1, -3.0], 0.4, () => pendant(2.2, -3.0, 2.15));
   // table nine props
   const bowlOnTable = t > tw('soup') + 0.1 && !(t > tw('comes') - 0.05 && t < tw('fifth') - 0.4);
@@ -154,7 +162,6 @@ function renderScene(t) {
   if (t > tw('slides') + 0.4) add([TN[0], 0.72, PHOTO_Z(t)], 0.9, () => photoOnTable(PHOTO_Z(t), 0.12)); else if (t > 25.0 && t <= tw('slides') + 0.4) add([TN[0], 0.72, 0.55], 0.9, () => photoOnTable(0.55, 0.12));
   if (!(t > 45.4 && t < 48.9) && t < tw('his') + 0.0 + 4) add([-2.22, 0.72, 0.35], 0.9, () => spoonOnTable(-2.22, 0.35));
   if (t > tw('comes') && t < 16.4) add([2.4, 1.0, 6.7], 0.4, () => bowl(2.4, 6.7, 1, t, 1.0, 1));
-  const M = manState(t), R = rosaState(t);
   const man = Object.assign({ kind: 'mr', k: 1.0, hands: M.hR ? 'free' : 'table', t, light: lightAt(M.pos), hy: 0, tilt: 0 }, M);
   const mc = { tear: sstep(tw('closes') + 0.2, tw('closes') + 0.9, t) * 0.9, closed: sstep(tw('closes') - 0.2, tw('closes') + 0.05, t) * (1 - sstep(tw('that') - 0.3, tw('that') - 0.05, t)), smile: 0.25 * sstep(46.2, 46.9, t) + 0.5 * sstep(tw('that'), tw('that') + 0.6, t), sad: 0.2, wide: 0, look: [0, 0] };
   man.expr = mc; man.tilt = -0.04 * sstep(46.8, 47.5, t);
