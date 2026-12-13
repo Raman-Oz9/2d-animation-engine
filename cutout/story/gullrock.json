@@ -1,0 +1,83 @@
+{
+ "id": "gullrock",
+ "title": "The Minute of Darkness at Gull Rock",
+ "youtube": {
+  "title": "Why Did This Lighthouse Go Dark for One Minute Every Night?",
+  "description": "A fictional story. Every night at 9:14, the keeper put out the lamp. The Board called it negligence. The reason will stay with you.\n\nLorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "emotional story",
+   "fiction",
+   "life lesson",
+   "lighthouse",
+   "heartwarming"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    57
+   ],
+   [
+    41,
+    48,
+    52,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    62
+   ],
+   [
+    38,
+    45,
+    50,
+    57
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "For thirty years, the lighthouse at Gull Rock went dark for exactly one minute, every night, at fourteen minutes past nine. The Board of Trade called it negligence."
+  },
+  {
+   "id": "setup",
+   "text": "In nineteen sixty-four, Inspector Wren arrived to take the keeper's licence. Old Elias offered him tea, and said nothing. At nine thirteen, he climbed the stairs. At nine fourteen, he turned the great lamp off. Wren counted sixty seconds of the most dangerous dark on the coast."
+  },
+  {
+   "id": "esc",
+   "text": "Furious, he followed Elias onto the gallery. How dare you? he shouted. Elias said nothing. He only pointed across the bay, where a single candle was burning in a cottage window."
+  },
+  {
+   "id": "reveal",
+   "text": "Her name was Nell. Her husband sailed out one night in nineteen thirty four, and never came home. Every evening she lights a candle, so he can find his way. But the great lamp was so bright, no sailor could ever see it. So Elias gave her one minute a night. Thirty years of it."
+  },
+  {
+   "id": "end",
+   "text": "Wren tore up his report that night. The Board still has no record of why Gull Rock keeps one minute of darkness. Sometimes the bravest thing a great light can do, is go out, and let a small one shine."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
