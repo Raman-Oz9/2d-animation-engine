@@ -12,8 +12,8 @@ const SH = [], CUTS = [];
   S(w('he', 0.0), [-2.4, 0.9, 0.35, 160, 1.7, 1.4, 1500], [-2.4, 0.9, 0.35, 160, 1.5, 1.35, 1500], { cut: true });
   S(w('he#1', -0.05), [-2.4, 1.05, 0.7, 100, 2.4, 1.3, 1500], [-2.4, 1.05, 0.7, 100, 1.9, 1.25, 1550], { cut: true });
   S(w('chef', -0.05), [2.4, 1.4, 7.2, 192, 5.6, 1.5, 1450], [2.4, 1.4, 7.2, 192, 3.8, 1.5, 1450], { cut: true });
-  S(10.7, [2.5, 1.2, 6.7, 195, 2.6, 1.5, 1500], [2.5, 1.2, 6.7, 195, 2.1, 1.5, 1500], { cut: true });
-  S(w('tastes', -0.25), [1.4, 1.45, 7.5, 185, 2.0, 1.55, 1650], [1.4, 1.45, 7.5, 185, 1.25, 1.5, 1750], { cut: true });
+  S(10.7, [1.9, 1.2, 6.7, 195, 2.3, 1.45, 1500], [1.7, 1.2, 6.7, 195, 1.9, 1.45, 1500], { cut: true });
+  S(w('tastes', -0.25), [1.4, 1.45, 7.5, 185, 2.2, 1.55, 1650], [1.4, 1.45, 7.5, 185, 1.7, 1.5, 1750], { cut: true });
   S(w('fifth', -0.1), [-2.4, 1.1, 0.5, 150, 4.4, 1.9, 1400], [-2.4, 1.1, 0.5, 150, 3.9, 1.8, 1400], { cut: true });
   S(w('she#2', -0.05), [-1.1, 1.2, 5.0, 190, 3.8, 1.5, 1400], [-1.1, 1.2, 5.0, 190, 3.2, 1.5, 1400], { cut: true });
   S(22.2, [-2.4, 1.05, 0, 58, 4.2, 1.5, 1400], [-2.4, 1.05, 0, 58, 3.6, 1.45, 1450], { cut: true });
@@ -142,10 +142,12 @@ function renderScene(t) {
   ST.t = t; ST.flick = 0.97 + 0.03 * Math.sin(t * 3) + (hsh(Math.floor(t * 9)) > 0.985 ? -0.3 : 0);
   directCamera(t);
   ctx.fillStyle = '#0a0710'; ctx.fillRect(0, 0, W, H);
-  drawFloor(); drawShell(); drawDecor(); drawWindow(t); clock(t); drawKitchen(t, t < 21);
+  const M = manState(t), R = rosaState(t);
+  ST.doorOpen = R.vis > 0 && Math.abs(R.pos[0] + 1.1) < 0.8 && Math.abs(R.pos[2] - 6) < 1.3;
+  drawFloor(); drawShell(); drawDecor(); drawWindow(t); clock(t);
+  ctx.save(); clipToOpenings(); drawKitchen(t, t < 21); ctx.restore();
   const items = []; const add = (c, r, f) => items.push({ d: distTo(c) - r, f });
   add([-2.4, 0.4, 0], 0.7, () => table(-2.4, 0, 1.0, 1.1, true)); add([2.2, 0.4, 2.0], 0.7, () => table(2.2, 2.0, 0.9, 0.9, false)); add([2.2, 0.4, -3.0], 0.7, () => table(2.2, -3.0, 0.9, 0.9, false));
-  const M = manState(t), R = rosaState(t);
   // sitters' chairs: seat always under the sitter, back behind the sitter when we see them from the front, low rail when we see them from behind
   for (const [cz, face, S] of [[0.95, -1, M], [-0.95, 1, R]]) {
     const sd = distTo([-2.4, 0.9, cz]), front = (CAM.C[2] - cz) * face > 0;
@@ -155,13 +157,13 @@ function renderScene(t) {
   for (const [cx, cz] of [[2.2, 1.0], [2.2, 3.0], [2.2, -4.0], [2.2, -2.0]]) add([cx, 0.4, cz], 0.3, () => chair(cx, cz, cz > 2.0 || (cz > -3 && cz < 0) ? -1 : 1));
   add([2.2, 0.8, 2.0], 0.9, () => tableProps(2.2, 2.0)); add([2.2, 0.8, -3.0], 0.9, () => tableProps(2.2, -3.0));
   add([-2.4, 0.8, 0], 0.9, () => tableProps(-2.4, 0.0));
-  add([-2.4, 2.0, 0], 0.4, () => pendant(-2.4, 0, 2.05)); add([2.2, 2.1, 2.0], 0.4, () => pendant(2.2, 2.0, 2.15)); add([2.2, 2.1, -3.0], 0.4, () => pendant(2.2, -3.0, 2.15));
+  add([-2.4, 2.0, 0], 0.4, () => pendant(-2.4, 0, 2.05));
   // table nine props
   const bowlOnTable = t > tw('soup') + 0.1 && !(t > tw('comes') - 0.05 && t < tw('fifth') - 0.4);
   if (bowlOnTable) { const drop = sstep(tw('soup') + 0.1, tw('soup') + 0.4, t); const cold = t < 58.4 && t > 52.8; add([-2.4, 0.74, 0.35], 0.9, () => bowl(-2.4, 0.35, cold ? 0 : 1, t, lerp(1.0, 0.72, drop), drop)); }
   if (t > tw('slides') + 0.4) add([TN[0], 0.72, PHOTO_Z(t)], 0.9, () => photoOnTable(PHOTO_Z(t), 0.12)); else if (t > 25.0 && t <= tw('slides') + 0.4) add([TN[0], 0.72, 0.55], 0.9, () => photoOnTable(0.55, 0.12));
   if (!(t > 45.4 && t < 48.9) && t < tw('his') + 0.0 + 4) add([-2.22, 0.72, 0.35], 0.9, () => spoonOnTable(-2.22, 0.35));
-  if (t > tw('comes') && t < 16.4) add([2.4, 1.0, 6.7], 0.4, () => bowl(2.4, 6.7, 1, t, 1.0, 1));
+  if (t > tw('comes') && t < 16.4) add([2.4, 1.0, 6.7], 0.4, () => { ctx.save(); clipToOpenings(); bowl(2.4, 6.7, 1, t, 1.0, 1); ctx.restore(); });
   const man = Object.assign({ kind: 'mr', k: 1.0, hands: M.hR ? 'free' : 'table', t, light: lightAt(M.pos), hy: 0, tilt: 0 }, M);
   const mc = { tear: sstep(tw('closes') + 0.2, tw('closes') + 0.9, t) * 0.9, closed: sstep(tw('closes') - 0.2, tw('closes') + 0.05, t) * (1 - sstep(tw('that') - 0.3, tw('that') - 0.05, t)), smile: 0.25 * sstep(46.2, 46.9, t) + 0.5 * sstep(tw('that'), tw('that') + 0.6, t), sad: 0.2, wide: 0, look: [0, 0] };
   man.expr = mc; man.tilt = -0.04 * sstep(46.8, 47.5, t);
@@ -173,8 +175,8 @@ function renderScene(t) {
     tear: 0.9 * sstep(tw('rosa#1') + 0.1, tw('rosa#1') + 0.6, t) * (1 - sstep(52.0, 52.4, t)), smile: 0.6 * sstep(tw('that#1'), tw('that#1') + 0.5, t) + 0.5 * sstep(tw('rosa#2') + 0.8, tw('rosa#2') + 1.4, t), look: [0, 0] };
   const sitting = R.sit > 0.5;
   if (M.vis > 0) add(M.pos, 0.15, () => drawPuppet(man));
-  if (R.vis > 0) add(R.pos, 0.15, () => drawPuppet(ro));
-  if (R.carry) { const bp = [R.pos[0] + Math.sin(R.phi) * 0.4, 0.97, R.pos[2] + Math.cos(R.phi) * 0.4]; add(bp, 0.0, () => bowl(bp[0], bp[2], 1, t, bp[1], 1)); }
+  if (R.vis > 0) add(R.pos, 0.15, () => { if (R.pos[2] > 6.1) { ctx.save(); clipToOpenings(); drawPuppet(ro); ctx.restore(); } else drawPuppet(ro); });
+  if (R.carry) { const bp = [R.pos[0] + Math.sin(R.phi) * 0.4, 0.93, R.pos[2] + Math.cos(R.phi) * 0.4]; add(bp, 0.0, () => bowl(bp[0], bp[2], 1, t, bp[1], 1)); }
   items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
   // soft haze in the lamp light
   ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 70; i++) { const x = CAM.tx + (hsh(i) - 0.5) * 8, y = (hsh(i + 9) * 3 + t * 0.05 * (0.4 + hsh(i + 3))) % 3, z = CAM.tz + (hsh(i + 5) - 0.5) * 8, sp = proj([x, y, z]); if (!sp) continue; ctx.fillStyle = `rgba(255,214,160,${0.07 + 0.05 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sp[0], sp[1], clamp(0.025 * CAM.F / sp[2], 0.7, 3.5), 0, 7); ctx.fill(); } ctx.globalCompositeOperation = 'source-over';

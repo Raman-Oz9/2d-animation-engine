@@ -142,7 +142,7 @@ function drawShell() {
   wall(-3, 0, bz + 0.3, -2.9, CEIL, bz + 4.4, [90, 98, 104]); wall(RX1 + 0.3, 0, bz + 0.3, 7, CEIL, bz + 4.4, [90, 98, 104]);
   fillPoly([[-3, 0, bz], [7, 0, bz], [7, 0, bz + 4.4], [-3, 0, bz + 4.4]], rgb(shade([92, 96, 102], [0, 1, 0], [2, 0, bz + 2])), null);
   // swing doors
-  for (const [a, b] of [[-1.6, -1.1], [-1.1, -0.6]]) wall(a + 0.01, 0, bz - 0.06, b - 0.01, 2.3, bz - 0.02, WOOD);
+  if (!ST.doorOpen) for (const [a, b] of [[-1.6, -1.1], [-1.1, -0.6]]) wall(a + 0.01, 0, bz - 0.06, b - 0.01, 2.3, bz - 0.02, WOOD);
 }
 function drawWindow(t) {
   const x = RX0 - 0.01, q = [[x, 2.9, 3.4], [x, 2.9, -3.4], [x, 0.9, -3.4], [x, 0.9, 3.4]];
@@ -208,10 +208,11 @@ function clock(t) {
 // bowl of soup, spoon, photograph on table nine
 const TN = [-2.4, 0.72, 0];
 function bowl(cx, cz, steam, t, y = 0.72, alpha = 1) {
-  const c = [cx, y, cz], sp = proj(c); if (!sp) return;
+  const c = [cx, y + 0.065, cz], sp = proj(c), sb = proj([cx, y, cz]); if (!sp || !sb) return;
   const R = CAM.F * 0.13 / sp[2]; if (R < 2) return;
-  const dist = distTo(c), sinE = clamp((CAM.C[1] - y) / dist, 0.1, 1), ry = R * sinE, hgt = CAM.F * 0.065 / sp[2];
+  const dist = distTo(c), sinE = clamp((CAM.C[1] - y) / dist, 0.1, 1), ry = R * sinE, hgt = Math.max(2, sb[1] - sp[1]);
   const lit = lightAt(c); const wh = [235 * lit, 230 * lit, 220 * lit];
+  ctx.save(); ctx.globalAlpha = alpha * 0.55; ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.beginPath(); ctx.ellipse(sb[0] + R * 0.06, sb[1] + ry * 0.12, R * 0.72, ry * 0.5, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(sp[0], sp[1]);
   ctx.fillStyle = rgb(mixc(wh, [30, 20, 30], 0.25)); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, R * 0.04);
   ctx.beginPath(); ctx.ellipse(0, 0, R, ry, 0, 0, Math.PI); ctx.lineTo(R * 0.55, hgt * (1 - 0.1)); ctx.ellipse(0, hgt, R * 0.55, ry * 0.55, 0, 0, Math.PI, false); ctx.closePath();
@@ -245,8 +246,6 @@ function drawKitchen(t, cooking) {
   box(-2.8, 0, bz + 3.0, -1.7, 2.1, bz + 4.2, [170, 176, 182], {}); box(-2.2, 1.2, bz + 2.97, -2.15, 1.5, bz + 3.0, [60, 60, 66], { noink: true });
   box(-0.4, 1.4, bz + 4.2, 0.8, 1.45, bz + 4.4, [110, 80, 54], {});
   for (let i = 0; i < 7; i++) box(-0.35 + i * 0.17, 1.45, bz + 4.2, -0.35 + i * 0.17 + 0.11, 1.68 + (i % 3) * 0.04, bz + 4.34, [[200, 80, 60], [220, 180, 70], [100, 150, 80]][i % 3], { noink: true });
-  box(0.9, 1.95, bz + 0.45, 3.9, 2.0, bz + 0.5, [60, 60, 66], { noink: true });
-  for (let i = 0; i < 5; i++) box(1.0 + i * 0.55, 1.78, bz + 0.45, 1.14 + i * 0.55, 1.95, bz + 0.5, [240, 236, 220], {});
   for (let i = 0; i < 6; i++) box(3.7, 1.0 + i * 0.035, bz + 0.5, 4.2, 1.035 + i * 0.035, bz + 0.9, [236, 232, 224], {});
   box(-0.6, 0, bz + 1.6, 0.6, 0.9, bz + 2.4, STEEL, {});
   drawGlow([2.0, 0.98, bz + 3.7], 1.2, [255, 140, 50], cooking ? 0.7 : 0.3);
@@ -260,11 +259,16 @@ function drawDecor() {
   box(RX1 - 0.45, 0, 4.8, RX1 - 0.05, 0.5, 5.7, [92, 64, 44], {}); box(RX1 - 0.35, 0.5, 5.0, RX1 - 0.15, 1.0, 5.5, [60, 130, 70], {}); // plant
   box(RX0 + 0.1, 1.2, RZ1 - 0.1, RX0 + 1.9, 2.5, RZ1 - 0.05, [30, 36, 34], {});             // menu board on the back wall
   for (let i = 0; i < 5; i++) box(RX0 + 0.3, 2.2 - i * 0.22, RZ1 - 0.13, RX0 + 1.1 + (i % 3) * 0.2, 2.25 - i * 0.22, RZ1 - 0.1, [230, 226, 210], { noink: true });
-  box(1.6, 0, RZ0 + 0.2, 4.0, 1.0, RZ0 + 0.9, [92, 52, 40], {}); box(1.6, 1.0, RZ0 + 0.2, 4.0, 1.05, RZ0 + 0.9, [196, 190, 176], {}); // host stand
-  box(-0.4, 1.0, RZ0, 0.6, 2.2, RZ0 + 0.05, [150, 200, 220], { noink: true }); // front glass door
 }
 function tableProps(x, z) { // salt, pepper, napkin box, small candle on a table
   const c = [236, 232, 224]; box(x - 0.34, 0.72, z - 0.30, x - 0.30, 0.8, z - 0.26, c, {}); box(x - 0.28, 0.72, z - 0.30, x - 0.24, 0.8, z - 0.26, [60, 60, 66], {});
-  box(x + 0.3, 0.72, z - 0.32, x + 0.37, 0.77, z - 0.27, [190, 150, 90], {});
   box(x - 0.02, 0.72, z - 0.02, x + 0.02, 0.74, z + 0.02, [255, 214, 140], { em: [255, 214, 140], emk: 0.9, noink: true }); drawGlow([x, 0.78, z], 0.5, [255, 190, 110], 0.5 * ST.flick);
+}
+
+function clipToOpenings() { // everything in the kitchen may only be seen through the pass window and the door
+  const bz = RZ1; ctx.beginPath();
+  for (const q of [[[0.5, 0.95, bz], [4.5, 0.95, bz], [4.5, 2.4, bz], [0.5, 2.4, bz]], [[-1.6, 0, bz], [-0.6, 0, bz], [-0.6, 2.3, bz], [-1.6, 2.3, bz]]]) {
+    const s = polyScreen(q); if (s.length < 3) continue; ctx.moveTo(s[0][0], s[0][1]); for (let i = 1; i < s.length; i++) ctx.lineTo(s[i][0], s[i][1]); ctx.closePath();
+  }
+  ctx.clip();
 }
