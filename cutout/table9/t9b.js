@@ -46,10 +46,10 @@ function rosaState(t) {
   if (t < 52.4) { Object.assign(S, { pos: ROSA_SEAT, phi: 0, m: 0, ph: 0, sit: 1 }); const hm = sstep(32.0, 32.5, t) * (1 - sstep(33.6, 34.2, t)); if (hm > 0.01) S.hR = [lerp(0.17, 0.08, hm), lerp(0.76, 0.98, hm), lerp(0.42, 0.3, hm)]; return S; }
   if (t < 53.0) { Object.assign(S, { pos: ROSA_SEAT, phi: 0, m: 0, ph: 0, sit: 1, vis: 1 - sstep(52.4, 53.0, t) }); return S; }
   if (t < 57.0) return Object.assign(S, { vis: 0, pos: [-1.3, 0, 3.4], phi: Math.PI, m: 0, ph: 0, sit: 0 });
-  const w = walkSeg([-1.3, 0, 3.4], [-1.75, 0, 0.35], t, 57.0, 58.1);
-  if (t < 58.1) { w.hR = [0.15, 1.02, 0.45]; w.hL = [-0.15, 1.02, 0.45]; w.carry = true; return Object.assign(S, w); }
-  Object.assign(S, { pos: [-1.75, 0, 0.35], phi: angL(Math.atan2(-0.45, -3.05), -Math.PI / 2, sstep(58.1, 58.4, t)), m: 0, ph: 0, sit: 0 });
-  if (t < 58.7) { S.hR = [0.15, lerp(1.02, 0.82, sstep(58.3, 58.7, t)), 0.45]; S.hL = [-0.15, lerp(1.02, 0.82, sstep(58.3, 58.7, t)), 0.45]; S.carry = t < 58.45; }
+  const w = walkSeg([-1.3, 0, 3.4], [-1.45, 0, 0.35], t, 57.0, 58.1);
+  if (t < 58.1) { w.hR = [0.17, 1.0, 0.5]; w.hL = [-0.17, 1.0, 0.5]; w.carry = true; return Object.assign(S, w); }
+  Object.assign(S, { pos: [-1.45, 0, 0.35], phi: angL(Math.atan2(-0.45, -3.05), -Math.PI / 2, sstep(58.1, 58.4, t)), m: 0, ph: 0, sit: 0 });
+  if (t < 58.7) { S.hR = [0.17, lerp(1.0, 0.8, sstep(58.3, 58.7, t)), lerp(0.5, 0.62, sstep(58.3, 58.7, t))]; S.hL = [-0.17, lerp(1.0, 0.8, sstep(58.3, 58.7, t)), lerp(0.5, 0.62, sstep(58.3, 58.7, t))]; S.carry = t < 58.45; }
   return S;
 }
 function ik(a, b, l1, l2, bend) {

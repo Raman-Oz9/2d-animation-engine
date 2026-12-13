@@ -132,15 +132,18 @@ function drawShell() {
   // right + front walls
   wall(RX1, 0, RZ0, RX1 + 0.3, CEIL, RZ1, WALL); wall(RX1 - 0.04, 0, RZ0, RX1, 1.0, RZ1, WAIN);
   wall(RX0, 0, RZ0 - 0.3, RX1, CEIL, RZ0, WALL); wall(RX0, 0, RZ0, RX1, 1.0, RZ0 + 0.04, WAIN);
-  // back wall z=6 with a pass-through window (x 0.5..4.5) and a swing door (x -1.6..-0.6)
   const bz = RZ1;
-  wall(RX0, 0, bz, -1.6, CEIL, bz + 0.3, WALL); wall(-1.6, 2.3, bz, -0.6, CEIL, bz + 0.3, WALL); wall(-0.6, 0, bz, 0.5, CEIL, bz + 0.3, WALL);
-  wall(0.5, 0, bz, 4.5, 0.95, bz + 0.3, STEEL); wall(0.5, 2.4, bz, 4.5, CEIL, bz + 0.3, WALL); wall(4.5, 0, bz, RX1, CEIL, bz + 0.3, WALL);
-  wall(RX0, 0, bz - 0.04, -1.6, 1.0, bz, WAIN); wall(-0.6, 0, bz - 0.04, 0.5, 1.0, bz, WAIN); wall(4.5, 0, bz - 0.04, RX1, 1.0, bz, WAIN);
   // kitchen behind
   wall(-3, 0, bz + 0.3, 7, CEIL, bz + 4.4, [120, 128, 134]);         // back tiles
   wall(-3, 0, bz + 0.3, -2.9, CEIL, bz + 4.4, [90, 98, 104]); wall(RX1 + 0.3, 0, bz + 0.3, 7, CEIL, bz + 4.4, [90, 98, 104]);
   fillPoly([[-3, 0, bz], [7, 0, bz], [7, 0, bz + 4.4], [-3, 0, bz + 4.4]], rgb(shade([92, 96, 102], [0, 1, 0], [2, 0, bz + 2])), null);
+  // back wall z=6 with a pass-through window (x 0.5..4.5) and a swing door (x -1.6..-0.6)
+  wall(RX0, 0, bz, -1.6, CEIL, bz + 0.3, WALL); wall(-1.6, 2.3, bz, -0.6, CEIL, bz + 0.3, WALL); wall(-0.6, 0, bz, 0.5, CEIL, bz + 0.3, WALL);
+  wall(0.5, 0, bz, 4.5, 0.95, bz + 0.3, STEEL); wall(0.5, 2.4, bz, 4.5, CEIL, bz + 0.3, WALL); wall(4.5, 0, bz, RX1, CEIL, bz + 0.3, WALL);
+  wall(RX0, 0, bz - 0.04, -1.6, 1.0, bz, WAIN); wall(-0.6, 0, bz - 0.04, 0.5, 1.0, bz, WAIN); wall(4.5, 0, bz - 0.04, RX1, 1.0, bz, WAIN);
+  // serving ledge on the dining side of the pass + steel panelling so the wall is not a flat slab
+  wall(0.4, 0.95, bz - 0.4, 4.6, 1.0, bz, [196, 200, 206]); wall(0.4, 0.94, bz - 0.4, 4.6, 0.95, bz - 0.38, [120, 126, 132]);
+  for (let i = 0; i < 5; i++) { const x0 = 0.6 + i * 0.8; box(x0, 0.12, bz - 0.05, x0 + 0.7, 0.85, bz - 0.03, [116, 124, 132], {}); box(x0 + 0.3, 0.55, bz - 0.09, x0 + 0.4, 0.6, bz - 0.05, [200, 204, 210], { noink: true }); }
   // swing doors
   if (!ST.doorOpen) for (const [a, b] of [[-1.6, -1.1], [-1.1, -0.6]]) wall(a + 0.01, 0, bz - 0.06, b - 0.01, 2.3, bz - 0.02, WOOD);
 }
