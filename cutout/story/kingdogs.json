@@ -1,0 +1,83 @@
+{
+ "id": "kingdogs",
+ "title": "The King Who Threw His Loyal Advisor to the Dogs",
+ "youtube": {
+  "title": "Why Didn't the Starving Hounds Touch Him? (The King and His Advisor)",
+  "description": "A fictional story. A king throws his loyal advisor to forty starving hounds for ten days. On the tenth day, he comes to count the bones.\n\nLorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "fable",
+   "king",
+   "loyalty",
+   "life lesson",
+   "fiction"
+  ]
+ },
+ "voice": "am_adam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    57
+   ],
+   [
+    41,
+    48,
+    52,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    62
+   ],
+   [
+    38,
+    45,
+    50,
+    57
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "For ten days, a king left his most loyal advisor in the kennel with forty starving hounds. On the tenth day, he walked down to count the bones."
+  },
+  {
+   "id": "setup",
+   "text": "The advisor's name was Maren. For twenty years he served King Aldric, and he only ever told him the truth. Then one winter, Maren begged him not to march on the northern border. The king laughed. So he had Maren chained in the royal kennel, and said, let the hounds teach him silence."
+  },
+  {
+   "id": "esc",
+   "text": "Nobody in the castle slept. The hounds had not been fed in a week. On the third night, the howling stopped. The guards were too afraid to look. On the seventh night, the army came home from the border, beaten and half its size. The king said nothing."
+  },
+  {
+   "id": "reveal",
+   "text": "On the tenth morning, the king opened the gate. Maren sat in the straw, thin and tired, with forty hounds asleep around him. Not one scratch. How, whispered the king. Maren said, for twenty years, every night, I fed them from my own plate. You only fed their hunger. A hound remembers who was kind."
+  },
+  {
+   "id": "end",
+   "text": "The king unlocked the chains himself. And from that day, he listened. A loyal man is not the one who flatters you in the throne room. It is the one even the hounds will not hurt in the dark."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
