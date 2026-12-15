@@ -1,0 +1,82 @@
+{
+ "id": "lamp",
+ "title": "The Last Lamp-Lighter of Brannoch Street",
+ "youtube": {
+  "title": "Who Was Paying the Lamp-Lighter? (The Last Gas Lamp of Brannoch Street)",
+  "description": "In 1952 the city replaced every gas lamp. Every lamp but one. And nobody knew who was paying the man to light it.\n\nA fictional story. Lorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "fable",
+   "twist ending",
+   "lamp lighter",
+   "fiction"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    40,
+    47,
+    52,
+    59
+   ],
+   [
+    36,
+    43,
+    48,
+    55
+   ],
+   [
+    38,
+    45,
+    50,
+    57
+   ],
+   [
+    40,
+    47,
+    52,
+    59
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "In 1952, the city replaced every gas lamp with electric light. Every lamp but one. On Brannoch Street, a single gas lamp still burned, lit by hand every dusk. And nobody knew who was paying the man to light it."
+  },
+  {
+   "id": "setup",
+   "text": "The lamp-lighter was Tomas Reed. Every evening he climbed the same ladder, lit the same flame, and sat beneath it until midnight. The council tried to take the lamp away. Each time, his wages arrived by post, with no name. The neighbours called him stubborn, and the lamp a waste."
+  },
+  {
+   "id": "esc",
+   "text": "One foggy night, a young reporter named Clara asked him why. Tomas only said, watch the lamp. The fog thickened. Carts stopped. People lost their own front doors. Clara stood lost in the white, and saw one warm light. She walked toward it. Behind her, forty strangers did the same."
+  },
+  {
+   "id": "reveal",
+   "text": "Tomas died that spring. Clara wiped the brass plate on the lamp-post. Four words, rubbed almost smooth: For Annie. Walk home safe. Annie was his little sister. In 1931, she walked home from the factory in the dark, and never arrived. Their father bought the lamp. Tomas kept it burning, and posted his own wages to himself, so no council could say it cost too much."
+  },
+  {
+   "id": "end",
+   "text": "The next winter, the city lit forty more gas lamps. Each had a plate. Walk home safe. A light is never wasted, if one person finds their way home by it."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}

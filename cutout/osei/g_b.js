@@ -171,7 +171,10 @@ function drawPuppet(P) {
       const E = hp(sd * 0.075, ey); if (E.d < 0.015) continue; const wf = clamp(E.d / 0.17, 0.3, 1);
       const ew = 0.044 * (1 + 0.15 * wideE) * wf * (isF ? 1.1 : 1), eh = 0.05 * (1 + 0.22 * wideE) * Math.max(0.05, op) * (isF ? 1.15 : 1);
       ctx.fillStyle = '#f4f0e6'; ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.beginPath(); ctx.ellipse(E.x, E.y, ew, Math.max(0.006, eh), 0, 0, 7); ctx.fill(); ctx.stroke();
-      if (op > 0.25) { ctx.fillStyle = '#1a1018'; ctx.beginPath(); ctx.ellipse(E.x + look[0] * wf, E.y + look[1], 0.03 * wf + 0.006, 0.03, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,230,180,0.9)'; ctx.beginPath(); ctx.arc(E.x + look[0] * wf + 0.009 * wf, E.y + look[1] + 0.011, 0.008, 0, 7); ctx.fill(); }
+      if (op > 0.25) { ctx.save(); ctx.beginPath(); ctx.ellipse(E.x, E.y, ew, Math.max(0.006, eh), 0, 0, 7); ctx.clip(); const ix = E.x + look[0] * wf, iy = E.y + look[1], ir = 0.036 * wf + 0.008;
+        ctx.fillStyle = rgb(P.iris || [88, 54, 30]); ctx.beginPath(); ctx.ellipse(ix, iy, ir, 0.037, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0c0708'; ctx.beginPath(); ctx.ellipse(ix, iy, ir * 0.55, 0.021, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,238,200,0.95)'; ctx.beginPath(); ctx.arc(ix + 0.011 * wf, iy + 0.013, 0.0085, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(40,20,20,0.22)'; ctx.beginPath(); ctx.ellipse(E.x, E.y - eh * 0.9, ew * 1.1, eh * 0.5, 0, 0, 7); ctx.fill(); ctx.restore();
+        ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineWidth = lw * 2.4; ctx.beginPath(); ctx.ellipse(E.x, E.y, ew * 1.02, Math.max(0.006, eh), 0, 0.08, Math.PI - 0.08); ctx.stroke(); ctx.lineWidth = lw * 1.1; ctx.beginPath(); ctx.ellipse(E.x, E.y, ew, Math.max(0.006, eh), 0, Math.PI + 0.15, Math.PI * 2 - 0.15); ctx.stroke(); }
       if (isF) { ctx.strokeStyle = INK; ctx.lineWidth = lw * 1.4; ctx.beginPath(); ctx.moveTo(E.x - ew, E.y + 0.005); ctx.quadraticCurveTo(E.x, E.y + eh * 1.15 + 0.02, E.x + ew, E.y + 0.005); ctx.stroke(); }
       // brow
       const b0 = hp(sd * 0.115, 0.088 + 0.04 * wideE), b1 = hp(sd * 0.035, 0.088 + 0.04 * wideE); ctx.strokeStyle = rgb(mixc(pal.hair, [30, 24, 20], 0.35)); ctx.lineWidth = lw * (isM ? 2.8 : 1.7);
