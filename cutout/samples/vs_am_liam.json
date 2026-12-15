@@ -1,0 +1,54 @@
+{
+ "id": "vs_am_liam",
+ "title": "Voice sample am_liam",
+ "voice": "am_liam",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "beats": [
+  {
+   "id": "s",
+   "text": "For ten days, a king left his most loyal advisor in the kennel with forty starving hounds. On the tenth day, he walked down to count the bones. A loyal man is not the one who flatters you in the throne room. It is the one even the hounds will not hurt in the dark."
+  }
+ ],
+ "shots": [],
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    57
+   ],
+   [
+    41,
+    48,
+    52,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    62
+   ],
+   [
+    38,
+    45,
+    50,
+    57
+   ]
+  ]
+ },
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
