@@ -1,0 +1,82 @@
+{
+ "id": "osei",
+ "title": "The Poorest Man in the Village Never Missed a Funeral",
+ "youtube": {
+  "title": "Why Did the Poorest Man Never Miss a Funeral? (The Gravedigger's Secret)",
+  "description": "In a village of two hundred, the poorest man never missed a funeral, for forty years. Nobody knew why, until the day they buried him.\n\nA fictional story. Lorelit. Stories worth a second thought.\n\n#storytime #lifelesson",
+  "tags": [
+   "short story",
+   "storytime",
+   "fable",
+   "life lesson",
+   "gravedigger",
+   "fiction"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    57
+   ],
+   [
+    41,
+    48,
+    52,
+    57
+   ],
+   [
+    43,
+    50,
+    55,
+    62
+   ],
+   [
+    38,
+    45,
+    50,
+    57
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "In a village of two hundred people, the poorest man never missed a funeral. Not one, in forty years. And nobody understood why, until the day they buried him."
+  },
+  {
+   "id": "setup",
+   "text": "Old Osei owned one goat and a crooked hut. Whenever someone died, he walked to the graveyard before dawn, and dug the grave himself. The rich families tried to pay him. He waved their coins away. The children called him the Crow, and the village called him a fool."
+  },
+  {
+   "id": "esc",
+   "text": "One winter, the richest man in the village, Baron Halvard, died. His son pressed a purse of gold into Osei's hands. Osei gave it back. Everyone takes the money, the son shouted. Why won't you? Osei only said, come to my hut when I am gone. The son laughed."
+  },
+  {
+   "id": "reveal",
+   "text": "Osei died that spring, in his sleep. The village pushed open his door, and went silent. Every wall was covered in carved names. Hundreds of them. One for every person he had ever buried. And under each name, three small words. I was there. Forty years earlier, in the plague, Osei had buried his wife and his daughter alone, with no one beside him. And he had decided that no one in his village would ever go into the ground alone."
+  },
+  {
+   "id": "end",
+   "text": "The Baron's son stood at the last name on the wall. It was blank. And he understood who would need someone, now. All two hundred came. The Baron's son took the spade first. You can tell what a life was worth, by who shows up, when there is nothing left to gain."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
