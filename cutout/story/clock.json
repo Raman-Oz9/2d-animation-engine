@@ -1,0 +1,83 @@
+{
+ "id": "clock",
+ "title": "The Clockmaker's Last Customer",
+ "youtube": {
+  "title": "Why Did This Watch Stop Every Day at 3:17? (The Clockmaker's Last Customer)",
+  "description": "For forty years, one pocket watch stopped at exactly 3:17 every afternoon. Seventeen clockmakers couldn't fix it. The eighteenth knew why.\n\nA fictional story. Lorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "short story",
+   "storytime",
+   "twist ending",
+   "clockmaker",
+   "pocket watch",
+   "fiction",
+   "emotional story"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "For forty years, one pocket watch stopped at exactly three seventeen every afternoon. Seventeen clockmakers tried to fix it. None could. And on the day the last clockmaker in town closed his shop, its owner walked in one more time."
+  },
+  {
+   "id": "setup",
+   "text": "The clockmaker was Edmund Hale, seventy-eight years old, with one hour left before he locked the door for good. The woman was Ruth Calder. She said, my father gave me this watch the week he died. It has never kept proper time. Edmund opened the case, and went very quiet. Inside, in tiny letters, were four words. Made by Edmund Hale."
+  },
+  {
+   "id": "esc",
+   "text": "He remembered. Forty years ago, a tired man named Tom Calder had sat at this very bench. He did not want a watch that worked. He wanted one that stopped. Edmund called it madness. Tom said, my daughter never rests. She works from dawn until dark. She will forget she was ever a little girl. Give her one minute a day that she cannot work through."
+  },
+  {
+   "id": "reveal",
+   "text": "So Edmund built it. A tiny hidden brake, set to catch the gears at exactly three seventeen, the minute she was born. On the wall, the shop clock reached three seventeen. The watch in Ruth's hand stopped. For forty years, at this very minute, she had put down whatever she was doing, at desks, in kitchens, in hospital corridors, and stood perfectly still, thinking of him. She had never known it was a gift. She thought it was broken."
+  },
+  {
+   "id": "end",
+   "text": "Edmund closed the case, and gave it back. He did not charge her. Then he turned the sign on his door to closed. Some gifts do not keep time. They give it back."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
