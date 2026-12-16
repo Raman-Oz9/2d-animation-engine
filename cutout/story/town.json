@@ -1,0 +1,87 @@
+{
+ "id": "town",
+ "title": "In This Town, Every Lie Cracks Your Phone",
+ "youtube": {
+  "title": "In This Town, Every Lie Cracks Your Phone… Except Hers (Until Election Night)",
+  "description": "In this town, every time you lie, your phone screen cracks. Everyone's phone was a spiderweb. Except Dani's. Then, on election night, her little brother asked one question.\n\nA fictional story. Lorelit. Stories worth a second thought.\n\n#inthistown #storytime",
+  "tags": [
+   "in this town",
+   "storytime",
+   "short story",
+   "twist ending",
+   "emotional story",
+   "fiction",
+   "modern story"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "In this town, every time you lie, your phone screen cracks. Everyone's phone was a spiderweb. People showed you their screen before they shook your hand."
+  },
+  {
+   "id": "setup",
+   "text": "The mayor promised free roads. Crack. He swore he never took a dollar. His phone shattered right on stage. An influencer said she woke up like this. Crack. A delivery rider said he was outside. Crack."
+  },
+  {
+   "id": "dani",
+   "text": "Then there was me. Dani. Seventeen years old, and my screen was perfect. Not one line. They called me Clean Screen. And on election night, they asked me to run for mayor."
+  },
+  {
+   "id": "kofi",
+   "text": "I stood on the stage in front of the whole town. Spotless. Then my little brother Kofi pulled my sleeve. He was seven. He whispered, Dani, is Dad coming home? Dad had left two years ago. He had never called."
+  },
+  {
+   "id": "lie",
+   "text": "I looked at his face. And I said, yes. Soon. Crack. A line ran across my screen, from corner to corner. The whole town saw it."
+  },
+  {
+   "id": "end",
+   "text": "Nobody spoke. Then a woman in the front row lifted her phone. Cracked. She said, mine broke the night I told my son everything would be fine. One by one, the town raised their screens. Most of those cracks were never greed. They were people protecting someone. In this town, a cracked screen used to mean a liar. Now it meant someone who loved somebody enough to break."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
