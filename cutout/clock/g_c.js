@@ -76,10 +76,32 @@ function shotIndex(t) { let i = 0; while (i + 1 < SH.length && t >= SH[i + 1].a 
 function shotState(i, t) { const s = SH[i], u = clamp((t - s.a) / Math.max(0.01, s.b - s.a), 0, 1), k = 0.5 * u + 0.5 * u * u * (3 - 2 * u); return s.f.map((v, j) => j === 3 ? v + angd(v, s.e[3]) * k : lerp(v, s.e[j], k)); }
 const TRK = { ruth: t => ruthPresent(t), edmund: edmundPresent, edY: edmundMemory };
 let FORCE = null;
+function charsFor(sc, t) {
+  let L = [];
+  if (sc === 'shop' || sc === 'street') L = [ruthPresent(t), edmundPresent(t)];
+  else if (sc === 'past') L = [edmundMemory(t), tomMemory(t)];
+  else if (sc === 'office' || sc === 'kitchen' || sc === 'hospital2') L = [ruthMontage(t)];
+  else if (sc === 'kitchenDawn' || sc === 'kitchenDark') L = [ruthKitchenDawn(t)];
+  else if (sc === 'hospital') L = [tomHospital(t)];
+  return L.filter(S => S && S.vis > 0.5);
+}
+// keep the subject on the vertical centre line: slide the camera target sideways (never in depth) onto the character(s) in frame
+function centreOn(s, st, t) {
+  const sc = s.sc || 'shop'; if (!['shop', 'past', 'office', 'kitchen', 'kitchenDawn', 'kitchenDark', 'hospital', 'hospital2'].includes(sc) || st[4] > 6.5 || st[4] < 1.6) return; // wide establishing shots stay as authored
+  const hd = S => [S.pos[0] + Math.sin(S.phi || 0) * (S.sit ? 0.12 : 0.04), S.pos[2] + Math.cos(S.phi || 0) * (S.sit ? 0.12 : 0.04)];
+  const near = charsFor(sc, t).map(S => ({ h: hd(S) })).filter(o => Math.hypot(o.h[0] - st[0], o.h[1] - st[2]) < 1.0); if (!near.length) return;
+  let cx, cz;
+  if (near.length > 1 && st[4] >= 4.5) { cx = (near[0].h[0] + near[1].h[0]) / 2; cz = (near[0].h[1] + near[1].h[1]) / 2; }
+  else { near.sort((p, q) => Math.hypot(p.h[0] - st[0], p.h[1] - st[2]) - Math.hypot(q.h[0] - st[0], q.h[1] - st[2])); cx = near[0].h[0]; cz = near[0].h[1]; }
+  st[6] = Math.min(st[6], 1100 * st[4]); st[5] = Math.max(st[5], 1.45); // never tighter than head-and-torso: nobody is cropped
+  const yaw = st[3] * Math.PI / 180, rx = Math.cos(yaw), rz = -Math.sin(yaw), d = (cx - st[0]) * rx + (cz - st[2]) * rz;
+  st[0] += rx * d; st[2] += rz * d;
+}
 function directCamera(t) {
   if (window.DBG) { setCamFrom(...window.DBG.cam, 0, t); return 0; }
   const i = FORCE === null ? shotIndex(t) : FORCE, s = SH[i]; const st = shotState(i, t);
   if (s.tr) { const S0 = TRK[s.tr](t - 0.18); if (S0.vis > 0) { st[0] = lerp(st[0], S0.pos[0], s.k); st[2] = lerp(st[2], S0.pos[2], s.k); } }
+  centreOn(s, st, t);
   setCamFrom(st[0], st[1], st[2], st[3], st[4], st[5], st[6], 0.0012, t);
   return i;
 }
@@ -100,7 +122,9 @@ function drawCounters(t) {
   top('FOR FORTY YEARS', T.stopped + 0.6, T.stopped + 2.2, 120, 300);
 }
 // ---------------------------------------------------------------- scenes
-function puppetFor(kind, S, t, extra) { const P = Object.assign({ k: 1, t, light: lightAt(S.pos), hy: 0, tilt: 0 }, S, extra || {}); P.kind = S.kind || kind; P.expr = Object.assign({}, S.expr || {}); return P; }
+function puppetFor(kind, S, t, extra) { const P = Object.assign({ k: 1, t, light: lightAt(S.pos), hy: 0, tilt: 0 }, S, extra || {}); P.kind = S.kind || kind; P.expr = Object.assign({}, S.expr || {});
+  for (const hk of ['hR', 'hL']) if (P[hk]) { const h = P[hk].slice(); if (h[2] < 0.45 && h[1] < 1.0 && h[1] > 0.5 && !P.prop) { h[0] = (hk === 'hR' ? 1 : -1) * 0.34; h[1] = 0.62; h[2] = 0.08; } const inTorso = h[1] > 0.5 && h[1] < 1.32; if (inTorso && h[2] < 0.42) h[2] = 0.42 + (0.42 - h[2]) * 0; if (inTorso && Math.abs(h[0]) < 0.27) h[0] = Math.sign(h[0] || (hk === "hR" ? 1 : -1)) * 0.27; P[hk] = h; }
+  return P; }
 function layered(items) { items.sort((a, b) => b.d - a.d); items.forEach(i => i.f()); }
 function addChar(items, S, t, shadow = true) {
   if (!S || S.vis <= 0.01) return;

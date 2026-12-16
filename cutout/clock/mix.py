@@ -101,8 +101,8 @@ chime(tw('give#1') + 0.2, .6)
 # --- mix: narrator clearly on top
 v = np.zeros(n, np.float32); v[:min(n, len(voice))] = voice[:n]
 env_v = lp(np.abs(v), 5, 1); env_v /= (env_v.max() + 1e-6)
-duck = 1 - 0.45 * np.clip(env_v * 2.2, 0, 1)
+duck = 1 - 0.55 * np.clip(env_v * 2.2, 0, 1)
 peak = np.abs(v).max() + 1e-6
-mix = out * duck * 1.25 + v / peak * 0.9
+mix = out * duck * 0.85 + v / peak * 0.9
 mix = np.tanh(mix * 1.1) * 0.95
 wavfile.write(sys.argv[4], sr, (mix * 32767).astype(np.int16))

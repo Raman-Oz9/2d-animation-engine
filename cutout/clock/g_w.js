@@ -2,7 +2,14 @@
 'use strict';
 const PI0 = Math.PI, BZ = -3.2, RXL = -4.2, RXR = 4.2, CEIL = 3.5;
 // ---------- decals: drawn top-left origin, 0..100 square, mapped onto a wall ----------
+let PAR = 1;
+// aspect-correct, auto-fitting decal text: centred at (cx,cy) in decal units, at most maxW wide and maxH (vertical units) tall
+function TX(s, cx, cy, maxW, maxH, font, fill) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1, PAR); ctx.font = font.replace('#', '100'); const m = ctx.measureText(s).width / 100; const px = Math.min(maxW / m, maxH / PAR / 1.15);
+  ctx.font = font.replace('#', px.toFixed(2)); if (fill) ctx.fillStyle = fill; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 0); ctx.restore();
+}
 function plaque(P, w, h, fn) {
+  PAR = w / h;
   const o = proj(P(0, 0)), u = proj(P(1, 0)), v = proj(P(0, 1)); if (!o || !u || !v) return;
   ctx.save(); ctx.transform(u[0] - o[0], u[1] - o[1], v[0] - o[0], v[1] - o[1], o[0], o[1]); ctx.scale(1 / 100, 1 / 100); ctx.translate(0, 100); ctx.scale(1, -1);
   const lw = 100 * 2.2 / Math.max(8, Math.hypot(u[0] - o[0], u[1] - o[1])); fn(lw * 0.7); ctx.restore();
@@ -125,6 +132,13 @@ function counterBlock(t, o) {
   cyl(x + 0.02, 1.05, zc + 0.5, 0.06, 0.04, [190, 150, 60], 12, {}); cyl(x + 0.02, 1.09, zc + 0.5, 0.02, 0.025, [210, 170, 70], 8, {});
   obox(x - 0.1, 1.05, zc + 0.78, 0.22, 0.03, 0.3, 0.2, [96, 36, 30], { lw: 1 });
 }
+function chairAt(x, z, phi, col) { // seat top y .45; facing (sin phi, cos phi); back rest behind the sitter
+  const rot = phi, sn = Math.sin(phi), cs = Math.cos(phi), c2 = col || [98, 62, 40], d2 = c2.map(v => v * 0.72);
+  obox(x, 0.39, z, 0.56, 0.06, 0.56, rot, c2, { lw: 1.5, tex: 'plank' });
+  for (const [dx, dz] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) { const lx = x + dx * cs + dz * sn, lz = z - dx * sn + dz * cs; obox(lx, 0, lz, 0.05, 0.39, 0.05, rot, d2, { lw: 1.1 }); }
+  const bx = x - sn * 0.27, bz = z - cs * 0.27; obox(bx, 0.45, bz, 0.54, 0.62, 0.05, rot, c2, { lw: 1.4 });
+  for (const k of [-0.18, 0, 0.18]) { const px = bx + cs * k, pz = bz - sn * k; obox(px, 0.5, pz, 0.04, 0.5, 0.06, rot, d2, { lw: 0.8 }); }
+}
 function benchBlock(t, o) { // Edmund's workbench at the back right, lamp, loupe, parts
   const bx = 2.3, bz = -2.65, wood = [92, 62, 38]; obox(bx, 0.86, bz, 2.4, 0.07, 0.8, 0, lit(wood, 1.1), { lw: 1.6, tex: 'plank' });
   for (const dx of [-1.1, 1.1]) obox(bx + dx, 0, bz, 0.08, 0.86, 0.7, 0, wood, { lw: 1.2 }); obox(bx, 0.3, bz - 0.3, 2.3, 0.05, 0.06, 0, wood, { lw: 1 }); obox(bx, 0.22, bz, 2.3, 0.04, 0.7, 0, lit(wood, 0.8), { lw: 1 });
@@ -146,9 +160,9 @@ function windowL(t, o) { // left-wall shop window: x = RXL, z center -1.7
   const fr = [66, 76, 66]; for (const dz of [-w / 2, w / 2]) obox(RXL + 0.05, y0, zc + dz, 0.1, h, 0.1, 0, fr, { lw: 1.4 }); obox(RXL + 0.05, y0 + h, zc, 0.1, 0.1, w + 0.1, 0, fr, { lw: 1.4 }); obox(RXL + 0.07, y0 - 0.06, zc, 0.22, 0.07, w + 0.2, 0, lit(fr, 1.1), { lw: 1.4 });
   obox(RXL + 0.05, y0 + h * 0.62, zc, 0.06, 0.05, w, 0, fr, { lw: 1.1 }); obox(RXL + 0.05, y0, zc, 0.06, h, 0.05, 0, fr, { lw: 1.1 });
   // gold leaf lettering, reversed (we read it from inside)
-  plaque(surfL(RXL, y0 + h * 0.8, zc, w, h * 0.34), w, h * 0.34, lw => { ctx.save(); ctx.translate(50, 50); ctx.scale(-1, 1); ctx.fillStyle = 'rgba(235,196,92,0.92)'; ctx.font = '700 40px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('E. HALE', 0, -10); ctx.font = '600 18px Georgia, serif'; ctx.fillText('CLOCKS & WATCHES', 0, 24); ctx.restore(); });
+  plaque(surfL(RXL, y0 + h * 0.8, zc, w, h * 0.34), w, h * 0.34, lw => { ctx.save(); ctx.translate(50, 50); ctx.scale(-1, 1); ctx.fillStyle = 'rgba(235,196,92,0.92)'; TX('E. HALE', 0, -14, 74, 46, '700 #px Georgia, serif'); TX('CLOCKS & WATCHES', 0, 26, 78, 24, '600 #px Georgia, serif'); ctx.restore(); });
   // closing notice
-  plaque(surfL(RXL, y0 + 0.62, zc + 0.75, 0.46, 0.34), 0.46, 0.34, lw => { ctx.save(); ctx.translate(50, 50); ctx.scale(-1, 1); ctx.translate(-50, -50); ctx.fillStyle = '#f0e8d0'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = lw * 1.4; ctx.strokeRect(2, 2, 96, 96); ctx.fillStyle = '#a02020'; ctx.font = '700 17px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('CLOSING', 50, 38); ctx.fillText('TODAY', 50, 62); ctx.restore(); });
+  plaque(surfL(RXL, y0 + 0.62, zc + 0.75, 0.46, 0.34), 0.46, 0.34, lw => { ctx.save(); ctx.translate(50, 50); ctx.scale(-1, 1); ctx.translate(-50, -50); ctx.fillStyle = '#f0e8d0'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = lw * 1.4; ctx.strokeRect(2, 2, 96, 96); ctx.fillStyle = '#a02020'; TX('CLOSING', 50, 34, 78, 26, '700 #px Georgia, serif'); TX('TODAY', 50, 66, 62, 26, '700 #px Georgia, serif'); ctx.restore(); });
   // light shaft from the window across the floor
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = proj([RXL, y0 + 0.4, zc]); if (a) { const g = ctx.createRadialGradient(a[0], a[1], 0, a[0], a[1], 2.2 * CAM.F / a[2]); g.addColorStop(0, 'rgba(140,165,200,0.22)'); g.addColorStop(1, 'rgba(140,165,200,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } ctx.restore();
 }
@@ -163,7 +177,7 @@ function doorL(t, open, past, sign) { // left wall door at z = 0.85; open = 0..1
   // frame
   for (const dz of [-w / 2 - 0.05, w / 2 + 0.05]) obox(RXL + 0.07, 0, zc + dz, 0.14, h + 0.1, 0.1, 0, [50, 38, 28], { lw: 1.4 }); obox(RXL + 0.07, h, zc, 0.14, 0.12, w + 0.2, 0, [50, 38, 28], { lw: 1.4 });
   if (open < 0.05) { plaque(surfL(RXL, 1.65, zc, 0.6, 0.7), 0.6, 0.7, lw => { ctx.fillStyle = 'rgba(160,180,196,0.5)'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = 'rgba(20,20,20,.8)'; ctx.lineWidth = lw * 2; ctx.strokeRect(0, 0, 100, 100); }); }
-  { const sg = sign || 0, k = Math.cos(sg * PI0), lab = sg < 0.5 ? 'OPEN' : 'CLOSED', col = sg < 0.5 ? '#3a7a4a' : '#a02a20'; if (open < 0.05 && Math.abs(k) > 0.05) plaque((u, v) => [RXL + 0.06, 1.25 + (v - 0.5) * 0.2, zc + 0.15 - (u - 0.5) * 0.3 * k], 0.3 * Math.abs(k), 0.2, lw => { ctx.fillStyle = col; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#f0e8d0'; ctx.lineWidth = lw * 2; ctx.strokeRect(5, 5, 90, 90); ctx.save(); ctx.translate(50, 50); ctx.scale(k < 0 ? -1 : 1, 1); ctx.fillStyle = '#fff6dc'; ctx.font = '700 26px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, 0, 0); ctx.restore(); }); }
+  { const sg = sign || 0, k = Math.cos(sg * PI0), lab = sg < 0.5 ? 'OPEN' : 'CLOSED', col = sg < 0.5 ? '#3a7a4a' : '#a02a20'; if (open < 0.05 && Math.abs(k) > 0.05) plaque((u, v) => [RXL + 0.06, 1.25 + (v - 0.5) * 0.2, zc + 0.15 - (u - 0.5) * 0.3 * k], 0.3 * Math.abs(k), 0.2, lw => { ctx.fillStyle = col; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#f0e8d0'; ctx.lineWidth = lw * 2; ctx.strokeRect(5, 5, 90, 90); ctx.save(); ctx.translate(50, 50); ctx.scale(k < 0 ? -1 : 1, 1); ctx.fillStyle = '#fff6dc'; TX(lab, 0, 0, 74, 50, '700 #px Georgia, serif'); ctx.restore(); }); }
   // bell above the door on a spring
   const bp = [RXL + 0.25, h + 0.12, hz - 0.25]; cyl(bp[0], bp[1] - 0.09, bp[2], 0.06, 0.09, [196, 156, 60], 10, { r1: 0.03 }); const sw = open > 0.05 ? Math.sin(t * 22) * 0.02 * Math.min(1, open * 5) : 0; obox(bp[0] + sw, bp[1] - 0.02, bp[2], 0.012, 0.1, 0.012, 0, [60, 60, 60], { lw: 1 });
 }
@@ -228,6 +242,8 @@ function shop(t, o = {}) {
   push(distTo([-4.1, 1.8, -1.7]), () => windowL(t, o));
   push(distTo([-4.1, 1.1, 0.9]) + 0.05, () => doorL(t, o.door || 0, o.past, o.sign || 0));
   push(distTo([2.3, 0.9, -2.6]), () => benchBlock(t, o));
+  push(distTo([1.0, 0.4, -2.5]), () => chairAt(1.0, -2.5, 0.95));
+  if (o.past) push(distTo([-0.85, 0.4, -1.3]), () => chairAt(-0.85, -1.3, Math.PI / 2 - 0.72, [88, 70, 56]));
   push(distTo([0, 1, -1.3]), () => counterBlock(t, o));
   if (o.watch) push(distTo([0, 1.1, -1.5]) - 0.2, () => watchOnPad(t, o.watch));
   items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
@@ -243,7 +259,7 @@ function shopFront(t, o) {
   faceDraw([[x0, 0, ez + 0.01], [x1, 0, ez + 0.01], [x1, 0.55, ez + 0.01], [x0, 0.55, ez + 0.01]], [0, 0, 1], lit(g, 0.8), { noink: true, tex: 'plankv', seed: 50, dim: [5, 0.55] });
   faceDraw([[x0, 3.15, ez + 0.01], [x1, 3.15, ez + 0.01], [x1, 4.3, ez + 0.01], [x0, 4.3, ez + 0.01]], [0, 0, 1], lit(g, 0.7), { noink: true });
   // sign board
-  plaque(surfB((x0 + x1) / 2, 3.72, ez + 0.01, x1 - x0, 1.0), x1 - x0, 1.0, lw => { ctx.fillStyle = '#1e3a30'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#d4b060'; ctx.lineWidth = lw * 2; ctx.strokeRect(3, 8, 94, 84); ctx.fillStyle = '#e6c46a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 33px Georgia, serif'; ctx.fillText('E. HALE', 50, 36); ctx.font = '600 13px Georgia, serif'; ctx.fillText('CLOCKMAKER  ·  WATCHES  ·  REPAIRS', 50, 63); ctx.font = '500 9px Georgia, serif'; ctx.fillText('— EST. 1961 —', 50, 80); });
+  plaque(surfB((x0 + x1) / 2, 3.72, ez + 0.01, x1 - x0, 1.0), x1 - x0, 1.0, lw => { ctx.fillStyle = '#1e3a30'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#d4b060'; ctx.lineWidth = lw * 2; ctx.strokeRect(3, 8, 94, 84); ctx.fillStyle = '#e6c46a'; TX('E. HALE', 50, 33, 40, 40, '700 #px Georgia, serif'); TX('CLOCKMAKER  ·  WATCHES  ·  REPAIRS', 50, 62, 84, 17, '600 #px Georgia, serif'); TX('— EST. 1961 —', 50, 80, 36, 12, '500 #px Georgia, serif'); });
   // pilasters
   for (const x of [x0, x1]) obox(x, 0, ez + 0.1, 0.22, 4.3, 0.22, 0, lit(g, 0.9), { lw: 1.4 }); obox((x0 + x1) / 2, 4.3, ez + 0.1, x1 - x0 + 0.5, 0.2, 0.3, 0, lit(g, 0.8), { lw: 1.4 });
   // display window
@@ -259,10 +275,10 @@ function shopFront(t, o) {
   const open = o.door || 0, ang = open * 1.3, hx = dx - dw / 2;
   faceDraw([[hx, 0, ez + 0.03], [hx + Math.cos(ang) * dw, 0, ez + 0.03 + Math.sin(ang) * dw], [hx + Math.cos(ang) * dw, dh, ez + 0.03 + Math.sin(ang) * dw], [hx, dh, ez + 0.03]], [Math.sin(ang), 0, Math.cos(ang)], [64, 96, 78], { both: true, lw: 1.8, tex: 'plankv', dim: [dw, dh] });
   if (open < 0.05) { plaque(surfB(dx, 1.75, ez + 0.04, 0.6, 0.8), 0.6, 0.8, lw => { ctx.fillStyle = 'rgba(255,200,130,0.55)'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#1a120c'; ctx.lineWidth = lw * 2.4; ctx.strokeRect(0, 0, 100, 100); });
-    plaque(surfB(dx + 0.12, 1.05, ez + 0.04, 0.3, 0.22), 0.3, 0.22, lw => { ctx.fillStyle = '#f0e8d0'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = lw * 1.4; ctx.strokeRect(2, 2, 96, 96); ctx.fillStyle = '#a02020'; ctx.font = '700 22px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('CLOSED', 50, 40); ctx.fillText('SOON', 50, 72); });
+    plaque(surfB(dx + 0.12, 1.05, ez + 0.04, 0.3, 0.22), 0.3, 0.22, lw => { ctx.fillStyle = '#f0e8d0'; ctx.fillRect(0, 0, 100, 100); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = lw * 1.4; ctx.strokeRect(2, 2, 96, 96); ctx.fillStyle = '#a02020'; TX('CLOSED', 50, 32, 76, 28, '700 #px Georgia, serif'); TX('SOON', 50, 68, 56, 28, '700 #px Georgia, serif'); });
     cyl(dx + 0.34, 1.0, ez + 0.06, 0.025, 0.05, [210, 170, 70], 8, {}); }
   // a closing-down banner in the window
-  plaque(surfB(wx, 2.65, ez + 0.06, 2.0, 0.34), 2.0, 0.34, lw => { ctx.fillStyle = '#d83a2c'; ctx.fillRect(0, 0, 100, 100); ctx.fillStyle = '#fff4d8'; ctx.font = '700 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('LAST DAY  ·  EVERYTHING MUST GO', 50, 54); });
+  plaque(surfB(wx, 2.65, ez + 0.06, 2.0, 0.34), 2.0, 0.34, lw => { ctx.fillStyle = '#d83a2c'; ctx.fillRect(0, 0, 100, 100); ctx.fillStyle = '#fff4d8'; TX('LAST DAY  ·  EVERYTHING MUST GO', 50, 52, 88, 62, '700 #px Georgia, serif'); });
 }
 function neighbourFacade(x0, x1, col, seed, shut) {
   const ez = BZ; obox((x0 + x1) / 2, 0, ez - 3, x1 - x0, 6.4, 6, 0, col, { tex: 'brick', seed, lw: 1.5, dim: [x1 - x0, 6.4] });
@@ -342,7 +358,7 @@ function hospitalRoom(t, o) {
   faceDraw([[-ox, 0, zf], [ox, 0, zf], [ox, 0, 8], [-ox, 0, 8]], [0, 1, 0], [176, 190, 180], { noink: true, tex: 'flag', seed: 3, dim: [4, 22] }); faceDraw([[-0.5, 0.004, zf], [0.5, 0.004, zf], [0.5, 0.004, 8], [-0.5, 0.004, 8]], [0, 1, 0], [150, 170, 160], { noink: true, alpha: 0.4 });
   faceDraw([[-ox, 3.2, zf], [ox, 3.2, zf], [ox, 3.2, 8], [-ox, 3.2, 8]], [0, -1, 0], [214, 220, 212], { noink: true, both: true });
   for (const sg of [-1, 1]) { const x = sg * ox, n = [-sg, 0, 0]; faceDraw([[x, 0, zf], [x, 0, 8], [x, 3.2, 8], [x, 3.2, zf]], n, [196, 212, 200], { noink: true, tex: 'plaster', seed: 5 + sg, dim: [22, 3.2] }); faceDraw([[x, 0, zf], [x, 0, 8], [x, 1.15, 8], [x, 1.15, zf]], n, [70, 124, 112], { noink: true, tex: 'plankv', seed: 9, dim: [22, 1.15] });
-    for (let k = 0; k < 7; k++) { const z = 3 - k * 2.9; plaque(sg < 0 ? surfL(x, 1.1, z, 1.0, 2.2) : surfR(x, 1.1, z, 1.0, 2.2), 1.0, 2.2, lw => { ctx.fillStyle = '#d8d4c8'; ctx.fillRect(0, 0, 100, 100); ctx.fillStyle = '#6a7a80'; ctx.fillRect(14, 9, 72, 38); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(14, 9, 72, 12); ctx.strokeStyle = '#4a4a46'; ctx.lineWidth = lw * 3; ctx.strokeRect(2, 2, 96, 96); ctx.fillStyle = '#f0f0ec'; ctx.fillRect(40, 56, 20, 10); ctx.fillStyle = '#222'; ctx.font = '700 9px Georgia'; ctx.textAlign = 'center'; ctx.fillText(String(11 + k), 50, 64); }); }
+    for (let k = 0; k < 7; k++) { const z = 3 - k * 2.9; plaque(sg < 0 ? surfL(x, 1.1, z, 1.0, 2.2) : surfR(x, 1.1, z, 1.0, 2.2), 1.0, 2.2, lw => { ctx.fillStyle = '#d8d4c8'; ctx.fillRect(0, 0, 100, 100); ctx.fillStyle = '#6a7a80'; ctx.fillRect(14, 9, 72, 38); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(14, 9, 72, 12); ctx.strokeStyle = '#4a4a46'; ctx.lineWidth = lw * 3; ctx.strokeRect(2, 2, 96, 96); ctx.fillStyle = '#f0f0ec'; ctx.fillRect(40, 56, 20, 10); ctx.fillStyle = '#222'; TX(String(11 + k), 50, 61, 14, 8, '700 #px Georgia'); }); }
     for (let k = 0; k < 7; k++) { const z = 1.45 - k * 2.9; faceDraw([[x, 0, z - 0.04], [x, 0, z + 0.04], [x, 3.2, z + 0.04], [x, 3.2, z - 0.04]], n, [150, 170, 160], { noink: true }); } }
   faceDraw([[-ox, 0, zf], [ox, 0, zf], [ox, 3.2, zf], [-ox, 3.2, zf]], [0, 0, 1], [216, 228, 220], { noink: true });
   // ceiling light panels + glow
