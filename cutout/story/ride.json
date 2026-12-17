@@ -1,0 +1,96 @@
+{
+ "id": "ride",
+ "title": "The 2:07 AM Ride Request",
+ "youtube": {
+  "title": "At 2:07 AM, a Ride Request Came From His Own House… The Passenger Was His Mother",
+  "description": "At 2:07 AM, a night-shift driver got a ride request from his own house. Passenger name: Mama. What happened on that drive, and the five-star note she left him, is a story worth a second thought.\n\nA fictional story. Lorelit. Stories worth a second thought.\n\n#storytime #shortstory",
+  "tags": [
+   "storytime",
+   "short story",
+   "emotional story",
+   "twist ending",
+   "ride share driver",
+   "fiction",
+   "modern story",
+   "mother and son"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    45,
+    52,
+    57,
+    60
+   ],
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ],
+   [
+    43,
+    50,
+    55,
+    59
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "At two oh seven in the morning, Tunde got a ride request. Pickup address: his own house. Passenger name: Mama."
+  },
+  {
+   "id": "setup",
+   "text": "Tunde drove nights. Fourteen hours, one old Toyota, and a phone on the dashboard that never stopped buzzing. His mother lived with him now. She was seventy-six. She forgot things. Names. Faces. Sometimes, even his."
+  },
+  {
+   "id": "door",
+   "text": "He almost cancelled. Then he opened the doorbell camera. His front door was wide open. He accepted the ride, and drove faster than he ever had."
+  },
+  {
+   "id": "curb",
+   "text": "She stood on the curb in her house slippers and her good cardigan, holding her handbag with both hands. She climbed into the back seat like a queen. Good evening, she said. Please take me home. My son worries when I'm late."
+  },
+  {
+   "id": "drive",
+   "text": "She did not know him. So he did not tell her. Of course, ma'am, he said. And he took the long way, around the lit-up ring road, with the city sleeping outside the glass."
+  },
+  {
+   "id": "talk",
+   "text": "My son drives people at night, she said. He thinks I don't know. He comes home at sunrise and tells me he slept well. He has not slept well since his father died. Tunde's hands tightened on the wheel."
+  },
+  {
+   "id": "tip",
+   "text": "He's a good boy, she said. If you ever meet him, tip him well. Tunde laughed, and wiped his eyes, and said he would."
+  },
+  {
+   "id": "end",
+   "text": "At three, he walked her back to her own front door, and she thanked him like a stranger. In the morning, the app showed one new review. Five stars. And a note, typed slowly, with one finger. Thank you for bringing me home, Tunde. She had known the whole time."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
