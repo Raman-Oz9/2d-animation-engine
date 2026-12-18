@@ -1,0 +1,99 @@
+{
+ "id": "carcas",
+ "title": "The Pig That Saved a City",
+ "youtube": {
+  "title": "A City Was Starving for 5 Years. Then They Threw Their Last Pig Over the Wall.",
+  "description": "Legend says Carcassonne was starved for five years by Charlemagne. Then Lady Carcas did something nobody expected with their last pig. The legend of how a city got its name.\n\nLorelit. Stories worth a second thought.\n\n#history #storytime",
+  "tags": [
+   "history",
+   "storytime",
+   "legend",
+   "carcassonne",
+   "charlemagne",
+   "medieval",
+   "twist ending"
+  ]
+ },
+ "voice": "am_michael",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.3,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    51
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Legend says a city in France was starved for five years. No wheat. No meat. Nothing left but one pig. And what the people did with that pig made an emperor run away."
+  },
+  {
+   "id": "city",
+   "text": "The city was Carcassonne. The enemy was Charlemagne, the most powerful king in Europe. His army camped outside the walls, waiting for hunger to open the gates."
+  },
+  {
+   "id": "weak",
+   "text": "Inside, the people were weak. Children cried. Soldiers could barely hold their swords. The lord of the city was dead, so his wife, Lady Carcas, climbed the tower to face the enemy."
+  },
+  {
+   "id": "plan",
+   "text": "She looked down at the great camp. Then she looked at their last pig, and the last sack of wheat. Everyone thought she would surrender."
+  },
+  {
+   "id": "feed",
+   "text": "Instead, she gave an order. Feed the pig. Every last grain. They fattened it until it was round and heavy."
+  },
+  {
+   "id": "throw",
+   "text": "Then she told the soldiers to drag that pig to the highest tower. And with one great push, they threw it over the wall."
+  },
+  {
+   "id": "burst",
+   "text": "The pig crashed down right in front of Charlemagne's tent. It burst open, and wheat poured out of its belly."
+  },
+  {
+   "id": "king",
+   "text": "The king stared. If the city could waste wheat on a pig, how much food did they have? After five years, he decided it was hopeless, and ordered his army to leave."
+  },
+  {
+   "id": "bells",
+   "text": "As they marched away, Lady Carcas rang every bell in the city. Someone shouted, Carcas sonne! Carcas rings! And that is how the city got its name. Maybe it never happened, but nobody has forgotten it."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
