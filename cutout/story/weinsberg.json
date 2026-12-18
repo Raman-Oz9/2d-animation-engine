@@ -1,0 +1,100 @@
+{
+ "id": "weinsberg",
+ "title": "The Women of Weinsberg",
+ "youtube": {
+  "title": "The King Told Them: Take What You Treasure Most and Leave. They Carried Out Their Husbands.",
+  "description": "1140 AD. A king starved a castle into surrender, then promised its women they could walk out carrying whatever they treasured most. He expected jewels. What they carried out changed what a king's word means. Based on the legend of the Siege of Weinsberg.\n\nLorelit. Stories worth a second thought.\n\n#history #storytime",
+  "tags": [
+   "history",
+   "storytime",
+   "medieval",
+   "siege of weinsberg",
+   "king conrad",
+   "legend",
+   "war story",
+   "twist ending"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    51
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Eleven forty. King Conrad swore he would hang every man inside Weinsberg castle. But the women, he said, could leave with whatever they treasured most."
+  },
+  {
+   "id": "siege",
+   "text": "The siege had lasted for weeks. Catapults hammered the walls. Food ran out. Inside, Gisela held her baby, and her husband Hans, the castle knight, stood on the wall with an empty stomach and a cracked shield."
+  },
+  {
+   "id": "offer",
+   "text": "Then the herald rode to the gate. The king grants this mercy, he shouted. The women may walk free, carrying whatever they hold dearest. Nothing more."
+  },
+  {
+   "id": "king",
+   "text": "In his red tent, Conrad smiled. Gold. Jewels. Silver cups. Let them take it. The castle would fall anyway."
+  },
+  {
+   "id": "plan",
+   "text": "But Gisela did not run for the jewels. She looked at Hans, and she whispered one thing. Hold on to me."
+  },
+  {
+   "id": "gate",
+   "text": "At dawn, the gate opened. The soldiers waited for chests of treasure. Instead came a line of women, bent under their own husbands, carrying them out on their backs."
+  },
+  {
+   "id": "rage",
+   "text": "A knight roared. Stop them! This is a trick! The king's own men drew their swords, and every eye turned to the king."
+  },
+  {
+   "id": "verdict",
+   "text": "Conrad stood in silence. He could crush them. Break his word. Instead, he began to laugh. A king's word, he said, does not change."
+  },
+  {
+   "id": "end",
+   "text": "The men were spared. The castle was never burned. And to this day, the hill above Weinsberg is called the hill of the faithful wives."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
