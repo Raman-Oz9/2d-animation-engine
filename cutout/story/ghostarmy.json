@@ -1,0 +1,99 @@
+{
+ "id": "ghostarmy",
+ "title": "The Army Made of Rubber",
+ "youtube": {
+  "title": "In 1944, 1,100 Men Fooled 30,000 Soldiers With Rubber Tanks and a Speaker",
+  "description": "1944. A tiny secret unit of artists, actors and radio men had one job: pretend to be an entire army. They inflated rubber tanks, played recorded gunfire, and faked radio chatter, and the enemy believed every bit of it. The true story of the Ghost Army.\n\nLorelit. Stories worth a second thought.\n\n#history #storytime",
+  "tags": [
+   "history",
+   "storytime",
+   "ghost army",
+   "world war 2",
+   "true story",
+   "deception",
+   "twist ending"
+  ]
+ },
+ "voice": "am_fenrir",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.1,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    51
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Nineteen forty-four. The Germans were sure an entire American army was camped in the forest. Thirty thousand soldiers, tanks, trucks, guns. There was just one problem. None of it was real."
+  },
+  {
+   "id": "who",
+   "text": "It was called the Ghost Army. Eleven hundred men. Not a single one a trained killer. They were painters, actors, sound engineers, and radio operators, picked straight out of art school."
+  },
+  {
+   "id": "tanks",
+   "text": "Their tanks were rubber. A truck pulled in at night, and a crew inflated a full sized Sherman in under fifteen minutes. From the air, it looked perfect. Up close, one man could lift it."
+  },
+  {
+   "id": "sound",
+   "text": "Then came the noise. Giant speakers, mounted on trucks, played recordings of engines, marching boots, and gunfire. The sound carried for fifteen miles. The Germans swore they heard a whole division moving."
+  },
+  {
+   "id": "radio",
+   "text": "And the radio men did the rest. They sent fake orders, in the style of each real unit. They even copied each operator's habits, down to the way he tapped the key."
+  },
+  {
+   "id": "risk",
+   "text": "The danger was real. Their jeeps had no armor. If the Germans guessed the truth, one tank shell would end the whole unit."
+  },
+  {
+   "id": "rhine",
+   "text": "Then, in March, came the crossing of the Rhine. The real army needed the Germans looking the wrong way. So the ghosts built their biggest lie yet."
+  },
+  {
+   "id": "lie",
+   "text": "Rubber tanks lined the river. Loudspeakers roared all night. Painted planes sat on the airfields. And while thirty thousand enemy eyes stared at the fake army, the real one crossed ten miles away."
+  },
+  {
+   "id": "end",
+   "text": "The Germans never fired on the real crossing. The ghosts had saved thousands of lives, without firing a shot. The mission stayed secret for fifty years. Their art school sketches finally became war heroes."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
