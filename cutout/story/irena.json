@@ -1,0 +1,99 @@
+{
+ "id": "irena",
+ "title": "The Nurse Who Saved 2,500 Children",
+ "youtube": {
+  "title": "She Smuggled 2,500 Children Out of the Ghetto. Then She Buried Their Names in Jars.",
+  "description": "Warsaw, 1942. A nurse named Irena Sendler walked into the Ghetto with a toolbox, and walked out with a child. She did it again and again, and wrote every real name down. The true story of Irena Sendler.\n\nLorelit. Stories worth a second thought.\n\n#history #storytime",
+  "tags": [
+   "history",
+   "storytime",
+   "irena sendler",
+   "warsaw ghetto",
+   "ww2",
+   "true story",
+   "hero"
+  ]
+ },
+ "voice": "am_michael",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.3,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    51
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "Warsaw, 1942. A nurse walked into the Ghetto every day with a toolbox. And every day, she walked out with a child hidden inside."
+  },
+  {
+   "id": "who",
+   "text": "Her name was Irena Sendler. Behind those walls, thousands of families were starving and dying. She had a pass to enter, because the Nazis feared disease."
+  },
+  {
+   "id": "trick",
+   "text": "So she used it. She hid babies in toolboxes, in sacks, and under the floor of her truck. Older children were smuggled out through hidden tunnels."
+  },
+  {
+   "id": "names",
+   "text": "But Irena made one promise. These children would not forget who they were. On thin slips of paper, she wrote every real name, and sealed them in glass jars."
+  },
+  {
+   "id": "tree",
+   "text": "At night, she buried the jars under an apple tree, in a neighbor's garden, right across from German barracks."
+  },
+  {
+   "id": "caught",
+   "text": "In 1943, the Gestapo came for her. They broke her legs and feet, and beat her for days. Still, she never gave up a single name."
+  },
+  {
+   "id": "death",
+   "text": "She was sentenced to death. On the morning of her execution, a soldier led her out, and quietly told her to run. Her friends had bribed him."
+  },
+  {
+   "id": "after",
+   "text": "The next day, her name appeared on posters of the executed. She hid in secret until the war ended. Then she dug up the jars."
+  },
+  {
+   "id": "end",
+   "text": "Two thousand five hundred names. She gave them back to the survivors. Irena Sendler lived to ninety-eight, and said only this: I could have done more."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
