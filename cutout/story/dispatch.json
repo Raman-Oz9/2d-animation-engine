@@ -1,0 +1,99 @@
+{
+ "id": "dispatch",
+ "title": "The 3 AM Call",
+ "youtube": {
+  "title": "A 911 Dispatcher Answered a Call at 3 AM. The Caller Whispered Her Own Address.",
+  "description": "3:12 AM. A 911 dispatcher picks up a whispering caller and hears an address she knows by heart: her own. A short story about the call every dispatcher fears, and the one thing that saved the night.\n\nLorelit. Stories worth a second thought.\n\n#shortstory #911",
+  "tags": [
+   "short story",
+   "911",
+   "dispatcher",
+   "twist",
+   "emotional story",
+   "storytime",
+   "mystery"
+  ]
+ },
+ "voice": "am_michael",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.3,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    51
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "At three twelve in the morning, a 911 dispatcher answered a call. A tiny voice whispered, please don't be mad. Then it gave an address. It was her own."
+  },
+  {
+   "id": "who",
+   "text": "Mara had worked the night shift for six years. Every shift, she promised herself, tonight is my last night. Her daughter Lily was seven, asleep at home with the babysitter."
+  },
+  {
+   "id": "call",
+   "text": "The line crackled. Mommy? Nina won't wake up. Mara's hands froze on the keyboard. Nina was the babysitter. And home was twenty minutes away."
+  },
+  {
+   "id": "calm",
+   "text": "So Mara did what she had taught thousands of strangers to do. She stayed calm. Lily, put your ear on Nina's chest. Can you hear it? A soft thump. She's breathing."
+  },
+  {
+   "id": "send",
+   "text": "With one keystroke, Mara sent an ambulance to her own front door. And she kept her little girl on the line."
+  },
+  {
+   "id": "sugar",
+   "text": "Nina was diabetic. Lily, open the fridge. The red juice. Tilt her head, and tip a little in. Mara counted every breath out loud, so Lily would never feel alone."
+  },
+  {
+   "id": "arrive",
+   "text": "Eleven minutes later, blue lights filled the kitchen window. Lily opened the door by herself, and said, my mommy told me to ask for help."
+  },
+  {
+   "id": "after",
+   "text": "Nina woke up in the ambulance. At sunrise, Mara drove home, held her daughter, and tore up her resignation letter."
+  },
+  {
+   "id": "end",
+   "text": "Because that night, she finally understood why she answered every call. Somewhere out there, a small voice is waiting for yours."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
