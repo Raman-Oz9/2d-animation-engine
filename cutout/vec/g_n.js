@@ -154,10 +154,66 @@ function setStreet(t, dawn) {
   if (!dawn) for (const [x, y, z, p] of [[-14, 0, -2.2, 0], [10, 0, -2.4, 0]]) { }
   trees(dawn);
 }
-function carBox(x, z, rot, c, o = {}) { B(x, 0.3, z, 4.2, 0.62, 1.8, rot, c, o); B(x + 0.15, 0.9, z, 2.3, 0.6, 1.62, rot, c, o); B(x + 0.15, 0.94, z - 0.0, 2.1, 0.5, 1.64, rot, [150, 190, 230], { noedge: 1, flat: 1 }); for (const wx of [-1.3, 1.3]) for (const wz of [-0.9, 0.9]) B(x + wx, 0.0, z + wz, 0.7, 0.7, 0.2, rot, [26, 28, 34], { noedge: 1 }); }
+function carBox(x, z, rot, c, o = {}) { vehicle(x, z, 'car', c, 0, false); }
 function trees(dawn) { for (const x of [-12, -2.5, 1.6, 12.5]) { B(x, 0, -4.2, 0.25, 1.8, 0.25, 0, [98, 70, 54]); B(x, 1.6, -4.2, 1.6, 1.5, 1.4, 0, dawn ? [94, 150, 98] : [40, 96, 78]); B(x, 2.9, -4.2, 1.1, 0.9, 1.0, 0, dawn ? [104, 164, 106] : [46, 108, 86]); } }
-function ambulance(x, z, rot, t, lights) { const c = [244, 246, 250]; B(x, 0.35, z, 5.4, 1.6, 2.2, rot, c); B(x + 2.0 * Math.cos(rot), 0.35, z - 2.0 * Math.sin(rot), 1.5, 1.2, 2.2, rot, c); B(x, 0.95, z + 1.12, 4.8, 0.3, 0.02, rot, [220, 40, 50], { flat: 1, noedge: 1, bias: -0.3 }); B(x, 0.0, z, 5.4, 0.35, 2.2, rot, [60, 64, 76]);
-  for (const wx of [-1.7, 1.7]) for (const wz of [-1.0, 1.0]) B(x + wx, 0.0, z + wz, 0.8, 0.8, 0.22, rot, [24, 26, 32], { noedge: 1 });
-  B(x + 2.5, 1.0, z, 0.1, 0.5, 1.6, rot, [150, 200, 240], { noedge: 1, flat: 1 }); const on = Math.sin(t * 9) > 0;
-  B(x - 0.2, 1.95, z, 0.9, 0.18, 0.4, rot, [40, 40, 50], { noedge: 1, em: null }); B(x - 0.5, 1.95, z, 0.4, 0.2, 0.42, rot, lights ? (on ? [255, 60, 60] : [90, 20, 20]) : [90, 20, 20], { flat: 1, noedge: 1, em: null }); B(x + 0.1, 1.95, z, 0.4, 0.2, 0.42, rot, lights ? (on ? [40, 20, 90] : [70, 130, 255]) : [30, 40, 90], { flat: 1, noedge: 1, em: null });
-  B(x + 0.6, 1.0, z + 1.115, 1.7, 0.25, 0.02, rot, [20, 70, 160], { flat: 1, noedge: 1, bias: -0.3, screen: (g, w, h) => T(g, 'AMBULANCE', w / 2, h / 2, h * 0.7, '#fff', 'center'), pw: 400, ph: 60 }); }
+function ambulance(x, z, rot, t, lights) { vehicle(x, z, 'amb', [244, 246, 250], t, lights); }
+const shadeC = (c, k) => 'rgb(' + c.map(v => Math.min(255, v * k | 0)).join(',') + ')';
+function wheelArt(g, cx, cy, r) { g.fillStyle = '#101218'; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.fillStyle = '#2a2d38'; g.beginPath(); g.arc(cx, cy, r * 0.84, 0, TAU); g.fill(); g.fillStyle = '#c8ccd6'; g.beginPath(); g.arc(cx, cy, r * 0.58, 0, TAU); g.fill(); g.fillStyle = '#8a90a0'; g.beginPath(); g.arc(cx, cy, r * 0.46, 0, TAU); g.fill(); g.strokeStyle = '#dfe3ec'; g.lineWidth = r * 0.08; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55); g.stroke(); } g.fillStyle = '#555b6a'; g.beginPath(); g.arc(cx, cy, r * 0.12, 0, TAU); g.fill(); }
+function carArt(g, w, h, c, night, t) {
+  const dk = shadeC(c, 0.72), lt = shadeC(c, 1.22); g.lineJoin = 'round';
+  g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(440, 292, 410, 14, 0, 0, TAU); g.fill();
+  const body = () => { g.beginPath(); g.moveTo(14, 232); g.lineTo(14, 168); g.quadraticCurveTo(18, 136, 70, 130); g.lineTo(226, 120); g.bezierCurveTo(262, 66, 330, 34, 430, 32); g.lineTo(556, 34); g.bezierCurveTo(644, 40, 706, 92, 742, 122); g.lineTo(820, 134); g.quadraticCurveTo(868, 146, 872, 186); g.lineTo(872, 232); g.closePath(); };
+  body(); g.fillStyle = shadeC(c, 1); g.fill(); g.save(); body(); g.clip(); g.fillStyle = dk; g.fillRect(0, 205, w, 40); g.fillStyle = lt; g.globalAlpha = 0.55; g.fillRect(0, 126, w, 7); g.globalAlpha = 1; g.restore();
+  // windows
+  g.fillStyle = '#9fc4e8'; g.beginPath(); g.moveTo(250, 116); g.bezierCurveTo(280, 70, 340, 48, 430, 46); g.lineTo(480, 47); g.lineTo(480, 116); g.closePath(); g.fill(); g.beginPath(); g.moveTo(500, 47); g.lineTo(556, 49); g.bezierCurveTo(626, 55, 676, 92, 704, 116); g.lineTo(500, 116); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(290, 112); g.lineTo(350, 52); g.lineTo(378, 50); g.lineTo(326, 112); g.closePath(); g.fill();
+  g.strokeStyle = dk; g.lineWidth = 5; g.beginPath(); g.moveTo(490, 44); g.lineTo(490, 205); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(250, 124); g.lineTo(250, 205); g.moveTo(720, 128); g.lineTo(720, 205); g.stroke();
+  g.fillStyle = lt; g.fillRect(440, 150, 36, 8); g.fillRect(520, 150, 36, 8);
+  g.fillStyle = dk; g.beginPath(); g.ellipse(716, 118, 26, 12, 0, 0, TAU); g.fill();
+  // arches + wheels
+  for (const cx of [190, 690]) { g.fillStyle = '#0c0e14'; g.beginPath(); g.arc(cx, 228, 66, Math.PI, 0); g.lineTo(cx + 66, 240); g.lineTo(cx - 66, 240); g.closePath(); g.fill(); }
+  for (const cx of [190, 690]) wheelArt(g, cx, 232, 52);
+  // lights
+  g.fillStyle = night ? '#fff3b0' : '#fff6d0'; g.beginPath(); g.roundRect(842, 150, 30, 20, 8); g.fill(); g.fillStyle = '#d62a34'; g.beginPath(); g.roundRect(14, 148, 22, 22, 6); g.fill();
+  g.fillStyle = '#2a2c36'; g.fillRect(12, 210, 38, 14); g.fillRect(842, 210, 32, 14);
+  if (night) { g.fillStyle = 'rgba(255,240,170,0.22)'; g.beginPath(); g.moveTo(872, 158); g.lineTo(1120, 120); g.lineTo(1120, 250); g.lineTo(872, 175); g.fill(); }
+}
+function ambArt(g, w, h, t, lights, night) {
+  g.lineJoin = 'round'; g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.ellipse(560, 408, 540, 16, 0, 0, TAU); g.fill();
+  const body = () => { g.beginPath(); g.moveTo(14, 372); g.lineTo(14, 52); g.quadraticCurveTo(14, 26, 44, 26); g.lineTo(780, 26); g.quadraticCurveTo(800, 26, 812, 44); g.lineTo(930, 170); g.quadraticCurveTo(1010, 176, 1068, 200); g.quadraticCurveTo(1104, 214, 1106, 252); g.lineTo(1106, 372); g.closePath(); };
+  body(); g.fillStyle = '#f4f6fa'; g.fill(); g.save(); body(); g.clip();
+  g.fillStyle = '#d8dce6'; g.fillRect(0, 350, w, 40); g.fillStyle = '#d6232f'; g.fillRect(0, 232, 812, 34); g.fillStyle = '#ffd23a'; g.fillRect(0, 266, 812, 8); g.fillStyle = '#e8ebf2'; g.fillRect(0, 26, w, 12); g.restore();
+  // cab windows
+  g.fillStyle = '#7fa8d8'; g.beginPath(); g.moveTo(850, 60); g.lineTo(918, 150); g.lineTo(1004, 160); g.lineTo(1052, 190); g.lineTo(850, 190); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(870, 80); g.lineTo(900, 120); g.lineTo(880, 120); g.lineTo(856, 84); g.closePath(); g.fill();
+  g.strokeStyle = '#b9bfcc'; g.lineWidth = 4; g.beginPath(); g.moveTo(830, 52); g.lineTo(830, 350); g.stroke(); g.beginPath(); g.moveTo(560, 38); g.lineTo(560, 350); g.stroke();
+  g.fillStyle = '#9aa2b4'; g.fillRect(838, 206, 30, 8);
+  // star of life + text
+  g.fillStyle = '#1b5fc2'; g.beginPath(); g.arc(300, 142, 66, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillRect(268, 130, 64, 24); g.fillRect(288, 110, 24, 64); g.save(); g.translate(300, 142); g.rotate(Math.PI / 4); g.fillRect(-32, -12, 64, 24); g.fillRect(-12, -32, 24, 64); g.restore();
+  g.font = `bold 56px ${UIF}`; g.fillStyle = '#d6232f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AMBULANCE', 520, 312 - 4);
+  g.font = `bold 40px ${UIF}`; g.fillStyle = '#1b5fc2'; g.fillText('EMERGENCY', 480, 90);
+  // rear window + roof lightbar
+  g.fillStyle = '#7fa8d8'; g.beginPath(); g.roundRect(600, 62, 160, 70, 10); g.fill(); g.fillStyle = '#2a2d38'; g.fillRect(14, 150, 10, 120);
+  const on = Math.sin(t * 9) > 0; g.fillStyle = '#2c2f3a'; g.fillRect(400, 8, 300, 18);
+  g.fillStyle = lights ? (on ? '#ff3b3b' : '#6a1a1a') : '#6a1a1a'; g.beginPath(); g.roundRect(410, 0, 120, 22, 6); g.fill(); g.fillStyle = lights ? (on ? '#2a2a8a' : '#4f8bff') : '#1c2c66'; g.beginPath(); g.roundRect(570, 0, 120, 22, 6); g.fill();
+  if (lights) { g.fillStyle = on ? 'rgba(255,60,60,0.25)' : 'rgba(80,130,255,0.25)'; g.beginPath(); g.arc(on ? 470 : 630, 10, 90, 0, TAU); g.fill(); }
+  // wheels + arches
+  for (const cx of [240, 900]) { g.fillStyle = '#0c0e14'; g.beginPath(); g.arc(cx, 366, 76, Math.PI, 0); g.lineTo(cx + 76, 380); g.lineTo(cx - 76, 380); g.closePath(); g.fill(); }
+  for (const cx of [240, 900]) wheelArt(g, cx, 372, 60);
+  g.fillStyle = '#fff3b0'; g.beginPath(); g.roundRect(1076, 240, 30, 22, 8); g.fill(); g.fillStyle = '#d62a34'; g.fillRect(14, 70, 12, 40);
+  if (lights) { g.fillStyle = 'rgba(255,255,255,0.10)'; }
+  g.fillStyle = '#2a2c36'; g.fillRect(12, 356, 40, 14); g.fillRect(1070, 356, 38, 14);
+}
+function vehicle(x, z, kind, c, t, lights) {
+  const amb = kind === 'amb', L = amb ? 5.6 : 4.4, Hh = amb ? 2.1 : 1.5, Wd = amb ? 2.1 : 1.8, pw = amb ? 1120 : 880, ph = amb ? 420 : 300, y0 = amb ? 0.0 : 0.0;
+  const night = TONE[2] > TONE[0];
+  ITEMS.push({ d: distTo([x, Hh / 2, z]) - 0.3, f: () => {
+    const nearZ = z + Wd / 2, farZ = z - Wd / 2, side = (zz, dk) => onPlane([x - L / 2, y0 + Hh * (amb ? 1.0 : 1.0) , zz], [L, 0, 0], [0, -Hh, 0], pw, ph, (g) => { if (amb) ambArt(g, pw, ph, t, lights, night); else carArt(g, pw, ph, c, night, t); if (dk) { g.fillStyle = 'rgba(8,10,30,0.45)'; g.fillRect(0, 0, pw, ph); } });
+    const bodyC = amb ? [226, 230, 240] : c, topH = Hh * (amb ? 0.97 : 0.8);
+
+    // roof / hood strips give volume
+    if (CAM.C[1] > 4.5) quadF([[x - L * 0.32, topH, nearZ - 0.05], [x + L * 0.1, topH, nearZ - 0.05], [x + L * 0.1, topH, farZ + 0.05], [x - L * 0.32, topH, farZ + 0.05]], bodyC, 1.15);
+    if (CAM.C[1] > 4.5) { quadF([[x + L * 0.1, topH, nearZ - 0.05], [x + L / 2, Hh * 0.5, nearZ - 0.02], [x + L / 2, Hh * 0.5, farZ + 0.02], [x + L * 0.1, topH, farZ + 0.05]], bodyC, 1.0); }
+    if (false) quadF([[x + L / 2, 0.15, nearZ], [x + L / 2, Hh * 0.55, nearZ], [x + L / 2, Hh * 0.55, farZ], [x + L / 2, 0.15, farZ]], bodyC, 0.8);
+    if (false) quadF([[x - L / 2, 0.15, nearZ], [x - L / 2, Hh * 0.75, nearZ], [x - L / 2, Hh * 0.75, farZ], [x - L / 2, 0.15, farZ]], bodyC, 0.7);
+    side(nearZ, false); } });
+}
