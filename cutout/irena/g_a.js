@@ -114,6 +114,20 @@ function texture(kind, a, b, c, d, dim, seed, lit) {
   } else if (kind === 'plaster') { // whitewash: soft blotches and streaks of damp
     for (let i = 0; i < 16; i++) { const u = hsh(seed + i * 3.3), v = hsh(seed + i * 5.9 + 1), p = proj(P(u, v)); if (!p) continue; const rr = (0.12 + 0.35 * hsh(seed + i)) * CAM.F / p[2]; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rr); const dk = hsh(seed + i * 2) > 0.45; g.addColorStop(0, dk ? 'rgba(18,22,30,0.10)' : 'rgba(255,248,230,0.07)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - rr, p[1] - rr, rr * 2, rr * 2); }
     ctx.strokeStyle = 'rgba(30,36,44,0.12)'; ctx.lineWidth = lw * 1.3; ctx.beginPath(); for (let i = 0; i < 6; i++) { const u = hsh(seed + i * 7.7), v0 = 0.5 + 0.5 * hsh(seed + i); seg3(P(u, 1), P(u + (hsh(seed + i * 3) - 0.5) * 0.02, v0)); } ctx.stroke();
+  } else if (kind === 'paper') { // striped wallpaper with small motifs and damp at the foot
+    const n = Math.max(2, Math.round(dim[0] / 0.24));
+    for (let i = 0; i < n; i += 2) patch(P, i / n, 0, (i + 1) / n, 1, 'rgba(70,24,12,A)', 0.13);
+    ctx.strokeStyle = 'rgba(80,34,18,0.28)'; ctx.lineWidth = lw * 0.8; ctx.beginPath(); for (let i = 0; i <= n; i++) seg3(P(i / n, 0), P(i / n, 1)); ctx.stroke();
+    if (lod > 0.6) { const rows = Math.max(2, Math.round(dim[1] / 0.34)); ctx.fillStyle = 'rgba(120,56,30,0.30)'; for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { const p = proj(P((i + 0.5) / n, (j + 0.5) / rows)); if (!p) continue; const rr = 0.024 * CAM.F / p[2]; ctx.beginPath(); ctx.moveTo(p[0], p[1] - rr * 1.4); ctx.lineTo(p[0] + rr, p[1]); ctx.lineTo(p[0], p[1] + rr * 1.4); ctx.lineTo(p[0] - rr, p[1]); ctx.fill(); } }
+    patch(P, 0, 0, 1, 0.16, 'rgba(20,14,8,A)', 0.2); patch(P, 0, 0.9, 1, 1, 'rgba(20,14,8,A)', 0.12);
+    for (let i = 0; i < 5; i++) { const u = hsh(seed + i * 4.1), p = proj(P(u, 0.1 + 0.5 * hsh(seed + i))); if (!p) continue; const rr = (0.2 + 0.3 * hsh(seed + i * 2)) * CAM.F / p[2]; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rr); g.addColorStop(0, 'rgba(40,24,10,0.14)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - rr, p[1] - rr, rr * 2, rr * 2); }
+  } else if (kind === 'cobble') { // rounded stones with dark joints and a lit top edge
+    const rows = Math.max(2, Math.round(dim[1] / 0.3)), cols = Math.max(2, Math.round(dim[0] / 0.3));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const h = hsh(seed + r * 31 + c * 7), u = (c + 0.5 + (r % 2) * 0.5 + (h - 0.5) * 0.3) / cols, v = (r + 0.5 + (hsh(seed + c * 3 + r) - 0.5) * 0.3) / rows; if (u > 1.02 || u < -0.02) continue;
+      const p = proj(P(u, v)), pu = proj(P(u + 0.5 / cols, v)), pv = proj(P(u, v + 0.5 / rows)); if (!p || !pu || !pv) continue;
+      const rx = Math.hypot(pu[0] - p[0], pu[1] - p[1]) * 0.92, ry = Math.hypot(pv[0] - p[0], pv[1] - p[1]) * 0.92, rot = Math.atan2(pu[1] - p[1], pu[0] - p[0]); if (rx < 1.2) continue;
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], rx, ry, rot, 0, 7); ctx.fillStyle = h > 0.5 ? 'rgba(255,246,226,0.10)' : 'rgba(10,12,22,0.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(10,10,18,0.42)'; ctx.lineWidth = lw; ctx.stroke();
+      if (lod > 0.6) { ctx.beginPath(); ctx.ellipse(p[0], p[1], rx * 0.8, ry * 0.8, rot, Math.PI * 1.05, Math.PI * 1.7); ctx.strokeStyle = 'rgba(255,248,230,0.22)'; ctx.stroke(); } }
   } else if (kind === 'metal') { // riveted panels
     const cols = Math.max(1, Math.round(dim[0] / 0.6)); ctx.strokeStyle = 'rgba(6,8,12,0.4)'; ctx.lineWidth = lw; ctx.beginPath(); for (let k = 1; k < cols; k++) seg3(P(k / cols, 0), P(k / cols, 1)); ctx.stroke();
     if (lod > 0.6) for (let k = 0; k <= cols; k++) for (let j = 0; j < Math.max(2, Math.round(dim[1] / 0.25)); j++) { const p = proj(P(clamp(k / cols + 0.012, 0, 1), (j + 0.5) / Math.max(2, Math.round(dim[1] / 0.25)))); if (!p) continue; const rr = 0.012 * CAM.F / p[2]; ctx.fillStyle = 'rgba(255,230,170,0.35)'; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(1, rr), 0, 7); ctx.fill(); }

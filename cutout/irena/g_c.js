@@ -49,7 +49,7 @@ function inkText(txt, x, y, size, fill = '#fff', stroke = '#05060f', align = 'ce
 }
 function drawCounters(t) {}
 function puppetFor(kind, S, t, extra) { const P = Object.assign({ k: 1, t, light: lightAt(S.pos), hy: 0, tilt: 0 }, S, extra || {}); P.expr = Object.assign({}, S.expr || {});
-  for (const hk of ['hR', 'hL']) if (P[hk] && !P.hands) { const h = P[hk].slice(); const inTorso = h[1] > 0.5 && h[1] < 1.32; if (inTorso && h[2] < 0.42 && !P.prop) { h[2] = 0.42; } if (inTorso && Math.abs(h[0]) < 0.27) h[0] = Math.sign(h[0] || (hk === 'hR' ? 1 : -1)) * 0.27; P[hk] = h; }
+  for (const hk of ['hR', 'hL']) if (P[hk] && !P.hands) { const h = P[hk].slice(); const inTorso = h[1] > 0.5 && h[1] < 1.32; if (inTorso && h[2] < 0.42 && !P.prop) { h[2] = P.mod ? 0.26 : 0.42; } if (inTorso && Math.abs(h[0]) < 0.27 && !P.mod) h[0] = Math.sign(h[0] || (hk === 'hR' ? 1 : -1)) * 0.27; P[hk] = h; }
   return P; }
 function layered(items) { items.sort((a, b) => b.d - a.d); items.forEach(i => i.f()); }
 function sceneKindAt(t) { return sceneOf(FORCE === null ? shotIndex(t) : FORCE); }
@@ -86,12 +86,12 @@ function post(t, fr) {
   // --- polish: bright-pass bloom, soft tilt-shift depth blur, crisper contrast ---
   bctx.clearRect(0, 0, 216, 384); bctx.filter = 'brightness(1.1) contrast(1.5) blur(3px)'; bctx.drawImage(cv, 0, 0, 216, 384); bctx.filter = 'none'; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.38; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bloomC, 0, 0, W, H); ctx.restore();
   bctx.clearRect(0, 0, 216, 384); bctx.filter = 'blur(1.2px)'; bctx.drawImage(cv, 0, 0, 216, 384); bctx.filter = 'none'; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.16; ctx.drawImage(bloomC, 0, 0, W, H); ctx.restore();
-  dofB.clearRect(0, 0, W, H); dofB.filter = 'blur(7px)'; dofB.drawImage(cv, 0, 0); dofB.filter = 'none'; dofB.globalCompositeOperation = 'destination-in'; { const g2 = dofB.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(0.16, 'rgba(0,0,0,0)'); g2.addColorStop(0.84, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)'); dofB.fillStyle = g2; dofB.fillRect(0, 0, W, H); } dofB.globalCompositeOperation = 'source-over'; ctx.drawImage(dofCv, 0, 0);
-  dofB.clearRect(0, 0, W, H); dofB.drawImage(cv, 0, 0); ctx.save(); ctx.filter = 'contrast(1.08) saturate(1.14)'; ctx.drawImage(dofCv, 0, 0); ctx.restore();
+  dofB.clearRect(0, 0, W, H); dofB.filter = 'blur(4px)'; dofB.drawImage(cv, 0, 0); dofB.filter = 'none'; dofB.globalCompositeOperation = 'destination-in'; { const g2 = dofB.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(0.16, 'rgba(0,0,0,0)'); g2.addColorStop(0.84, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)'); dofB.fillStyle = g2; dofB.fillRect(0, 0, W, H); } dofB.globalCompositeOperation = 'source-over'; ctx.drawImage(dofCv, 0, 0);
+  dofB.clearRect(0, 0, W, H); dofB.drawImage(cv, 0, 0); ctx.save(); ctx.filter = 'url(#sharp) contrast(1.1) saturate(1.18)'; ctx.drawImage(dofCv, 0, 0); ctx.restore();
   const gs = GR[ST.grade] || GR.shop; ctx.save(); ctx.globalCompositeOperation = 'soft-light'; const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, gs[0]); gr.addColorStop(0.5, gs[1]); gr.addColorStop(1, gs[2]); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.restore();
   { const dk = { dusk: 0.12 }[ST.grade] || 0; if (dk) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(' + (255 - dk * 255 * 0.8 | 0) + ',' + (255 - dk * 255 * 0.9 | 0) + ',' + (255 - dk * 255 * 0.7 | 0) + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
   if (false) { ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = 'rgba(176,128,72,0.55)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
-  ctx.save(); ctx.globalAlpha = 0.045; ctx.globalCompositeOperation = 'overlay'; const ox = (fr * 53) % 256, oy = (fr * 97) % 256; ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.translate(-ox, -oy); ctx.fillRect(ox, oy, W, H); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.06; ctx.globalCompositeOperation = 'overlay'; const ox = (fr * 53) % 256, oy = (fr * 97) % 256; ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.translate(-ox, -oy); ctx.fillRect(ox, oy, W, H); ctx.restore();
   const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.26, W / 2, H / 2, H * 0.74); vg.addColorStop(0, 'rgba(6,4,2,0)'); vg.addColorStop(1, 'rgba(6,4,2,0.6)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   const fade = Math.min(sstep(0, 0.5, t), 1 - sstep(DUR - 1.2, DUR - 0.1, t)); ctx.fillStyle = `rgba(6,4,3,${1 - fade})`; ctx.fillRect(0, 0, W, H);
 }

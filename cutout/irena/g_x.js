@@ -77,7 +77,14 @@ function tenement(x, z, w, h, col, seed, litP) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const wx = x - w / 2 + (c + 0.5) * (w / cols) - 0.4, wy = 1.0 + r * 1.9, lit = hsh(seed * 7 + r * 13 + c * 5) < litP; const base = lit ? [255, 214, 130] : [46, 52, 66];
     faceDraw([[wx - 0.07, wy - 0.07, fz], [wx + 0.87, wy - 0.07, fz], [wx + 0.87, wy + 1.27, fz], [wx - 0.07, wy + 1.27, fz]], [0, 0, 1], [90, 76, 64], { noink: true });
     faceDraw([[wx, wy, fz + 0.01], [wx + 0.8, wy, fz + 0.01], [wx + 0.8, wy + 1.2, fz + 0.01], [wx, wy + 1.2, fz + 0.01]], [0, 0, 1], base, { noink: true, em: lit ? [255, 200, 120] : null, emk: 0.5 });
-    obox(wx + 0.4, wy + 0.55, fz + 0.01, 0.05, 1.2, 0.03, 0, [90, 76, 64], { noink: true }); }
+    obox(wx + 0.4, wy + 0.55, fz + 0.01, 0.05, 1.2, 0.03, 0, [90, 76, 64], { noink: true });
+    obox(wx + 0.4, wy - 0.12, fz + 0.04, 1.0, 0.07, 0.16, 0, [150, 140, 126], { lw: 0.8 });
+    if (hsh(seed * 3 + r + c * 7) < 0.55) for (const sd of [-1, 1]) obox(wx + 0.4 + sd * 0.56, wy, fz + 0.03, 0.2, 1.2, 0.05, 0, [70, 96, 78], { lw: 0.8 });
+    if (lit) { faceDraw([[wx, wy, fz + 0.02], [wx + 0.22, wy, fz + 0.02], [wx + 0.22, wy + 1.2, fz + 0.02], [wx, wy + 1.2, fz + 0.02]], [0, 0, 1], [190, 110, 70], { noink: true, alpha: 0.7 }); if (hsh(seed + r + c) < 0.3) { ctx.fillStyle = 'rgba(30,18,10,0.7)'; const p = proj([wx + 0.5, wy + 0.5, fz + 0.03]); if (p) { const R = 0.14 * CAM.F / p[2]; ctx.beginPath(); ctx.arc(p[0], p[1] - R * 0.7, R * 0.55, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(p[0], p[1] + R * 0.55, R * 0.95, R * 0.85, 0, Math.PI, 0); ctx.fill(); } } } }
+  faceDraw([[x - w / 2 - 0.15, h + 0.25, z + 3.15], [x + w / 2 + 0.15, h + 0.25, z + 3.15], [x + w / 2 + 0.15, h + 1.9, z + 0.2], [x - w / 2 - 0.15, h + 1.9, z + 0.2]], [0, 0.6, 1], [148, 74, 56], { tex: 'brick', dim: [w, 2.2], seed: seed + 5, lw: 1 });
+  obox(x + w * 0.28, h + 0.8, z + 1.0, 0.7, 1.5, 0.7, 0, [104, 72, 62], { tex: 'brick', dim: [0.7, 1.5], seed: seed + 9, lw: 1 }); obox(x + w * 0.28, h + 2.25, z + 1.0, 0.86, 0.12, 0.86, 0, [70, 56, 52], { lw: 0.9 });
+  if (hsh(seed) < 0.7) smoke(x + w * 0.28 + 0.35, h + 2.4, z + 1.35, seed * 3.1 + ST.t, 1);
+  if (hsh(seed + 2) < 0.6 && h > 7) { const by = 3.0, bz = z + 3.4; obox(x - w * 0.2, by, bz - 0.2, 1.8, 0.12, 0.8, 0, [96, 88, 82], { lw: 0.9 }); for (let k = 0; k <= 8; k++) obox(x - w * 0.2 - 0.85 + k * 0.21, by + 0.12, bz + 0.18, 0.03, 0.8, 0.03, 0, [40, 40, 44], { noink: true }); obox(x - w * 0.2, by + 0.9, bz + 0.18, 1.8, 0.04, 0.05, 0, [40, 40, 44], { noink: true }); }
 }
 function posterCol(x, z, o = {}) { // advertising column plastered with posters; o.names shows the death-notice poster
   cyl(x, 0, z, 0.95, 0.35, [60, 70, 62], 14, { ink: true }); cyl(x, 0.35, z, 0.9, 2.5, [214, 200, 170], 14, { ink: true }); cyl(x, 2.85, z, 1.0, 0.18, [60, 70, 62], 14, { r1: 0.75, ink: true });
@@ -91,11 +98,11 @@ function posterCol(x, z, o = {}) { // advertising column plastered with posters;
 }
 
 // ---------- the sets ----------
-function cobbles(x0, x1, z0, z1, col) { for (let x = x0; x < x1; x += 6) for (let z = z0; z < z1; z += 6) faceDraw([[x, 0, z + 6], [x + 6, 0, z + 6], [x + 6, 0, z], [x, 0, z]], [0, 1, 0], col.map(v => v * (0.94 + 0.1 * hsh(x * 1.7 + z * 3.1))), { tex: 'flag', dim: [6, 6], seed: 3 + x + z, noink: true }); }
+function cobbles(x0, x1, z0, z1, col) { for (let x = x0; x < x1; x += 6) for (let z = z0; z < z1; z += 6) faceDraw([[x, 0, z + 6], [x + 6, 0, z + 6], [x + 6, 0, z], [x, 0, z]], [0, 1, 0], col.map(v => v * (0.94 + 0.1 * hsh(x * 1.7 + z * 3.1))), { tex: 'cobble', dim: [6, 6], seed: 3 + x + z, noink: true }); }
 function sceneStreet(t, o = {}) {
   MOOD = MOODS[o.mood || 'grey']; const M = MOOD; LIGHTS = [{ p: [-30, 24, 30], c: M.L, k: 0.7, r: 130 }, { p: [-6, 3.4, -1], c: [255, 214, 150], k: 0.4, r: 8, f: 1 }, { p: [6, 3.4, -1], c: [255, 214, 150], k: 0.4, r: 8, f: 1 }]; AMB = M.amb; FOGC = M.fog; FOG0 = 34; FOG1 = 120; ST.flick = 0;
   skyM(t); const items = [], push = (d, f) => items.push({ d, f });
-  cobbles(-36, 36, -30, 18, [118, 114, 106]); for (let z = -4.2; z < 18; z += 5) faceDraw([[-2.2, 0.01, z + 3], [2.2, 0.01, z + 3], [2.2, 0.01, z], [-2.2, 0.01, z]], [0, 1, 0], [130, 126, 118], { noink: true });
+  cobbles(-36, 36, -30, 18, [118, 114, 106]); for (let z = -4.2; z < 18; z += 5) faceDraw([[-2.2, 0.01, z + 3], [2.2, 0.01, z + 3], [2.2, 0.01, z], [-2.2, 0.01, z]], [0, 1, 0], [138, 134, 126], { noink: true, tex: 'cobble', dim: [4.4, 3], seed: z + 9 });
   const gx = 1.8; // gate half-width
   push(distTo([0, 2, -5]), () => { // the Ghetto wall, with a gap for the gate
     obox(-13.9, 0, -5, 24.4, 3.3, 0.55, 0, BRK, { tex: 'brick', dim: [24.4, 3.3], seed: 11, lw: 1.3 }); obox(13.9, 0, -5, 24.4, 3.3, 0.55, 0, BRK, { tex: 'brick', dim: [24.4, 3.3], seed: 12, lw: 1.3 });
@@ -116,7 +123,7 @@ function sceneStreet(t, o = {}) {
   push(distTo([-6, 2, -1]), () => { lampPost(-6.4, -1.5, t, 1); lampPost(7.4, -1.5, t, 1); });
   if (o.van) push(distTo([o.van.x, 1, o.van.z]), () => van(o.van.x, o.van.z, o.van));
   for (const [x, z, rot] of [[-3.5, -3.5, 0.2], [-2.6, -3.7, -0.3], [8.6, -3.8, 0.1]]) push(distTo([x, 0.3, z]), () => { obox(x, 0, z, 0.9, 0.5, 0.35, rot, [188, 168, 110], { lw: 1 }); });
-  (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
+  DET.street(push, t, o); (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
 }
 
 function sceneApt(t, o = {}) {
@@ -124,8 +131,8 @@ function sceneApt(t, o = {}) {
   LIGHTS = [{ p: [0, 2.2, -2.4], c: [255, 196, 120], k: 1.0 * lampK, r: 9, f: 1 }, { p: [3.5, 2.2, -6], c: M.L, k: 0.3, r: 8 }]; AMB = [0.3 + 0.1 * (1 - lampK), 0.28 + 0.1 * (1 - lampK), 0.34 + 0.1 * (1 - lampK)]; FOGC = [18, 14, 14]; FOG0 = 20; FOG1 = 60; ST.flick = 1;
   ctx.fillStyle = 'rgb(20,16,16)'; ctx.fillRect(0, 0, W, H); const items = [], push = (d, f) => items.push({ d, f });
   for (let x = -8; x < 8; x += 4) for (let z = -8; z < 6; z += 4) faceDraw([[x, 0, z + 4], [x + 4, 0, z + 4], [x + 4, 0, z], [x, 0, z]], [0, 1, 0], [128, 92, 60], { tex: 'plank', dim: [4, 4], seed: x + z, noink: true });
-  wallQ([-8, -7], [8, -7], 0, 4.2, [0, 0, 1], PLA, 'plaster', { dim: [16, 4.2], seed: 7 });
-  faceDraw([[-8, 0, 6], [-8, 0, -7], [-8, 4.2, -7], [-8, 4.2, 6]], [1, 0, 0], [186, 166, 130], { tex: 'plaster', dim: [13, 4.2], seed: 9, noink: true }); faceDraw([[8, 0, -7], [8, 0, 6], [8, 4.2, 6], [8, 4.2, -7]], [-1, 0, 0], [186, 166, 130], { tex: 'plaster', dim: [13, 4.2], seed: 10, noink: true });
+  wallQ([-8, -7], [8, -7], 0, 4.2, [0, 0, 1], [204, 168, 126], 'paper', { dim: [16, 4.2], seed: 7 });
+  faceDraw([[-8, 0, 6], [-8, 0, -7], [-8, 4.2, -7], [-8, 4.2, 6]], [1, 0, 0], [204, 168, 126], { tex: 'paper', dim: [13, 4.2], seed: 9, noink: true }); faceDraw([[8, 0, -7], [8, 0, 6], [8, 4.2, 6], [8, 4.2, -7]], [-1, 0, 0], [204, 168, 126], { tex: 'paper', dim: [13, 4.2], seed: 10, noink: true });
   faceDraw([[-8, 0.0, -6.97], [8, 0.0, -6.97], [8, 0.35, -6.97], [-8, 0.35, -6.97]], [0, 0, 1], [96, 70, 50], { noink: true });
   // window with the night outside
   push(distTo([3.6, 2.2, -6.9]), () => { obox(3.6, 1.1, -6.92, 1.9, 2.4, 0.12, 0, [236, 230, 212], { lw: 1.4 }); faceDraw([[2.75, 1.25, -6.84], [4.45, 1.25, -6.84], [4.45, 3.3, -6.84], [2.75, 3.3, -6.84]], [0, 0, 1], o.dayWin ? [190, 214, 236] : [22, 34, 74], { noink: true, em: o.dayWin ? [255, 244, 210] : [90, 120, 190], emk: 0.45 }); obox(3.6, 1.25, -6.8, 0.06, 2.05, 0.06, 0, [236, 230, 212], { noink: true }); obox(3.6, 2.25, -6.8, 1.7, 0.06, 0.06, 0, [236, 230, 212], { noink: true }); drawGlow([3.6, 2.3, -6.4], 5, o.dayWin ? [255, 240, 200] : [120, 150, 230], 0.28); });
@@ -141,7 +148,7 @@ function sceneApt(t, o = {}) {
   if (!o.bare) push(distTo([2.6, 0.5, -1]), () => { obox(2.4, 0, -1.2, 0.55, 0.5, 0.55, 0, [110, 78, 50], { lw: 1.1 }); obox(2.4, 0.5, -1.45, 0.55, 0.7, 0.07, 0, [110, 78, 50], { lw: 1.1 }); });
   push(distTo([6.2, 1, -4]), () => { obox(6.8, 0, -3.8, 1.4, 2.5, 0.2, 0, [100, 70, 48], { tex: 'plank', dim: [1.4, 2.5], lw: 1.3 }); });
   if (o.crate) push(distTo([5, 0.3, -1]), () => { obox(5, 0, -1, 1.1, 0.7, 0.8, 0.2, [128, 96, 64], { tex: 'plank', dim: [1.1, 0.7], lw: 1.2 }); });
-  (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
+  DET.apt(push, t, o); (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
 }
 
 function appleTree(x, z, t, o = {}) {
@@ -166,24 +173,24 @@ function sceneGarden(t, o = {}) {
     const P = surfB(0, 3.9, -19.43, 5.0, 0.5); plaque(P, 5.0, 0.5, lw => { ctx.fillStyle = '#3a3a3e'; ctx.fillRect(0, 0, 100, 100); TX('KASERNE', 50, 52, 80, 80, '#px Anton, Impact', '#d8d4c8'); });
     obox(-17, 0, -17, 1.8, 2.6, 1.8, 0, [112, 108, 98], { tex: 'plaster', dim: [1.8, 2.6], lw: 1.2 }); obox(-17, 2.6, -17, 2.1, 0.2, 2.1, 0, [60, 56, 52], { lw: 1.2 }); });
   if (nt && o.beam) { const a = o.beam; const s0 = proj([-17, 3.0, -17]), s1 = proj([-17 + Math.sin(a) * 14, 0, -4 + Math.cos(a) * 3]); if (s0 && s1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(s0[0], s0[1], s1[0], s1[1]); g.addColorStop(0, 'rgba(255,255,230,0.26)'); g.addColorStop(1, 'rgba(255,255,230,0.02)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0] - 120, s1[1]); ctx.lineTo(s1[0] + 120, s1[1]); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-  push(distTo([1.6, 2, -3.6]), () => { contactShadow(1.6, 0, -3.6, 1.8, 1.2, 0.5); appleTree(1.6, -3.6, t, { mood, bare: o.bare }); });
+  push(distTo([1.6, 2, -3.6]), () => { contactShadow(1.6, 0, -3.6, 1.8, 1.2, 0.5); appleTree2(1.6, -3.6, t, { mood, bare: o.bare }); });
   // the hole, the mound, jars going in
   push(distTo([0.2, 0, -2.4]), () => { const hn = o.jarsIn === undefined ? 0 : o.jarsIn; floorDisc(-0.2, 0.012, -2.5, 0.8, [30, 22, 16], 18); for (let k = 0; k < hn; k++) jar(-0.45 + 0.28 * (k % 3), -0.2 + 0.0, -2.6 + 0.2 * Math.floor(k / 3) - 0.0, 1.0, { slip: true }); if (o.mound) { cone(1.0, 0, -2.1, 0.9, 0.34, [64, 46, 34], 14); } if (o.shovel) { obox(0.8, 0.0, -2.0, 0.05, 1.2, 0.05, 0.5, [124, 92, 58], { noink: true }); obox(0.8, 0.0, -1.9, 0.2, 0.3, 0.03, 0.5, [150, 154, 160], { lw: 1 }); } });
   if (o.lantern !== 0 && nt) push(distTo([-1.2, 0.2, -2.0]), () => { obox(-1.2, 0, -2.0, 0.22, 0.28, 0.22, 0, [60, 60, 64], { lw: 1.1 }); drawGlow([-1.2, 0.3, -2.0], 3.2, [255, 190, 120], 0.55); drawGlow([-1.2, 0.3, -2.0], 0.8, [255, 240, 200], 0.7); });
-  (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
+  DET.garden(push, t, o); (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
 }
 
 function sceneCell(t, o = {}) {
   MOOD = MOODS.night; LIGHTS = [{ p: [0, 3.2, -2.6], c: [255, 232, 180], k: 1.4, r: 8, f: 1 }]; AMB = [0.11, 0.12, 0.15]; FOGC = [8, 10, 12]; FOG0 = 14; FOG1 = 40; ST.flick = 1;
   ctx.fillStyle = 'rgb(8,9,12)'; ctx.fillRect(0, 0, W, H); const items = [], push = (d, f) => items.push({ d, f });
   for (let x = -8; x < 8; x += 4) for (let z = -8; z < 6; z += 4) faceDraw([[x, 0, z + 4], [x + 4, 0, z + 4], [x + 4, 0, z], [x, 0, z]], [0, 1, 0], [86, 84, 80], { tex: 'flag', dim: [4, 4], seed: x + z, noink: true });
-  wallQ([-8, -7], [8, -7], 0, 5, [0, 0, 1], [78, 84, 80], 'plaster', { dim: [16, 5], seed: 7 }); faceDraw([[-8, 0, 6], [-8, 0, -7], [-8, 5, -7], [-8, 5, 6]], [1, 0, 0], [72, 78, 74], { tex: 'plaster', dim: [13, 5], seed: 9, noink: true }); faceDraw([[8, 0, -7], [8, 0, 6], [8, 5, 6], [8, 5, -7]], [-1, 0, 0], [72, 78, 74], { tex: 'plaster', dim: [13, 5], seed: 10, noink: true });
+  wallQ([-8, -7], [8, -7], 0, 5, [0, 0, 1], [86, 92, 88], 'flag', { dim: [16, 5], seed: 7 }); faceDraw([[-8, 0, 6], [-8, 0, -7], [-8, 5, -7], [-8, 5, 6]], [1, 0, 0], [80, 86, 82], { tex: 'flag', dim: [13, 5], seed: 9, noink: true }); faceDraw([[8, 0, -7], [8, 0, 6], [8, 5, 6], [8, 5, -7]], [-1, 0, 0], [80, 86, 82], { tex: 'flag', dim: [13, 5], seed: 10, noink: true });
   push(distTo([-4.5, 3.4, -6.9]), () => { obox(-4.5, 2.7, -6.92, 1.5, 1.2, 0.12, 0, [60, 62, 64], { lw: 1.3 }); faceDraw([[-5.1, 2.85, -6.84], [-3.9, 2.85, -6.84], [-3.9, 3.7, -6.84], [-5.1, 3.7, -6.84]], [0, 0, 1], [36, 52, 98], { noink: true, em: [90, 120, 200], emk: 0.5 }); for (let k = 0; k < 4; k++) obox(-5.0 + k * 0.33, 2.8, -6.8, 0.05, 1.0, 0.05, 0, [24, 24, 28], { noink: true }); drawGlow([-4.5, 3.2, -6.0], 4, [110, 140, 220], 0.25); });
   push(distTo([0, 2.5, -2.6]), () => { const p0 = proj([0, 5, -2.6]), p1 = proj([0, 3.55, -2.6]); if (p0 && p1) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); } cyl(0, 3.4, -2.6, 0.24, 0.18, [70, 74, 70], 10, { r1: 0.07 }); drawGlow([0, 3.35, -2.6], 6.5, [255, 236, 190], 0.55); drawGlow([0, 3.35, -2.6], 1.8, [255, 250, 230], 0.85); });
   push(distTo([0, 0.8, -2.6]), () => { obox(0, 0.78, -2.8, 2.2, 0.09, 1.0, 0, [96, 84, 66], { tex: 'plank', dim: [2.2, 1.0], lw: 1.2 }); for (const [dx, dz] of [[-1.0, -0.4], [1.0, -0.4], [-1.0, 0.4], [1.0, 0.4]]) obox(dx, 0, -2.8 + dz, 0.1, 0.78, 0.1, 0, [80, 68, 52], { lw: 1 }); slip(-0.4, 0.875, -2.8, 0.2, 0.34, 0.24); slip(0.5, 0.875, -2.7, -0.3, 0.3, 0.22); cyl(0.2, 0.875, -2.9, 0.04, 0.12, [60, 60, 66], 8, {}); });
   push(distTo([-2.2, 0.4, -2.0]), () => { obox(-2.2, 0, -2.0, 0.6, 0.5, 0.6, 0.3, [84, 66, 48], { lw: 1.1 }); obox(-2.3, 0.5, -2.2, 0.55, 0.8, 0.07, 0.3, [84, 66, 48], { lw: 1.1 }); });
   push(distTo([5.2, 0.3, -4]), () => { obox(5.4, 0, -4.2, 2.0, 0.18, 0.9, 0, [128, 108, 70], { lw: 1.1 }); for (let k = 0; k < 8; k++) obox(4.7 + k * 0.22, 0.18, -4.2 + 0.1 * Math.sin(k), 0.06, 0.25, 0.5, k * 0.9, [190, 160, 84], { noink: true }); });
-  (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
+  DET.cell(push, t, o); (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
 }
 
 function birch(x, z, s = 1, seed = 0, mood) { cyl(x, 0, z, 0.2 * s, 5.2 * s, [226, 224, 214], 8, { r1: 0.13 * s });
@@ -193,11 +200,11 @@ function sceneRoad(t, o = {}) {
   MOOD = MOODS.mist; const M = MOOD; LIGHTS = [{ p: [-24, 14, 12], c: M.L, k: 0.8, r: 120 }]; AMB = M.amb; FOGC = M.fog; FOG0 = 16; FOG1 = 70; ST.flick = 0;
   skyM(t); const items = [], push = (d, f) => items.push({ d, f });
   for (let x = -36; x < 36; x += 6) for (let z = -30; z < 14; z += 6) { const v = hsh(x * 3.1 + z * 7.7); faceDraw([[x, 0, z + 6], [x + 6, 0, z + 6], [x + 6, 0, z], [x, 0, z]], [0, 1, 0], [112 + v * 14, 126 + v * 12, 88 + v * 8], { noink: true }); }
-  for (let z = -10; z < 14; z += 6) faceDraw([[-2, 0.01, z + 6], [2, 0.01, z + 6], [2, 0.01, z], [-2, 0.01, z]], [0, 1, 0], [148, 128, 100], { noink: true });
+  for (let z = -10; z < 14; z += 6) faceDraw([[-2, 0.01, z + 6], [2, 0.01, z + 6], [2, 0.01, z], [-2, 0.01, z]], [0, 1, 0], [148, 128, 100], { noink: true, tex: 'cobble', dim: [4, 6], seed: 5 });
   push(distTo([-2, 2, -7]), () => { obox(-8, 0, -7, 12, 4.4, 0.9, 0, [138, 128, 114], { tex: 'stone', dim: [12, 4.4], seed: 61, lw: 1.3 }); obox(6, 0, -7, 8, 4.4, 0.9, 0, [138, 128, 114], { tex: 'stone', dim: [8, 4.4], seed: 62, lw: 1.3 }); obox(-8, 4.4, -7, 12.3, 0.2, 1.2, 0, [92, 86, 78], { lw: 1.2 }); obox(6, 4.4, -7, 8.3, 0.2, 1.2, 0, [92, 86, 78], { lw: 1.2 });
     obox(0, 3.4, -7, 4.2, 1.0, 0.9, 0, [138, 128, 114], { tex: 'stone', dim: [4.2, 1.0], seed: 63, lw: 1.3 }); const d = (o.door || 0) * 1.2; for (const sd of [-1, 1]) obox(sd * 1.0 + sd * d * 0.9, 0, -7.05 + d * 0.5, 0.9, 3.4, 0.14, sd * -d * 0.6, [86, 70, 52], { tex: 'plank', dim: [0.9, 3.4], lw: 1.2 }); if (o.door) drawGlow([0, 1.6, -7.5], 4, [120, 110, 100], 0.2); });
   for (const [x, z, s, sd] of [[5, -3, 1.1, 1], [8, -6, 1.3, 2], [10, -2, 1.0, 3], [13, -5, 1.2, 4], [7, 1, 1.0, 5], [12, 1.5, 1.1, 6], [-8, -4, 1.0, 7], [-12, -2, 1.2, 8], [-10, 2, 1.0, 9], [16, -3, 1.3, 10], [-15, -5, 1.2, 11]]) push(distTo([x, 3, z]), () => { contactShadow(x, 0, z, 0.8, 0.5, 0.35); birch(x, z, s, sd * 7); });
   push(distTo([-6, 1, 1]), () => { van(-6, 1.5, { flip: true }); });
   push(distTo([0, 2, -8.4]), () => { for (let k = 0; k < 5; k++) drawGlow([CAM.C[0] + 10 * (k - 2), 1.0 + 0.4 * k % 2, -3 - k * 2], 14 + 3 * k, [236, 214, 200], 0.16); });
-  (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
+  DET.road(push, t, o); (o.extra || []).forEach(e => push(e.d, e.f)); items.sort((a, b) => b.d - a.d); items.forEach(i => i.f());
 }

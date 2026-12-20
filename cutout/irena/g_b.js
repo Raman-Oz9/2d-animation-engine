@@ -55,7 +55,7 @@ function drawPuppet(P) {
   if (sit < 0.5 && !P.lie) { ctx.save(); ctx.scale(1, el); ctx.fillStyle = 'rgba(2,4,12,0.5)'; ctx.beginPath(); ctx.ellipse(0, 0, 0.4, 0.28, 0, 0, 7); ctx.fill(); ctx.restore(); }
   const bob = (0.02 * Math.abs(Math.sin(ph)) * m + 0.005 * Math.sin(P.t * 2)) * (1 - sit);
   const fl = P.floor || 0; // 1 = sitting on the ground, legs out in front
-  const hipY = lerp(lerp(0.9 + bob, 0.5, sit), 0.16, fl), shY = hipY + lerp(0.38, 0.4, sit) + 0.02 * fl, lean = 0.06 * sit - 0.07 * fl + (P.bend || 0);
+  const hipY = lerp(lerp(0.9 + bob, 0.5, sit), 0.16, fl), bA = MOD ? clamp(P.bend || 0, 0, 0.6) * 2.2 : 0, shY = hipY + (lerp(0.38, 0.4, sit) + 0.02 * fl) * Math.cos(bA), lean = 0.06 * sit - 0.07 * fl + (MOD ? 0.4 * Math.sin(bA) : (P.bend || 0));
   const hip = [[0.12, hipY, 0], [-0.12, hipY, 0]];
   const foot = p => [Math.sin(p) * 0.3 * m, Math.max(0, Math.cos(p)) * 0.13 * m];
   const fR = foot(ph), fL = foot(ph + Math.PI);
@@ -79,6 +79,9 @@ function drawPuppet(P) {
   const night = (c, g = 1) => mixc(c, [18, 26, 56], 0.0 * g);
   const lt = P.light !== undefined ? P.light : 1;
   const tone = c => [c[0] * (0.62 + 0.38 * lt), c[1] * (0.64 + 0.36 * lt), c[2] * (0.72 + 0.28 * lt) + 14 * (1 - lt)];
+  const V3 = MOD && !P.oldBody; let top, wa, wide, drawArm, lateArm, V3r = null;
+  if (V3) { if (!P.hR && sit < 0.5 && P.hands !== 'wheel') handR = [(P.sex === 'f' ? 0.2 : 0.24), 0.8 + bob, 0.06 - 0.2 * swing]; if (!P.hL && sit < 0.5 && P.hands !== 'wheel') handL = [-(P.sex === 'f' ? 0.2 : 0.24), 0.8 + bob, 0.06 + 0.2 * swing];
+    V3r = bodyV3({ ctx, P, S, dp, cs, sn, lw, tone, pal, hip, feet, hipY, shY, lean, bob, m, ph, sit, fl, AK, handR, handL }); top = V3r.top; wa = V3r.wa; wide = V3r.wide; drawArm = () => {}; lateArm = null; } else {
   const legs = [0, 1].map(i => { const [kn, en] = ik(hip[i], feet[i], 0.47, 0.47, [0.1, lerp(0, 0.9, Math.max(sit, fl)), 1]); return { hp: hip[i], kn, en, d: dp(hip[i][0], hip[i][2]), lift: feet[i][1] - AK }; }).sort((a, b) => a.d - b.d);
   const fwdX = -sn, flen = 0.1 + 0.11 * Math.abs(sn); // the shoe points where the character faces; in a front view it foreshortens
   const drawShoe = (E0, lift) => { const dir = fwdX >= 0 ? 1 : -1, toe = 0.03 + flen * 0.5, cx = E0[0] + dir * 0.03 * Math.abs(sn) + dir * flen * 0.18, cy = E0[1] - AK + 0.045, pitch = -lift * 2.2 * dir;
@@ -95,12 +98,12 @@ function drawPuppet(P) {
     drawShoe(E0, L.lift);
   }
   const arms = [0, 1].map(i => { const shp = sh[i], hd = i === 0 ? handR : handL; const [el2] = ik(shp, hd, 0.3, 0.3, [i === 0 ? 0.7 : -0.7, -0.4, -0.7]); return { i, sh: shp, el: el2, hd, d: dp(shp[0], shp[2]) + dp(hd[0], hd[2]) * 0.5 }; }).sort((a, b) => a.d - b.d);
-  const drawArm = A => { const a = S(...A.sh), e = S(...A.el), h = S(...A.hd); limb(a, e, 0.115, tone(pal.coat)); limb(e, h, 0.095, tone(pal.coatD)); ctx.fillStyle = rgb(tone(pal.skin)); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(h[0], h[1], 0.058, 0, 7); ctx.fill(); ctx.stroke(); if (P.spoon !== undefined && A.i === 0) { ctx.strokeStyle = INK; ctx.lineWidth = lw * 2.6 + lw * 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(h[0], h[1] + 0.03); ctx.lineTo(h[0], h[1] + 0.15); ctx.stroke(); ctx.strokeStyle = '#d4d7de'; ctx.lineWidth = lw * 2.6; ctx.beginPath(); ctx.moveTo(h[0], h[1] + 0.03); ctx.lineTo(h[0], h[1] + 0.15); ctx.stroke(); ctx.fillStyle = (P.spoonFull === 0) ? '#d4d7de' : '#e07a38'; ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.9; ctx.beginPath(); ctx.ellipse(h[0], h[1] + 0.165, 0.032, 0.024, 0, 0, 7); ctx.fill(); ctx.stroke(); if (P.spoonFull !== 0) { ctx.fillStyle = '#e07a38'; ctx.beginPath(); ctx.ellipse(h[0], h[1] + 0.168, 0.022, 0.014, 0, 0, 7); ctx.fill(); } } };
-  const lateArm = (P.spoon !== undefined && cs > 0.05) ? arms.find(a => a.i === 0) : null;
+  drawArm = A => { const a = S(...A.sh), e = S(...A.el), h = S(...A.hd); limb(a, e, 0.115, tone(pal.coat)); limb(e, h, 0.095, tone(pal.coatD)); ctx.fillStyle = rgb(tone(pal.skin)); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(h[0], h[1], 0.058, 0, 7); ctx.fill(); ctx.stroke(); if (P.spoon !== undefined && A.i === 0) { ctx.strokeStyle = INK; ctx.lineWidth = lw * 2.6 + lw * 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(h[0], h[1] + 0.03); ctx.lineTo(h[0], h[1] + 0.15); ctx.stroke(); ctx.strokeStyle = '#d4d7de'; ctx.lineWidth = lw * 2.6; ctx.beginPath(); ctx.moveTo(h[0], h[1] + 0.03); ctx.lineTo(h[0], h[1] + 0.15); ctx.stroke(); ctx.fillStyle = (P.spoonFull === 0) ? '#d4d7de' : '#e07a38'; ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.9; ctx.beginPath(); ctx.ellipse(h[0], h[1] + 0.165, 0.032, 0.024, 0, 0, 7); ctx.fill(); ctx.stroke(); if (P.spoonFull !== 0) { ctx.fillStyle = '#e07a38'; ctx.beginPath(); ctx.ellipse(h[0], h[1] + 0.168, 0.022, 0.014, 0, 0, 7); ctx.fill(); } } };
+  lateArm = (P.spoon !== undefined && cs > 0.05) ? arms.find(a => a.i === 0) : null;
   arms.filter(a => a.d < 0 && a !== lateArm).forEach(drawArm);
   // torso: rounded shoulders, a waist, a flared robe or tunic, then the kind-specific clothing
-  const wa = Math.abs(cs), wide = 1.22;
-  const shw = lerp(0.13, 0.215, wa) * wide * (tunic ? 0.95 : 1) * (MOD && P.sex === 'f' ? 0.88 : MOD && P.sex === 'k' ? 0.9 : 1), wst = shw * (isK ? 1.02 : 0.86), top = shY + 0.03;
+  wa = Math.abs(cs); wide = 1.22;
+  const shw = lerp(0.13, 0.215, wa) * wide * (tunic ? 0.95 : 1) * (MOD && P.sex === 'f' ? 0.88 : MOD && P.sex === 'k' ? 0.9 : 1), wst = shw * (isK ? 1.02 : 0.86); top = shY + 0.03;
   const waistY = lerp(hipY + 0.2, hipY + 0.08, Math.max(sit, fl));
   const hemBase = MOD ? (P.garment === 'gown' ? 0.1 : P.garment === 'robe' ? 0.06 : P.garment === 'tunic' || P.garment === 'field' ? (P.garment === 'field' ? 0.5 : 0.46) : P.garment === 'mail' ? 0.42 : P.garment === 'dress' ? 0.3 : P.garment === 'cardigan' ? 0.5 : 0.66) : P.short ? 0.74 : isK ? 0.11 : robed ? 0.2 : 0.5;
   const hemY = lerp(hemBase, hipY - 0.08, Math.max(sit * 0.9, fl));
@@ -143,11 +146,12 @@ function drawPuppet(P) {
   if (MOD) { const nw = lerp(0.1, 0.15, wa) * wide; ctx.fillStyle = rgb(tone(P.garment === 'hoodie' ? mixc(pal.coat, pal.coatD, 0.5) : pal.coatD)); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(0, top - 0.015, nw, 0.052, 0, 0, 7); ctx.fill(); ctx.stroke(); if (cs > -0.1) { ctx.fillStyle = rgb(tone(pal.skin)); ctx.beginPath(); ctx.ellipse(-sn * 0.02, top - 0.005, nw * 0.62, 0.034, 0, 0, Math.PI); ctx.fill(); ctx.stroke(); } if (P.garment === 'hoodie' && cs > 0.2) { ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = lw * 1.6; ctx.lineCap = 'round'; for (const sx of [-0.045, 0.045]) { ctx.beginPath(); ctx.moveTo(sx - sn * 0.02, top - 0.03); ctx.lineTo(sx * 1.2 - sn * 0.03, top - 0.17); ctx.stroke(); } } if (P.garment === 'jacket' && cs > 0.15) { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = lw * 1.2; ctx.beginPath(); ctx.moveTo(-sn * 0.02, top - 0.04); ctx.lineTo(-sn * 0.03, hemY + 0.03); ctx.stroke(); } }
   else { ctx.fillStyle = rgb(tone(isF ? pal.coatD : pal.trim)); ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(0, top - 0.02, lerp(0.12, 0.19, wa) * wide, 0.06, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   if (isK && cs > 0.0) { ctx.fillStyle = 'rgba(20,16,20,0.9)'; for (const sx of [-0.12, -0.06, 0.0, 0.06, 0.12]) { ctx.beginPath(); ctx.ellipse(sx * wide, top - 0.02 + 0.02 * Math.cos(sx * 30), 0.01, 0.018, 0, 0, 7); ctx.fill(); } }
+  }
   // ---- head: an ellipsoid with every feature placed on its surface, so it reads correctly at any angle ----
-  const hc = [0, top + 0.22 + 0.008 * Math.sin(P.t * 2.2)];
+  const hc = [V3 ? V3r.hx - sn * 0.22 * Math.sin(bA) : 0, top + 0.22 * (V3 ? Math.cos(bA) : 1) + 0.008 * Math.sin(P.t * 2.2)];
   const hyaw = P.hy || 0; const ψh = ψ - hyaw, ch = Math.cos(ψh), hs = Math.sin(ψh);
   const tilt = (P.tilt || 0) + 0.04 * Math.sin(P.t * 0.8);
-  ctx.save(); ctx.translate(hc[0], hc[1] + (P.sex === 'k' ? 0.02 : 0)); ctx.rotate(tilt); if (P.sex === 'k') ctx.scale(1.22, 1.22);
+  ctx.save(); ctx.translate(hc[0], hc[1] + (P.sex === 'k' ? 0.02 : 0)); ctx.rotate(tilt); if (P.sex === 'k') ctx.scale(1.22, 1.22); if (V3) ctx.scale(0.76, 0.76);
   const skin = tone(pal.skin), hairc = tone(pal.hair);
   const RX = 0.205, RY = 0.225, RZ = 0.21, CY = -0.03;
   const hp = (lx, ly, lzo) => { const u = clamp(1 - (lx / RX) ** 2 - ((ly - CY) / RY) ** 2, 0, 1), lz = lzo !== undefined ? lzo : RZ * Math.sqrt(u); return { x: -ch * lx - hs * lz, y: ly, d: -hs * lx + ch * lz }; };
