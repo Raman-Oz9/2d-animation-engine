@@ -1,0 +1,95 @@
+{
+ "id": "lastbus",
+ "title": "The Free Ride",
+ "youtube": {
+  "title": "A Bus Driver Let One Poor Boy Ride Free for 11 Years. Then His Heart Stopped.",
+  "description": "For eleven years, bus driver Samuel never charged one boy a single fare. On the morning his heart failed at the wheel, that boy was the reason he lived. A short story about the kindness that always finds its way back.\n\nLorelit. Stories worth a second thought.\n\n#shortstory #kindness",
+  "tags": [
+   "short story",
+   "bus driver",
+   "kindness",
+   "emotional story",
+   "twist",
+   "storytime",
+   "heartwarming"
+  ]
+ },
+ "voice": "am_michael",
+ "pace": {
+  "speed": 1.2,
+  "rate": 4.3,
+  "comma": 0.02,
+  "sentence": 0.08,
+  "beat": 0.12,
+  "lead": 0.12,
+  "tail": 1.0
+ },
+ "ambient": {
+  "chords": [
+   [
+    38,
+    45,
+    50,
+    53
+   ],
+   [
+    36,
+    43,
+    48,
+    51
+   ],
+   [
+    34,
+    41,
+    46,
+    50
+   ],
+   [
+    36,
+    43,
+    48,
+    52
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "text": "For eleven years, a bus driver named Samuel let one boy ride for free. He never said why. And the morning his heart failed, that boy was the reason he lived."
+  },
+  {
+   "id": "who",
+   "text": "Route fourteen, six a.m. A skinny nine year old named Daniel stood at the stop with empty hands. No money for the fare. Samuel looked at him for a long second, and nodded. Get on."
+  },
+  {
+   "id": "why",
+   "text": "Daniel sat in the back and did homework by the window. His mother cleaned offices all night. His shoes had holes. Samuel never asked a single question. He just kept the heater warm."
+  },
+  {
+   "id": "years",
+   "text": "The years passed. The boy grew tall. His textbooks got heavy, and his words got big. Then one day, he stopped getting on the bus."
+  },
+  {
+   "id": "gap",
+   "text": "Samuel never minded. That's what happens when kids make it, he told himself. He kept driving, and slowly, he grew old."
+  },
+  {
+   "id": "collapse",
+   "text": "Eleven years later, at a red light, a crushing pain seized Samuel's chest. The bus rolled to a stop. Passengers screamed. Then a young man in a white coat pushed through the crowd. Move aside. I'm a doctor."
+  },
+  {
+   "id": "wake",
+   "text": "Samuel woke up in the hospital, with a fresh scar over his heart. The surgeon stood beside his bed. Do you remember me, sir? I rode your bus for eleven years."
+  },
+  {
+   "id": "end",
+   "text": "You never charged me once, Daniel said. Today, I came on your bus to say thank you. Samuel smiled. Then you owe me eleven years of fares. Daniel held his hand. Consider them paid. With one heart. Kindness is a fare that always comes back."
+  }
+ ],
+ "shots": [],
+ "fx": {
+  "leak": 0.2,
+  "aberr": 1,
+  "dust": 0.14
+ }
+}
