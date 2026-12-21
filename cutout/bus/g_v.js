@@ -94,7 +94,7 @@ function faceV(P, o, hc, R, s, cz, ex) {
   }
   // nose: soft shadow wedge
   ctx.strokeStyle = C2(P, o.skin); ctx.lineWidth = Math.max(2, R * 0.05); ctx.lineCap = 'round'; ctx.beginPath(); const nx = hc[0] + s * R * 0.78; ctx.moveTo(nx - s * R * 0.02, hc[1] + R * 0.1); ctx.quadraticCurveTo(nx + R * 0.1, hc[1] + R * 0.3, nx - R * 0.02, hc[1] + R * 0.34); ctx.stroke();
-  if (o.beard) { ctx.fillStyle = C1(P, o.hair); ctx.beginPath(); ctx.ellipse(hc[0] + ox, hc[1] + R * 0.98, R * 0.8 * vx, R * 0.5, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(hc[0] + ox, hc[1] + R * 0.44, R * 0.34 * vx, R * 0.07, 0, 0, TAU); ctx.fill(); }
+  if (o.beard) { const bx = hc[0] + ox, by = hc[1], wv = R * 0.9 * vx; ctx.fillStyle = C1(P, o.hair); ctx.beginPath(); ctx.moveTo(bx - wv, by + R * 0.1); ctx.bezierCurveTo(bx - wv * 1.0, by + R * 0.85, bx - wv * 0.5, by + R * 1.13, bx, by + R * 1.14); ctx.bezierCurveTo(bx + wv * 0.5, by + R * 1.13, bx + wv * 1.0, by + R * 0.85, bx + wv, by + R * 0.1); ctx.lineTo(bx + wv * 0.78, by + R * 0.12); ctx.bezierCurveTo(bx + wv * 0.7, by + R * 0.5, bx + wv * 0.4, by + R * 0.62, bx, by + R * 0.58); ctx.bezierCurveTo(bx - wv * 0.4, by + R * 0.62, bx - wv * 0.7, by + R * 0.5, bx - wv * 0.78, by + R * 0.12); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.ellipse(bx, by + R * 0.5, R * 0.36 * vx, R * 0.09, 0, 0, TAU); ctx.fill(); }
   // mouth
   const mx = hc[0] + s * R * 0.7, my = hc[1] + R * 0.58, mw = R * 0.3 * vx * (1 + Math.max(0, sm) * 0.5);
   const lipc = o.sex === 'm' ? [188, 98, 92] : [196, 66, 82];

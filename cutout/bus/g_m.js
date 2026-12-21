@@ -37,7 +37,27 @@ function vehicle2(x, z, rot, kind, c, t, o = {}) {
     const cv = [CAM.C[0] - x, 0, CAM.C[2] - z], along = cv[0] * dx + cv[2] * dz, across = cv[0] * nx + cv[2] * nz, sd = across >= 0 ? 1 : -1;
     const sideAt = sgn => { const cx = x + nx * sgn * Wd / 2, cz = z + nz * sgn * Wd / 2; const p0 = [cx - dx * L / 2, Hh, cz - dz * L / 2], ux = [dx * L, 0, dz * L]; onPlane(p0, ux, [0, -Hh, 0], pw, ph, g => { if (bus) busArt(g, pw, ph, { t, roll: o.roll, door: o.door }); else carArt2(g, pw, ph, c, night, o.roll || 0); }); };
     const capAt = (sgn, art) => { const cx = x + dx * sgn * L / 2, cz = z + dz * sgn * L / 2, wd = Wd; const p0 = [cx - nx * wd / 2, Hh * (bus ? 1 : 0.8), cz - nz * wd / 2]; onPlane(p0, [nx * wd, 0, nz * wd], [0, -Hh * (bus ? 1 : 0.8) + 0.12, 0], 300, bus ? 360 : 190, g => art(g)); };
-    if (false) { if (along > 0) capAt(1, g => vehicleFrontArt(g, 300, bus ? 360 : 190, bus ? BUSC : c, bus)); else capAt(-1, g => { g.fillStyle = shadeC(bus ? BUSC : c, 0.9); g.fillRect(0, 0, 300, 400); g.fillStyle = '#9ccbe6'; g.fillRect(40, 30, 220, 100); g.fillStyle = '#d62a34'; g.fillRect(14, 150, 40, 24); g.fillRect(246, 150, 40, 24); }); }
+    const P = (a, q, y, k = 1) => [x + dx * a * L / 2 * k + nx * q * Wd / 2, y, z + dz * a * L / 2 * k + nz * q * Wd / 2];
+    const sh = (col, k) => [Math.min(255, col[0] * k), Math.min(255, col[1] * k), Math.min(255, col[2] * k)]; const base = bus ? BUSC : c, dk = sh(base, 0.78), glass = night ? [60, 90, 130] : [150, 200, 230], camY = CAM.C[1];
+    const face = (pts, col) => quadF(pts, col, 1);
+    if (bus) {
+      const fa = along > 0 ? 1 : -1;
+      face([P(fa, -1, 0.32), P(fa, 1, 0.32), P(fa, 1, Hh), P(fa, -1, Hh)], fa > 0 ? dk : sh(base, 0.7));
+      if (fa > 0) { face([P(fa, -0.86, 1.25), P(fa, 0.86, 1.25), P(fa, 0.86, 2.85), P(fa, -0.86, 2.85)], glass); face([P(fa, -0.86, 2.95), P(fa, 0.86, 2.95), P(fa, 0.86, 3.05), P(fa, -0.86, 3.05)], [255, 200, 60]); for (const q of [-0.8, 0.8]) face([P(fa, q - 0.12, 0.55), P(fa, q + 0.12, 0.55), P(fa, q + 0.12, 0.8), P(fa, q - 0.12, 0.8)], [255, 244, 190]); face([P(fa, -0.5, 0.45), P(fa, 0.5, 0.45), P(fa, 0.5, 0.7), P(fa, -0.5, 0.7)], [60, 66, 78]); }
+      else { face([P(fa, -0.86, 1.4), P(fa, 0.86, 1.4), P(fa, 0.86, 2.7), P(fa, -0.86, 2.7)], sh(glass, 0.8)); for (const q of [-0.8, 0.8]) face([P(fa, q - 0.12, 0.55), P(fa, q + 0.12, 0.55), P(fa, q + 0.12, 0.8), P(fa, q - 0.12, 0.8)], [220, 50, 50]); }
+      if (camY > Hh) face([P(-1, -1, Hh), P(1, -1, Hh), P(1, 1, Hh), P(-1, 1, Hh)], sh(base, 1.1));
+    } else {
+      const fa = along > 0 ? 1 : -1, hh = 0.85, rf = 1.45;
+      const cf = 0.34 * fa, cr = -0.62 * fa;
+      face([P(fa, -1, 0.28), P(fa, 1, 0.28), P(fa, 1, hh), P(fa, -1, hh)], fa > 0 ? base : sh(base, 0.8));
+      if (fa > 0) { for (const q of [-0.7, 0.7]) face([P(fa, q - 0.2, 0.52), P(fa, q + 0.2, 0.52), P(fa, q + 0.2, 0.7), P(fa, q - 0.2, 0.7)], [255, 244, 190]); face([P(fa, -0.4, 0.34), P(fa, 0.4, 0.34), P(fa, 0.4, 0.46), P(fa, -0.4, 0.46)], [50, 54, 64]); }
+      else for (const q of [-0.7, 0.7]) face([P(fa, q - 0.2, 0.52), P(fa, q + 0.2, 0.52), P(fa, q + 0.2, 0.7), P(fa, q - 0.2, 0.7)], [220, 50, 50]);
+      // hood/trunk top, windshield slope, roof
+      if (camY > hh) { face([P(1, -1, hh), P(0.34, -1, hh), P(0.34, 1, hh), P(1, 1, hh)], sh(base, 1.12)); face([P(-1, -1, hh), P(-0.62, -1, hh), P(-0.62, 1, hh), P(-1, 1, hh)], sh(base, 1.1)); }
+      const slope = (a0, a1) => face([[...P(a0, -0.86, hh)], [...P(a0, 0.86, hh)], [...P(a1, 0.8, rf)], [...P(a1, -0.8, rf)]], glass);
+      if (fa > 0) slope(0.34, 0.2); else slope(-0.62, -0.46);
+      if (camY > rf) face([P(0.2, -0.8, rf), P(-0.46, -0.8, rf), P(-0.46, 0.8, rf), P(0.2, 0.8, rf)], sh(base, 1.12));
+    }
     sideAt(sd);
   } });
 }
@@ -82,10 +102,10 @@ function setBus(t, seasonIdx) {
   for (const [a, w] of [[-3.3, 2.4], [0.5, 2.2]]) { B(a, fy, zf + 0.28, w, 0.4, 0.55, 0, [56, 90, 150], { bias: 0.6 }); B(a, fy + 0.4, zf + 0.06, w, 0.6, 0.12, 0, [48, 80, 138], { bias: 0.8 }); }
   // driver area
   B(3.3, fy, 0.05, 0.62, 0.42, 0.62, 0, [40, 44, 56], { bias: 0.6 }); B(2.98, fy + 0.4, 0.05, 0.12, 0.7, 0.55, 0, [40, 44, 56], { bias: 0.8 });
-  B(4.2, fy, 0.05, 0.4, 0.95, 1.0, 0, [46, 52, 66]); B(4.2, fy + 0.95, 0.05, 0.5, 0.06, 1.1, 0, [60, 68, 84]);
-  B(3.78, fy + 0.95, -0.3, 0.1, 0.25, 0.25, 0, [210, 214, 220], { screen: (g, w, h) => { g.fillStyle = '#10141c'; g.fillRect(0, 0, w, h); T(g, 'FARE', w / 2, h * 0.3, h * 0.28, '#8fd0a0', 'center'); T(g, '1.50', w / 2, h * 0.7, h * 0.34, '#d6f0dc', 'center'); }, pw: 100, ph: 100 });
+  B(4.25, fy, 0.05, 0.4, 0.62, 1.0, 0, [46, 52, 66]); B(4.2, fy + 0.62, 0.05, 0.5, 0.06, 1.1, 0, [60, 68, 84]);
+  B(3.9, fy + 0.68, -0.3, 0.1, 0.25, 0.25, 0, [210, 214, 220], { screen: (g, w, h) => { g.fillStyle = '#10141c'; g.fillRect(0, 0, w, h); T(g, 'FARE', w / 2, h * 0.3, h * 0.28, '#8fd0a0', 'center'); T(g, '1.50', w / 2, h * 0.7, h * 0.34, '#d6f0dc', 'center'); }, pw: 100, ph: 100 });
   
-  ITEMS.push({ d: distTo([3.68, 1.25, 0.05]) - 0.55, f: () => { const sd = [0.5, 0, -0.87], fw = [0.87, 0, 0.5], c = [3.68, 1.25, 0.05]; ctx.strokeStyle = '#14161c'; ctx.lineWidth = 16; ctx.lineJoin = 'round'; ctx.beginPath(); let ok = true; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, p = proj([c[0] + 0.2 * Math.cos(a) * sd[0] + 0.2 * Math.sin(a) * 0.0, c[1] + 0.2 * Math.sin(a), c[2] + 0.2 * Math.cos(a) * sd[2]]); if (!p) { ok = false; break; } i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } if (ok) ctx.stroke(); const q = proj([3.78, 1.0, 0.05]), r0 = proj(c); if (q && r0) { ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } } });
+  ITEMS.push({ d: distTo([3.68, 1.25, 0.27]) - 0.9, f: () => { const sd = [0.5, 0, -0.87], fw = [0.87, 0, 0.5], c = [3.68, 1.25, 0.27]; ctx.strokeStyle = '#14161c'; ctx.lineWidth = 13; ctx.lineJoin = 'round'; ctx.beginPath(); let ok = true; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, p = proj([c[0] + 0.21 * Math.cos(a) * sd[0] + 0.2 * Math.sin(a) * 0.0, c[1] + 0.21 * Math.sin(a), c[2] + 0.21 * Math.cos(a) * sd[2]]); if (!p) { ok = false; break; } i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } if (ok) ctx.stroke(); const q = proj([3.9, 0.98, 0.45]), r0 = proj(c); if (q && r0) { ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } } });
   // heater vent
   if (t > 32 && t < 35) { onPlane([3.9, fy + 1.0, 0.7], [0, 0, 0.5], [0, -0.3, 0], 200, 120, (g, w, h) => { g.strokeStyle = 'rgba(255,150,90,0.85)'; g.lineWidth = 8; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { g.beginPath(); for (let y = h; y > 0; y -= 8) g.lineTo(30 + i * 70 + Math.sin(y * 0.15 + t * 6 + i) * 10, y); g.stroke(); } }); }
 }
